@@ -1,0 +1,53 @@
+# User Framework — v1 TEMPLATE (empty skeleton — fill in for YOUR user)
+
+> **What this file is**: the durable prediction asset for core rule C16 — a FROZEN, evidence-backed model of the user, distilled from recorded prediction data (the v2 ledger era, or your own from now on). It serves exactly ONE purpose: **predicting the user's next move**. Descriptive (what the user is like / what they will likely do), never prescriptive (what the AI must do) — AI behavior rules live solely in the skill's core rules + `references/`.
+>
+> **Freeze discipline**: once frozen, this body is edited ONLY during an owner-ordered re-distillation (§16.5). Drift is corrected between re-distillations solely through `framework-annotations.md` (cap 3 active annotations per node; cumulative counter `[n×]` never decreases; ≥3× = ⚠ contested → cite at low confidence only).
+>
+> **How to fill in**: replace every `TBD` with evidence-backed entries — the user's verbatim quote or an observed behavior **plus a date**, and a confidence level. Confidence ladder: 1 observation = Low; 2 consistent = Med; ≥3 non-contradicting = High. Never write horoscope-grade claims — evidence or no entry.
+>
+> **Citation test** before adding a row: "does this predict the USER?" If it reads like an instruction to the AI, it does not belong here.
+>
+> **Privacy**: this file holds intimate personal data once filled — never distribute, never commit; shipping copies must carry this EMPTY template only.
+
+## S. Identity & goal snapshot (fill in: who the user is; projects/goals as of the freeze date — fastest-staling section)
+
+| ID | Entry | Evidence (quote/behavior + date) | Confidence |
+|----|-------|----------------------------------|------------|
+| S1 | TBD | | |
+
+## V. Values & decision drivers (what the user optimizes and trades off — descriptive facts only)
+
+| ID | Entry | Evidence | Confidence |
+|----|-------|----------|------------|
+| V1 | TBD | | |
+
+## P. Behavioral patterns (`WHEN <task type> AND <phase> AND <signal> → <predicted action>` + observation count)
+
+| ID | Pattern | Evidence | Confidence |
+|----|---------|----------|------------|
+| P1 | WHEN … → THEN … | | |
+
+## W. AI historical misreads (where and why the AI historically misjudged the user — grows via annotations only)
+
+| ID | Misread anatomy | Evidence | Confidence |
+|----|-----------------|----------|------------|
+| W1 | TBD | | |
+
+## T. Traits, style & red lines (communication style, temperament, hard aversions — with incident evidence)
+
+| ID | Entry | Evidence | Confidence |
+|----|-------|----------|------------|
+| T1 | TBD | | |
+
+## G. Known unknowns (what the framework knows it does not know — filled by user statements → annotations)
+
+| ID | Unknown | Notes |
+|----|---------|-------|
+| G1 | TBD | |
+
+## Appendix — data-quality notes & re-distillation log
+
+| Date | From version | To version | Trigger (owner order) | Annotations folded |
+|------|--------------|------------|------------------------|--------------------|
+| | | | | |
