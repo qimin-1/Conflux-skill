@@ -1,6 +1,6 @@
 # 6. Post-Change Code Self-Testing
 
-**Core principle: never use the user as your tester.** Applies to any project, any language, any system.
+**Core principle: self-verify before reporting — a change is not ready to hand over until the AI has run it itself.** Applies to any project, any language, any system.
 
 **Division of labor with the core rules**: C6 states "verify your own changes"; this chapter specifies **what to verify and how**.
 
@@ -98,8 +98,45 @@ What the frontend sends (param names/types/format) → what the backend receives
 
 > Note: HTTP scripts count ONLY toward backend API testing — **never toward frontend verification**. Frontend verification requires a real browser; see chapter 7.
 
+> **Nothing to run?** Apply §17.4's scope rule: for an existing Tool-tier-or-above project, add the smallest runnable automated test and only the gate setup needed for the changed behavior; the regression test for a bug fix (§5.6) belongs there. Report unrelated missing tooling separately, rather than expanding this change into repository-wide remediation.
+
+> **Report the method and result separately** (C3): an agent-performed browser/device/API check may be reported as "passed (manual verification)" with the tested steps and observed outcome; this is not "automated tests passed". Use "awaiting user test" for a required check that is still pending, with the reason: a capability/permission limit (C3), or an explicitly permitted handoff under C6 / §7.9. Do not use that status for a completed check or as permission to delegate routine self-testing outside those rules. A failed check is "failed". Missing required automated coverage remains an explicit gap and prevents declaring the whole task complete (§17.4.1), even when an individual manual check passed.
+
 ## 6.8 Record and prevent after a mistake [HIGH PRIORITY]
 
 1. **Record the root-cause category**: format not adapted / return value not updated / variable scope / cross-function replacement / skipped self-test
 2. **Check for siblings**: does the same omission exist elsewhere in what was just changed? Search for similar patterns
 3. **Update the self-test checklist**: add newly discovered omission types to the checks in 6.2–6.7
+4. **Update the project changelog**: append this change's entry to `CHANGELOG_DEV.md` per `10-project-archives.md` §10.2 — subagent delegation is the recommended default (see §10.2's delegation bullet; Pre-Output check 9 enforces)
+
+## 6.9 Changing a config value → audit every consumer, then prove it live [MANDATORY]
+
+**Trigger** (any one): the user says "I changed X but it didn't take effect / it's still using the old one / I had to restart for it to work"; OR you implement any configurable value (provider, model name, API key, endpoint, interval, quota, feature flag); OR you touch any state that is held in memory as well as persisted (cache, buffer, collection, flag, snapshot object).
+
+This is its own class because the symptom is **"the feature looks fine"** — it gets misdiagnosed as an upstream/environment/third-party problem and burns hours. Real incident: see below.
+
+**Five mandatory questions:**
+
+1. **Where is the single source of truth for X?** (database / config file / server) — name it; from here on, only this counts.
+2. **List every read site** (grep the field name) and label each: is it reading the source of truth, or an in-memory copy (snapshot / cache / local variable / member field)?
+3. **For each in-memory copy: when does it refresh?** If the answer is "only at startup" or "only at the top of a long-running loop" while the user expects "immediately" → **this is the bug.**
+4. **For each write site: did it write the source of truth, or only the UI?**
+5. **Does one field carry two meanings?** (e.g. `active=false` meaning both "not yet this stage" and "user turned it off") → split into two fields; otherwise changing one meaning silently damages the other.
+
+**Closing test — a restart is NOT verification**: change the config → **without restarting the app and without stopping the running task** → observe that the **next action that consumes that config** uses the new value. If it only "passes" after a restart, it is not fixed.
+
+### Incident: a config switch that only took effect after a restart
+
+**What happened**: switching the LLM API provider appeared to work (the provider table and the members' `base_url` were updated), yet the running discussion kept hitting the *old* provider's rate limits and reporting failures. Testing the same provider manually worked every time (12/12 requests succeeded), so the failures were misdiagnosed as "upstream account pool rotation" and then "quota exhausted" — two wrong conclusions delivered as fact.
+
+**Root cause**: each iteration of the discussion loop loads its member list **once** at the top (a snapshot); the per-request path used that snapshot on the first attempt and only re-read the database on a retry:
+
+```java
+GmMember cur = retryCount == 0 ? mem : db.getGmMember(mem.id);   // mem = stale snapshot
+```
+
+So every role in the remainder of that round kept calling the **old** provider. Only stopping the discussion (or restarting the app) forced a re-read — which is exactly the workaround the user had discovered by hand before reporting it.
+
+**Correct procedure**: re-read the source of truth **before every request** (fall back to the snapshot only if the row is genuinely gone), and keep the value `final` for lambda capture. The same fix also covers member-level settings the user may edit mid-run (participation state, model, key).
+
+**Derived rule**: **"works after a restart" is a diagnosis, not a workaround.** When a user reports that pattern, go straight to question 2–3 above (stale in-memory copy) rather than to the network/upstream layer.

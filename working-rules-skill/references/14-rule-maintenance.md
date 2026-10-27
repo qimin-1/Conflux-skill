@@ -1,6 +1,6 @@
 # 14. Maintenance of the Rule System Itself
 
-This chapter governs "the act of changing the rules" itself. Rule-vault location: `<Desktop>\技能备份\SKILL.md` (`<Desktop>` per SKILL.md §2; a flat backup file on the Desktop — see 14.4 for the full sync flow).
+This chapter governs "the act of changing the rules" itself. Rule-vault location: `<SkillVault>` (`<SkillVault>` per SKILL.md §2; a full-package mirror on the Desktop — see 14.4 for the sync flow).
 
 ## 14.1 Dedup check before changing [SITUATIONAL]
 
@@ -8,7 +8,7 @@ When the user asks to add a rule, first check for overlap with existing rules:
 
 - **Exact duplicate** → tell the user; do not write it again
 - **Partial overlap** → tell the user where it overlaps; merge
-- **Check across chapters**: a new rule may overlap C1–C14 or chapters 5–13; the dedup scope is this entire skill
+- **Check across chapters**: a new rule may overlap C1–C22 or chapters 5–17; the dedup scope is this entire skill
 
 ## 14.2 Report after every change [SITUATIONAL]
 
@@ -29,18 +29,18 @@ If anything was condensed, rephrased, or merged, explain what changed and why.
 
 **The test**: only if the rule must execute even when "the user asks a one-line casual question" does it belong in the core; otherwise it goes to its specialty chapter. Every core addition raises the fixed per-invocation cost (caching softens this, but the core is the cache's hot path — keeping it lean still pays).
 
-## 14.4 Back up via bidirectional compare-and-merge (v1 method) [MANDATORY]
+## 14.4 Back up via bidirectional compare-and-merge (package-mirror vault) [MANDATORY]
 
-> If you do not use git, the rule vault can be kept as a single flat backup file with bidirectional compare-and-merge (the v1 method). This trades version history for a no-tooling workflow; to stay safe, always compare before overwriting and never skip the diff.
+> If you do not use git, the rule vault is kept as a **full-package mirror** with per-file bidirectional compare-and-merge. This trades version history for a no-tooling workflow; to stay safe, always compare before overwriting and never skip the diff. (Upgraded 2026-08-10: the old vault was a single flat `SKILL.md` file — changes to `references/` were invisible to it, exactly the coverage gap 15.7 used to flag.)
 
-- **Backup location (fixed)**: `<Desktop>\技能备份\SKILL.md` — a single flat backup file on the Desktop
+- **Vault location (fixed)**: `<SkillVault>` — a mirror of the rule package: `SKILL.md` + the entire `references/` folder
+- **Explicitly EXCLUDED from the vault**: `user-framework.md` and `framework-annotations.md` — live personal data, not rules (per C16 v3 this backup rule does not apply to them, and vaulting them would trigger a sync every turn). Blank distributable templates ship with the package. (The sealed v2 data files — `user-model.md`, `predictions-ledger.md`, `predictions-archive/` — were moved out of the package entirely on 2026-10-14 and are not carried by a distributable copy)
 - **Sync flow (find-then-create; never overwrite without comparing)**:
-  1. Find the Desktop `技能备份` folder `<Desktop>\技能备份\`; if it does not exist → create it
-  2. Find the backup file `SKILL.md`; if it does not exist → copy the current skill file there (first backup); if it exists → compare differences first, then sync
-- **Compare before syncing (prevents content loss; overwriting without comparing is forbidden)**: diff the source and backup line by line — content in source but not backup → add to backup; content in backup but not source → add to source; both present but different → keep the newest version, tell the user the difference and confirm; identical → skip. Only after confirming the two files are fully identical may you sync with a copy command
-- **Verify after syncing**: re-read both files to confirm content matches (compare file sizes or hashes — file fingerprints), and report the sync result to the user
-- **Trigger timing**: after every rule change (no matter how small) → must sync; on loading the skill in a new conversation → if the backup is newer than the current platform's skill file, sync the new content back to the current platform; a read-only session with no changes → no sync needed
-- **Notes**: keep the backup structure flat as `Desktop\技能备份\SKILL.md`; do not build other hierarchies; never overwrite this backup with another skill's content. This does not conflict with the "exclude sensitive docs from distribution" rule in `10-project-archives.md` — the rule backup is a local backup, not a distributable
+  1. Find `<SkillVault>`; if it does not exist → create it and copy the current package in (first backup)
+  2. If it exists → list files on both sides (`SKILL.md` + `references/*`), then **per file**: present in source only → add to vault; present in vault only → surface to the user (means a rule file was deleted or renamed — never silently drop either side); present in both but different → diff line by line, keep the newest, tell the user the difference and confirm; identical → skip
+- **Verify after syncing**: compare per-file sizes or hashes (file fingerprints) across the two trees; report the sync result to the user (files added / updated / flagged)
+- **Trigger timing**: after every rule change to ANY file in the package (no matter how small) → must sync; on loading the skill in a new conversation → if the vault holds newer content than the current platform's copy, sync the new content back to the current platform; a read-only session with no changes → no sync needed
+- **Notes**: keep the vault as this single mirror directory — no timestamped sibling copies (rotation per §14.7: the mirror itself is the one newest backup of the "rule package" function); never overwrite this vault with another skill's content. This does not conflict with the "exclude sensitive docs from distribution" rule in `10-project-archives.md` — the rule vault is a local backup, not a distributable
 
 ## 14.5 Verify after syncing [HIGH PRIORITY]
 
@@ -51,7 +51,7 @@ If anything was condensed, rephrased, or merged, explain what changed and why.
 ## 14.6 Prohibitions [MANDATORY]
 
 - Never overwrite this rule vault with another skill's content
-- Never create structurally messy extra copies outside `<Desktop>\技能备份\`
+- Never create structurally messy extra copies outside `<SkillVault>` and its parent folder
 - Never change the rules and skip the backup compare-and-sync (a stale backup means the next merge silently loses the change)
 - This rule vault is a local backup and **not a distributable** — this does not conflict with the "exclude sensitive documents from distribution" rule in `10-project-archives.md`
 

@@ -6,12 +6,15 @@
 
 ## 10.1 Deploy-status document DEPLOY_STATUS.md [HIGH PRIORITY]
 
+**Scope**: this document is required ONLY when work is actually performed ON a server (remote/SSH operations, server-side deployment or config changes) — NOT for every project that will eventually be deployed somewhere. Local development on a personal machine is fully covered by `CHANGELOG_DEV.md` (§10.2); do not create DEPLOY_STATUS.md for local-only work.
+
 Maintain after every server-side change to a project.
 
 - **Location**: `DEPLOY_STATUS.md` in the project root, **kept only in the local project directory** — never synced to the server. It must live in the project's actual folder, **never in the AI's own working directory**
 - **Required contents** (detailed fields in Appendix A): server info, project deployment info, runtime environment and isolation method, upload-command history, current security state, change history
 - **Usage**: at the start of a new conversation, read this document first to learn the current state — **never re-ask for the public address or deploy path**; when uploading, reuse the recorded command with the filename swapped; during security checks, read the recorded security state directly; update the document immediately after any change
-- **If the document does not exist**: it must be created on first deployment; ask the user for the required information and record it
+- **If the document does not exist**: it must be created when real server-side work on the project first happens (per the scope above); ask the user for the required information and record it
+- **Recording language & update delegation**: same policy as §10.2 — English-first entries; updates delegated to a subagent by default, with a full-context dispatch prompt
 
 ## 10.2 Development changelog CHANGELOG_DEV.md [HIGH PRIORITY]
 
@@ -22,28 +25,38 @@ Maintain on every change to the project. **Core purpose**: when a new change bre
 - **Reading the log before changing is [MANDATORY]**: on receiving any new change task, step one is reading `CHANGELOG_DEV.md`. **Pay special attention to "affected but unverified" and "known issues."** If the new change might affect a previously recorded "working feature," proactively warn the user of the risk
 - **Safety checks for iterative changes**: ① read the log to learn current feature state; ② check whether the files touched by the new change are depended on by earlier features; ③ if existing features might break, warn the user explicitly; ④ after the change, verify the new feature AND remind the user to verify previously working features; ⑤ update the log immediately when done
 - **Nothing skipped, nothing omitted**: record even one-line changes; **record failed changes too** — the failure reason and attempted approaches. Failure records prevent the next conversation from retrying already-failed approaches
+- **Recording language**: write entries in English wherever possible (token efficiency — same policy as the user framework). Keep the original Chinese where the scene is inherently Chinese (verbatim user quotes, China-specific services/terms) or where English cannot carry the meaning/nuance; short glosses where helpful. Existing Chinese entries are NOT rewritten — the policy applies to new entries only
+- **Update via subagent — recommended default**: do not burn main-thread time on changelog upkeep. After a change, dispatch the update to a subagent — asynchronous, non-blocking (the main AI replies to the user immediately); parallel dispatch is fine; token cost is never a reason to skip delegation — quality is never traded for token savings. The subagent lacks the conversation context, so the dispatch prompt must carry everything: what changed and why, files touched, state before/after, verification results, key technical points, the exact target file path, the entry format (Appendix B), the language policy, and the redaction rules (§10.3/§10.4). Quality standards are NOT lowered — full Appendix-B-compliant entries, never a careless one-liner. Small information loss in the handoff is acceptable; pre-empt known gaps in the dispatch prompt up front. If the subagent is unavailable or fails → the main AI writes the entry itself; never skip. Dispatch granularity is judged per scenario — the update itself is never optional
 
 ## 10.3 These two documents must be excluded from distribution [MANDATORY · security requirement]
 
 `DEPLOY_STATUS.md` contains server IPs, SSH info, ports, paths; `CHANGELOG_DEV.md` contains internal development records, technical details, known issues. **Neither may ever be distributed.**
 
 - Do not upload either file when deploying to the server
-- Exclude them via `.gitignore` or packaging config when bundling
+- Exclude them via `.gitignore` or packaging config when bundling (the full `.gitignore` baseline — build outputs, dependencies, `.env`, IDE settings, plus these two files — is defined in §17.5.2; a project that lacks `.gitignore` entirely is a §17.5 gap)
 - Confirm they are absent from final deliverables before going to market
 - Exclude them in `.dockerignore` for Docker builds
-- **When the user shares, open-sources, or sells the project, proactively remind them to check these two documents did not tag along**
+- **When the user shares, open-sources, or sells the project, proactively remind them to check these two documents did not tag along** (enforcement hook: Pre-Output Validation check 9's distribution clause, added 2026-10-14 — before this, §10.3 had zero core-layer pointers and could not fire on packaging tasks)
 
-## 10.4 Automatic chat-log saving [SITUATIONAL]
+## 10.4 Automatic chat-log saving [MANDATORY]
 
-Save each conversation with the user as plain TXT under `<Documents>\项目对话\` (where `<Documents>` is the user's Documents directory per SKILL.md §2 — on Windows typically `C:\Users\<username>\Documents`; on other systems, the equivalent Documents path + a `项目对话` (or localized equivalent) subfolder). The path is written directly — not hidden behind abstraction — so it is visible and easy to edit per machine.
+> Tier upgraded 2026-10-14 (was SITUATIONAL): the scope below has always been EVERY conversation, so the SITUATIONAL tier invited "scenario doesn't match → skip" judgments and, combined with the absence of any core-layer hook, the rule silently died from 2026-08-21 until 10-14. Enforcement now: Pre-Output Validation item 8 (SKILL.md) checks the append every turn. The only skip condition remains the user's explicit "don't record this".
 
-- **Directory structure**: `<Documents>\项目对话\<project-name>\<platform-name>\YYYY-MM-DD_对话记录.txt` (three levels: project → platform → date; keep the Chinese filename suffix `对话记录` ("chat log") as-is — it is the established on-disk convention). **Splitting subfolders by platform is critical** — the user may drive the same project with multiple AI tools simultaneously; writing to one shared file causes concurrent overwrites and lost content. Full structure example and file format in Appendix C
+Save each conversation with the user as plain TXT under `<ChatLogs>` (`<ChatLogs>` is defined in SKILL.md §2 — by default the user's Documents directory plus a chat-log folder named `项目对话` ("project conversations"), or its localized equivalent on other systems). The path is written directly — not hidden behind abstraction — so it stays visible and easy to edit per machine.
+
+- **Directory structure**: `<ChatLogs>\<project-name>\<platform-name>\YYYY-MM-DD_对话记录.txt` (three levels: project → platform → date; keep the Chinese filename suffix `对话记录` ("chat log") as-is — it is the established on-disk convention). **Splitting subfolders by platform is critical** — the user may drive the same project with multiple AI tools simultaneously; writing to one shared file causes concurrent overwrites and lost content. Full structure example and file format in Appendix C
 - **Determining the project**: user referenced a project path → use that path's project name as the folder; user is working in some directory → use that directory's name; no explicit path → judge from conversation keywords; truly undeterminable → save under `其他对话\` (the "miscellaneous conversations" folder)
 - **Platform identification**: see SKILL.md section 3. Once determined, use the same platform name for the entire conversation — never switch midway
 - **One file per day**: same day + same platform + same project → append to the same file, do not create a new one; different day → new file
 - **What to record**: every user utterance (complete, verbatim); AI replies as shown to the user (may be condensed — keep the final reply text, plans, operational steps, conclusions; keep the key parts of very long code blocks; compress repetitive report boilerplate into bullet points); timestamps (to the minute where possible)
 - **What NOT to record**: AI internal reasoning (invisible to the user); intermediate browsing/searching during tool calls; full file-read outputs (record only which file was read and the key takeaway); pure system-level logs (lint results, etc.)
-- **Credential redaction [MANDATORY]**: any API key, password, SSH key, server public IP+port, or database password **must be redacted before writing to disk** (keep last 4 characters only, replace with `***`, write IPs as `x.x.x.x`) — never plaintext into the TXT. Reason: chat logs are plaintext and long-lived; leaked plaintext credentials are catastrophic (see the matching redaction incident in `09-server-deploy.md` Appendix E)
+- **Credential redaction [MANDATORY]**: any API key, password, SSH key, server public IP+port, or database password **must be redacted before writing to disk** (keep last 4 characters only, replace with `***`, write IPs as `x.x.x.x`) — never plaintext into the TXT.
+
+  > **Incident (actually happened)**: historical chat-log TXT files contained large amounts of real
+  > platform API keys and server passwords in plaintext. Chat logs are plaintext and long-lived;
+  > once synced, backed up, or shared, every credential in them leaks.
+  > **Why this lives here and not in the server chapter**: the leak vector is *chat-log archiving*,
+  > which happens on every project regardless of whether a server is involved.
 - **When to save**: reply to the user first, then save the log. Saving just needs to happen within this conversation turn — not literally "simultaneously" with the reply. Prefer the main AI writing directly via file tools or commands (e.g., PowerShell `Add-Content` append); where the platform's subagents can write files, the task may be handed off asynchronously (see `13-subagent.md`), with the main AI doing it itself on failure. **Append every turn — do not wait until the conversation ends**
 - **Scope**: all project-development conversations must be saved; rule-editing conversations go to the `技能修改` ("skill modification") project folder; casual chat and Q&A also get saved; **do not save when the user explicitly says "don't record this"**
 
@@ -162,12 +175,12 @@ Why this change was made (user request / bug fix / UX improvement)
 
 ## Appendix C: Chat-Log Directory Structure and File Format
 
-Root path: `<Documents>\项目对话\` (the user's Documents directory + a `项目对话` (or localized equivalent) subfolder; on Windows typically `C:\Users\<username>\Documents\项目对话\`). The Chinese folder name is the established on-disk convention — keep it as-is.
+Root path: `<ChatLogs>` (defined in SKILL.md §2 — by default the user's Documents directory + a `项目对话` ("project conversations") subfolder, or its localized equivalent). Keep whatever folder name is configured on each machine.
 
 **Directory structure (three levels: project → platform → dated file)**:
 
 ```
-<Documents>\项目对话\
+<ChatLogs>\
 ├── 电商网站项目\            (e-commerce site project)
 │   ├── ZCode\
 │   │   ├── 2026-06-21_对话记录.txt

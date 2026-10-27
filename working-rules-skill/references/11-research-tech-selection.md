@@ -79,3 +79,27 @@ When data spans multiple pricing models or units of measure that are not directl
 - **Label each group's basis** (e.g., "the following are pay-as-you-go, high to low")
 - If the user insists on a mixed ranking, first state "mixed ranking across units cannot be strictly compared," and only after their confirmation produce it — with that caveat labeled on the result
 - **Applies to**: organizing or comparing model prices, product prices, service quotes — any data with multiple pricing schemes
+
+## 11.5 Research Before Build; Search Before Blind Retry
+
+**Why this exists**: diving in on your own head alone repeats pitfalls others have already documented and misses better technical solutions; blind tweaking when stuck wastes hours. Searching first is almost always cheaper. This section extends C8 (which mandates searching only before saying "impossible") — search is the first move BOTH before starting and when stuck.
+
+### A. Research before starting [HIGH PRIORITY · scaled by task size]
+
+Before starting any non-trivial project, feature, or unfamiliar implementation:
+
+1. **Search how others did it**: mainstream implementation approaches, mature libraries/frameworks, reference projects, real-world write-ups — use §11.1's precise-search method (classify the need → terminologize keywords → search both Chinese and English → multiple engines);
+2. **Search the pitfalls**: "<topic> pitfalls / gotchas", "<topic> known issues / lessons learned", known issues of the chosen library/version — treat the historical-incident logs (each chapter's own incident boxes, e.g. `06-code-self-test.md` §6.9) as the standing reminder that documented pitfalls are real and recurring;
+3. **Output before starting**: what the mainstream approach is (with sources), which known pitfalls to pre-empt and how, which existing solutions can be reused instead of reinvented. This complements §11.3's six-step tech selection: §11.3 picks WHAT technology to use; this section covers HOW it is done and WHICH traps to avoid;
+4. **Investment scales with complexity** (§12.1 philosophy): big project / unfamiliar domain → research seriously; mature well-trodden path or trivial change → start directly, no ritual.
+
+### B. Search when stuck [MANDATORY]
+
+The moment any of these thoughts appears — "I don't know why; let me tweak X and see", "let me change a few more places and test", "maybe it works if I retry" — **stop and search first**:
+
+1. Search the error message / symptom **verbatim** (§11.1: never paraphrase error messages);
+2. Search how others solved the same problem (error text + framework name + version number);
+3. Only then return to §5.3's hypothesis verification — search results are hypothesis material; they still need verification before being applied (C5 still governs: searching is not an excuse for skipping verification);
+4. **Interface with §5.5**: the three-strikes rule is the LAST defense (stop after 3 failed attempts); this rule moves the defense forward — search BEFORE the first blind attempt. Having blindly tried twice and only then thinking to search is already a violation.
+
+**Anti-patterns**: diving in without searching and stepping into a documented pit; finding search results but not reading them, continuing to "tweak and see"; declaring "I searched and found nothing" after one shallow query (per C8 — exhaust multiple engines/phrasings first); ritual research on trivial changes (a color tweak needs no three-round survey).

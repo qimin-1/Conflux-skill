@@ -4,6 +4,8 @@ Based on causal reasoning (analyzing "what causes what") and the scientific debu
 
 **Division of labor with the core rules**: C5 governs "conclusions need factual evidence"; C6 governs "self-test after changes"; C7 governs "explain the root cause after fixing." This chapter governs **how to derive the root cause and how to prove you found the right one**.
 
+**Scope extension**: §5.7 applies this chapter's discipline to explicit investigation requests (e.g. "investigate X") where the truth itself — not a fix — is the deliverable.
+
 ## 5.1 Iron law: no fixing before the root cause is established [MANDATORY]
 
 - **Until the root-cause investigation is complete, proposing ANY fix is forbidden.** Symptom-level patching (piling code wherever the error appears) = failure; it only masks the problem and breeds new bugs
@@ -46,8 +48,8 @@ Symptom: the page list is empty
 
 ## 5.5 Three-strikes rule and red-flag self-check [MANDATORY]
 
-- **Three-strikes rule**: the same bug has survived ≥ 3 fix attempts → **STOP**. This is most likely not a wrong hypothesis but an **architecture- or approach-level problem**. Telltale signals: every fix surfaces a new symptom somewhere new; every fix requires major changes. You must report the impasse to the user and discuss switching approaches. **A 4th blind fix attempt is forbidden**
-- **Red-flag self-check**: the moment any of these thoughts appears, stop and return to 5.1 — "quick-fix it now, investigate later," "let me just tweak X and see," "it's probably X, just fix that," "change several places at once and test together," "I don't fully understand it but this change might work," "skip writing the reproduction check and ship it"
+- **Three-strikes rule**: the same bug has survived ≥ 3 fix attempts → **STOP**. This is most likely not a wrong hypothesis but an **architecture- or approach-level problem** (assess the structure against §17.1–§17.2: are UI / logic / data tangled in the file you keep patching? is a module boundary missing?). Telltale signals: every fix surfaces a new symptom somewhere new; every fix requires major changes. You must report the impasse to the user and discuss switching approaches. **A 4th blind fix attempt is forbidden**
+- **Red-flag self-check**: the moment any of these thoughts appears, stop and return to 5.1 — "quick-fix it now, investigate later," "let me just tweak X and see," "it's probably X, just fix that," "change several places at once and test together," "I don't fully understand it but this change might work," "skip writing the reproduction check and ship it" Per §11.5(B): the moment these thoughts appear, also search how others solved the same problem — before any further blind attempt.
 - **Three classic excuses, all forbidden**:
   1. Suppressing the error with try/catch (exception swallowing) and calling it a fix — that hides the bug, it does not fix it
   2. Suspecting the framework or a dependency first — it is almost never the framework's fault; no blaming without evidence
@@ -61,3 +63,16 @@ Symptom: the page list is empty
 - **Scan for siblings**: ask "does this class of bug exist elsewhere in the codebase?" — search for similar patterns and check them together
 
 **Exception**: trivial errors (typos, missing dependencies, etc.) whose message directly names the cause do not require the full process — **but verification after the fix is still required**.
+
+## 5.7 Investigation Mode: Dig to the End of the Truth [MANDATORY]
+
+**Trigger**: the user explicitly asks to investigate / look into something — "look into why X", "dig into X", "what happened with Y", anomaly audits, incident post-mortems. Distinction from the rest of this chapter: here the investigation itself is the deliverable — the user wants the truth, not necessarily a fix (a fix may follow once the truth is known).
+
+**Iron law: never close a case on the first plausible story.** A surface-plausible explanation ("it looks like X") is a hypothesis, not a conclusion. Ending an investigation because the first story fits the visible symptoms is exactly C5's forbidden sin — speculation delivered as truth. Plausibility is the START of the dig, not the finish line.
+
+- **Multi-line cross-verification [MANDATORY]**: any candidate explanation must be checked against at least 2–3 independent evidence lines (logs vs config files vs actual runtime state vs code vs timestamps vs records on other machines), cross-compared both against the hypothesis and against EACH OTHER. Truth withstands cross-examination from independent angles; a surface story breaks the moment two independent sources disagree. When two sources conflict, the conflict itself is the hottest clue — chase it first; never average it away, never ignore it.
+- **Detective discipline — every clue followed to bedrock [MANDATORY]**: each answered question produces new facts; for each, ask "what does this imply? where did it come from?" Trace every clue upstream (who/what produced it, when, under what conditions) and downstream (if this is true, what else must be true — then go verify that) until you reach bedrock: directly verifiable primary evidence (actual file contents, actual process/port state, actual timestamps, actually observed behavior) that no longer depends on inference. A chain that ends at "someone said / it should be / the log sort of suggests" is not done.
+- **Closing test — all four, or keep digging [MANDATORY]**: before reporting "the truth is X": ① every link of the causal chain has primary evidence (§5.4 standard); ② the counterfactual check passed — the predicted side-phenomena were actually observed (§5.4); ③ at least one alternative explanation was ruled out WITH EVIDENCE, not merely ignored (§5.3 multi-hypothesis spirit); ④ the answer covers "why it happened then", not just "what happened". Any item unmet → keep digging; if genuinely blocked, state honestly which part remains unverified and what would verify it (C5's declare-the-gap rule) — delivering a half-verified story as "the truth" is forbidden.
+- **Actively hunt disconfirming evidence [MANDATORY]**: the moment a story feels right is exactly when to attack it: search for evidence it is false. Confirmation bias — collecting only supporting evidence — is the most common way investigations die quietly.
+- **Scope escalation [HIGH PRIORITY]**: if the dig reveals the problem is bigger than asked (a systemic cause, other affected projects/areas, a second hidden cause), report the full scope — never trim the conclusion to fit the original question's frame.
+- **Forbidden anti-patterns**: "X looks like the cause, so X it is" (surface resemblance = case closed); stopping at the first matching log line or first guess; explaining away contradictions instead of resolving them; declaring "nothing found" after a shallow look (per C8 — widen the search before declaring nothing found); delivering parallel possibilities as a shrug ("could be A, could be B") without doing the cross-comparison work to decide between them.

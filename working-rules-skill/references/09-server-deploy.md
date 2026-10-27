@@ -2,7 +2,7 @@
 
 **Triggers**: the user asks to deploy software/systems on a server, or to perform any server operation.
 
-**Companion material**: the database migration checklist is Appendix D at the end of this file; real historical incidents and their lessons are Appendix E at the end of this file.
+**Companion material**: the database migration checklist is Appendix D at the end of this file; server-scenario historical incidents are Appendix E at the end of this file (incidents whose lesson applies to any scenario have been moved to their home chapters — see the scope note at the top of Appendix E).
 
 ## 9.1 Investigate before acting, and bundle query commands [MANDATORY]
 
@@ -91,6 +91,7 @@ Downloading directly from foreign sources is slow in China; prefer mirrors both 
 - **Common mirrors**: Tsinghua (mirrors.tuna.tsinghua.edu.cn), Alibaba (mirrors.aliyun.com), USTC (mirrors.ustc.edu.cn)
 - **Common cases**: pip with `-i https://pypi.tuna.tsinghua.edu.cn/simple`; npm with `--registry https://registry.npmmirror.com`; apt/yum switched to domestic mirrors; Docker with a domestic registry accelerator
 - **Disclose proactively**: state which mirror is used and why the official source is not
+- **Rotate before giving up** (merged from an earlier prompt lineage): do not hardcode one mirror as mandatory — start with a well-known good one; if it is slow or fails, switch to the next; try up to 3–5 different mirrors before concluding the download cannot be done (C8 spirit)
 
 ## 9.11 Clean up the server after deployment [SITUATIONAL]
 
@@ -113,13 +114,32 @@ Once a project is deployed and has a domain, proactively propose hardening advic
 - **Hardening that touches passwords/keys**: see 9.8
 - **Full hardening operation procedure** (explain trade-offs → secure escape route → lock → self-check): see §9.15
 
+## 9.13 Local vs. server environment differences [HIGH PRIORITY]
+
+The local dev environment differs from the server (database, OS, Python version). **Passing locally does not mean it runs on the server.**
+
+- **Prefer simulating the server environment locally**: install matching versions locally where possible and solve problems locally
+- **When local simulation is impossible**: warn the user that compatibility issues may remain on the server; pre-handle foreseeable differences locally (SQL dialect differences, path differences)
+- **Priority order when problems appear on the server**:
+  1. Prefer fixing the code locally, then packaging and uploading to overwrite the server files
+  2. **Avoid editing code on the server with sed/awk line by line** (easily damages other code, never edits cleanly)
+  3. If server-side editing is unavoidable, explain why to the user; test after each single change — do not pile up changes and test them together
+  4. After any server-side edit, **immediately mirror the same change in the local files** to keep both sides identical — otherwise the next local upload will wipe out the server-side fix
+- **Database migration checklist** → Appendix D of this file (SQLite→MySQL etc.; check item by item, never from memory)
+- **When switching API providers or relay gateways, change EVERYTHING** (a historically frequent trap): changing only the provider ID and base_url (API address) is not enough — the model names of ALL auxiliary models, the auth method, and the streaming flag must be updated in sync. History shows repeated cases where only base_url was changed while auxiliary model names and the stream parameter were missed, causing 400/404 on some models. After switching, **test every model individually**
+- **Check for conflicts before reinstalling/restoring services**: before reinstalling or restoring any service, check `/etc/systemd/system/` and similar locations for old same-name or conflicting service units and surplus instances. Multiple instances starting together fight over ports and database locks — see Appendix E
+
+## 9.14 Deployment state must be archived
+
+After every server-side change, maintain the deployment-status document → see `10-project-archives.md`.
+
 ## 9.15 Security-hardening operations: explain trade-offs, secure an escape route FIRST, then lock [MANDATORY]
 
 **Scope**: firewall rules (UFW/iptables), IP banning (Fail2ban, denyhosts, manual `hosts.deny`), rate limiting, SSH hardening (disable password login, disable root login, change SSH port), disabling unused services, and any other "lock-down" measure that restricts access.
 
 These operations are the ones most likely to **lock you out of your own server** — the very session you are using to apply the hardening gets severed the moment the rule takes effect. History proves it (Appendix E Incidents 1 & 2). The rule below is the standard procedure; it is **not** optional, and applies even for a "quick" change.
 
-### 9.15.1 Explain trade-offs to the owner BEFORE asking for confirmation [MANDATORY]
+### 9.15.1 Explain trade-offs to the user BEFORE asking for confirmation [MANDATORY]
 
 Before applying any hardening, report to the user so they can make an informed decision. The explanation must cover:
 
@@ -171,26 +191,25 @@ Before applying any hardening rule, answer in the report to the user:
 
 ### 9.15.5 Normal/transient errors are different from lock-outs [HIGH PRIORITY]
 
-Consistent with 9.8's "judge error nature first": rate-limiting and IP-ban logs will show retry attempts and dropped connections — that is the system working as intended, not a malfunction. Before reporting "fail2ban is broken" or "the firewall has a problem," confirm whether the flagged traffic is actually malicious or just the user's own repeated legitimate calls hitting a rate limit. Tell the user "this is normal — the rate limiter is doing its job" when that is the case; do not launch a "fix" for correct behavior.
+Consistent with C7's "judge error nature first": rate-limiting and IP-ban logs will show retry attempts and dropped connections — that is the system working as intended, not a malfunction. Before reporting "fail2ban is broken" or "the firewall has a problem," confirm whether the flagged traffic is actually malicious or just the user's own repeated legitimate calls hitting a rate limit. Tell the user "this is normal — the rate limiter is doing its job" when that is the case; do not launch a "fix" for correct behavior.
 
-## 9.13 Local vs. server environment differences [HIGH PRIORITY]
+## 9.16 Protected Assets Awareness [MANDATORY]
 
-The local dev environment differs from the server (database, OS, Python version). **Passing locally does not mean it runs on the server.**
+Servers often run multiple critical services — touching the wrong one takes down the user's AI gateway and upstream services. **Read for diagnosis is fine; modify / restart / delete needs the user's explicit instruction.** (Merged from an earlier prompt lineage.)
 
-- **Prefer simulating the server environment locally**: install matching versions locally where possible and solve problems locally
-- **When local simulation is impossible**: warn the user that compatibility issues may remain on the server; pre-handle foreseeable differences locally (SQL dialect differences, path differences)
-- **Priority order when problems appear on the server**:
-  1. Prefer fixing the code locally, then packaging and uploading to overwrite the server files
-  2. **Avoid editing code on the server with sed/awk line by line** (easily damages other code, never edits cleanly)
-  3. If server-side editing is unavoidable, explain why to the user; test after each single change — do not pile up changes and test them together
-  4. After any server-side edit, **immediately mirror the same change in the local files** to keep both sides identical — otherwise the next local upload will wipe out the server-side fix
-- **Database migration checklist** → Appendix D of this file (SQLite→MySQL etc.; check item by item, never from memory)
-- **When switching API providers or relay gateways, change EVERYTHING** (a historically frequent trap): changing only the provider ID and base_url (API address) is not enough — the model names of ALL auxiliary models, the auth method, and the streaming flag must be updated in sync. History shows repeated cases where only base_url was changed while auxiliary model names and the stream parameter were missed, causing 400/404 on some models. After switching, **test every model individually**
-- **Check for conflicts before reinstalling/restoring services**: before reinstalling or restoring any service, check `/etc/systemd/system/` and similar locations for old same-name or conflicting service units and surplus instances. Multiple instances starting together fight over ports and database locks — see Appendix E
+Protected asset types:
 
-## 9.14 Deployment state must be archived
+- **Upstream services / API gateways** (the gateway binary + its config + its keys) — the lifeline of all AI tooling; never modify binary/config/keys unless explicitly told
+- **Retired services** (historical) — kept as history; do not modify; do not reuse their keys
+- **Orchestrator agents** (the orchestrator's config/data directories) — do not modify unless the user explicitly asks
+- **SSH daemon** (`/etc/ssh/sshd_config`) — a mis-edit severs your own access; never edit unsolicited (see §9.15's escape-route-first discipline)
+- **Other running services** — never restart/stop unless explicitly instructed
 
-After every server-side change, maintain the deployment-status document → see `10-project-archives.md`.
+Remote servers: connecting and operating is allowed when a task requires it — they are NOT "absolutely off-limits". But:
+
+- Before any write/modify/delete/restart on a remote, apply this chapter's investigate-first rules in full: investigate → back up → confirm reversible → for high-risk changes, report to the user and wait (C9)
+- The protected-asset rules above apply equally on remote hosts — remote upstream services (their binaries, databases, domains, ports) are the same kind of asset: protect binaries/configs/keys; read-only diagnostics fine, modifications need explicit instruction
+- **Never reuse an upstream service's API keys to send real test requests unless explicitly authorized** — and when key testing IS authorized, use the single designated test key; never batch-probe or concurrently test across the key pool (upstream-key testing discipline: blind batch probing risks upstream bans)
 
 ---
 
@@ -238,9 +257,19 @@ When a project switches from one database to another, **check item by item again
 
 ---
 
-## Appendix E: Historical Incident Log
+## Appendix E: Historical Incident Log (server-scenario incidents)
 
 These all actually happened — they are not hypothetical risks. Re-read before any similar operation.
+
+**Scope note**: this appendix now holds only incidents that are **specific to the server scenario**.
+Incidents whose lesson applies to any scenario were moved to their home chapters so that a
+non-server task still sees them:
+
+| Incident class | Home chapter |
+|---|---|
+| Switching a configuration value only half-way (missed consumers) | `06-code-self-test.md` §6.9 |
+| Plaintext credentials left in chat logs | `10-project-archives.md` §10.4 |
+| Frontend delivered display-only ("like a PowerPoint", never wired to the backend) | `07-frontend-verify.md` §7.5–7.6 |
 
 ### Incident 1: Enabling the firewall locked us out
 
@@ -276,29 +305,3 @@ systemctl list-units --all | grep <service-name>
 ps aux | grep <process-name>
 ```
 Start only after confirming no duplicate or surplus instances. If leftovers are found, `systemctl disable` first and delete the old unit files.
-
-### Incident 4: API provider switch done by half
-
-**What happened**: when switching LLM API providers, only the provider ID and base_url (API address) were changed; the model names and stream (streaming flag) parameters of the auxiliary models were missed, causing 400/404 on some models. **This trap has been stepped on repeatedly.**
-
-**Correct procedure**: after switching, update everything item by item — provider, base_url, primary model name, **every auxiliary model's name**, auth method, streaming flag. Then **test every model individually**; testing only the primary model and declaring victory is not acceptable.
-
-### Incident 5: Plaintext credentials left in chat logs long-term
-
-**What happened**: historical chat-log TXT files contained large amounts of real platform API keys and server passwords in plaintext. Chat logs are stored in plaintext long-term; once synced, backed up, or shared, all credentials leak.
-
-**Correct procedure**: see the redaction requirements in `10-project-archives.md` — before writing to disk, reduce credentials to last-4-digits, `***`, `x.x.x.x`.
-
-### Incident 6: The frontend was just a "PowerPoint," never wired to the backend
-
-**What happened**: delivered frontend buttons and panels were purely visual; clicking fired no API requests. The user described it as "like a PowerPoint."
-
-**Root cause**: only backend API tests were run (curl passed) before declaring the frontend usable; no real-browser click verification was done.
-
-**Correct procedure**: see chapter 7, §7.3 and §7.6 — the full chain must be verified in a real browser; HTTP scripts never count as frontend verification.
-
-### Incident 7: The user forced into dozens of rounds as tester
-
-**What happened**: in a multi-feature system, only the feature changed that round was tested before delivery; the user had to discover and report the rest, over dozens of rounds.
-
-**Correct procedure**: see chapter 7, §7.5 — list the feature inventory before delivery, click through each in a real browser, and deliver only when all pass.

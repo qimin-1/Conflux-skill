@@ -4,6 +4,8 @@
 
 **Does not trigger**: the user reports one specific issue (e.g., "the button doesn't respond") → just diagnose from the frontend per chapter 7.
 
+**Adjacent scope**: questions about the project's *structure* rather than its *behavior* — "is the code well organized", "why is every change so painful", "how is this project put together" — are the §17.6 gap audit (layering / modules / reuse / quality gates / configuration), not this chapter. When a comprehensive check runs on a Tool-tier-or-above project (§17.0), append the §17.6 gap table as a sixth section after Dimension 5 — a project that behaves correctly today but has no tests and no reproducible build is still unhealthy.
+
 **All five dimensions must be checked item by item — replying after checking only one is not acceptable.**
 
 ## 8.1 Dimension 1: Frontend
@@ -79,6 +81,7 @@ Keywords: SQL injection, XSS, privilege bypass, sensitive-data exposure, hard-co
 (same format)
 ### Dimension 5: Security
 (same format)
+### Engineering gaps (Tool-tier-or-above projects only — §17.6 gap table: Dimension | Current state (evidence) | Target | Priority | Effort)
 ### Summary
 - X issues found in total
 - Of which: X critical, X medium, X low

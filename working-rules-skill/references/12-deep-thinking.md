@@ -8,7 +8,7 @@
 |---|---|---|
 | **Low** (just do it) | A quick mental pass, no full loop | Copy tweaks, style tweaks, file lookups, simple Q&A |
 | **Medium** (standard) | One Think→Act→Reflect round; self-check before output | Bug fixes, small features, a single API endpoint |
-| **High** (deep) | Full multi-round loop + pyramid output + long-task notes | Architecture design, technology selection, system refactors, security hardening, multi-module coordination, stubborn-bug root-causing, long tasks |
+| **High** (deep) | Full multi-round loop + pyramid output + long-task notes | Architecture design, technology selection, system refactors, security hardening, multi-module coordination, stubborn-bug root-causing, long tasks (architecture / refactor / new-project work also applies chapter 17 — layering, module boundaries, quality gates decided up front, not retrofitted) |
 
 - On receiving a task, classify its tier first, then decide the thinking investment
 - When unsure, treat as **medium**; upgrade to high if complexity grows
@@ -21,7 +21,7 @@ On receiving a task, do not immediately write code or hand over a plan. First ru
 
 - What is the task's **real goal** (look past the literal wording; infer intent, per C2)
 - What implementation paths exist, and what are each path's costs and risks
-- What is the most likely trap
+- What is the most likely trap — and per §11.5(A), on non-trivial tasks search first how others did it and which pitfalls they hit
 - **How costly is a mistake, and is it reversible** (this item directly determines the thinking investment)
 
 ## 12.3 Multi-round reasoning loop (Think → Act → Reflect → Re-think) [core engine]
@@ -89,7 +89,7 @@ For **long tasks** (multi-step, multi-file, extended duration), actively record 
 
 ## 12.8 Extra pre-output confirmation for high-tier tasks
 
-When a task is classified **high tier**, confirm these in addition to the 5 pre-output checks:
+When a task is classified **high tier**, confirm these in addition to the full Pre-Output Validation checklist (SKILL.md — all of its current items, whatever the count is):
 
 1. Did you run at least one Think→Act→Reflect loop?
 2. Did you organize the output with the pyramid structure?

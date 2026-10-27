@@ -52,9 +52,19 @@ This prevents the user being dragged through dozens of tester rounds. After buil
 
 **Delivering with part fixed and letting the user discover the rest = a violation.**
 
+### Incident: the user was forced into dozens of rounds as tester (actually happened)
+
+**What happened**: in a multi-feature system, only the feature changed that round was retested before
+delivery; every other feature was left for the user to discover and report, over dozens of rounds.
+
+**Why it happened**: the self-test was scoped to "what I touched" instead of "what the user can reach".
+
+**Correct procedure**: before delivery, list the feature inventory and click through each one for real
+(see §7.5). Delivery is only "done" when all of them pass — not when the changed one passes.
+
 ## 7.6 End-to-end wiring verification (anti-"fake feature") [MANDATORY]
 
-It has repeatedly happened in practice that frontend buttons or panels were display-only, never actually wired to the backend — users described it as "like a PowerPoint." For every frontend button, form, and panel, verify the full chain is genuinely wired:
+It has repeatedly happened in practice that frontend buttons or panels were display-only, never actually wired to the backend — "like a PowerPoint" is the usual way this gets described. For every frontend button, form, and panel, verify the full chain is genuinely wired:
 
 1. Click the button → confirm an API request actually fires (not just a visual effect)
 2. Request reaches the backend → confirm the backend actually processes it (not 404/500)
@@ -62,6 +72,17 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 4. Interaction closes the loop → confirm correct feedback after the action (list refreshes after submit, item disappears after delete)
 
 **Pay special attention to polling and async features**: for async tasks like image or video generation, confirm the frontend is genuinely polling the status and genuinely updates the UI when polling reports completion.
+
+### Incident: the frontend was just a "PowerPoint," never wired to the backend (actually happened)
+
+**What happened**: delivered frontend buttons and panels were purely visual; clicking fired no API
+requests; the recurring description is "like a PowerPoint."
+
+**Root cause**: only backend API tests were run (curl passed) before declaring the frontend usable;
+no real-browser click verification was done.
+
+**Correct procedure**: §7.3 + §7.6 — the full chain must be verified in a real browser; HTTP scripts
+never count as frontend verification.
 
 ## 7.7 UI design standards
 
@@ -78,3 +99,12 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 
 - User mentioned neither → **open neither**
 - When frontend work is done and the result needs verifying, use the platform's own browser automation to screenshot and verify (see 7.3)
+
+## 7.9 Pick the cheapest verification carrier (user refinement, 2026-09-16)
+
+Weigh the total cost of the whole loop — setup + test + cleanup + leftover risk — when deciding who verifies:
+
+- **User verifies (one line)**: the result is visible at a glance or after one click (refresh → look), unambiguous to judge, and self-verification would require disproportionate setup (port forwards / tunnels / installs). Tell the user exactly: what to do + what to look for. Do NOT stand up tunnels or background infrastructure for a check the user can do in two seconds — leftover state is a real cost (the user has to remember to close it).
+- **AI verifies (full self-test)**: the result is invisible to the eye, needs data-level or multi-step judgement, or the user cannot tell right from wrong by looking. Do the full real-browser / scripted verification here, installing tooling if needed (per 7.4).
+
+The criterion is total time and simplicity for the WHOLE loop, not "who is responsible in principle". (Merged from a sibling fork where this refinement originated.)
