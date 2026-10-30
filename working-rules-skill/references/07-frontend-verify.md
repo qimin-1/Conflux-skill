@@ -27,7 +27,7 @@ Real users operate through the frontend, not through backend controls. Testing m
 
 **HTTP scripts count only toward backend API testing** (see chapter 6), never toward frontend verification.
 
-**What real-browser testing must include**: load the page and confirm rendering → check the Console is error-free → genuinely click buttons, fill forms, submit → check the Network panel to confirm requests actually fire and return normally → confirm the page gives correct feedback (list refreshes, toast appears) → screenshot key steps as evidence.
+**What real-browser testing must include**: load the page and confirm rendering → inspect the Console for unexpected errors → genuinely click buttons, fill forms, submit → check the Network panel for the requests that the feature is expected to make and their contract/result → confirm the page gives correct feedback and state/persistence (list refreshes, toast appears, expected local state survives) → screenshot key steps and have the screenshots **visually inspected** against the expected layout/content. A saved screenshot is evidence to review, not proof by its existence. Cover relevant form boundaries, permission/failure feedback, refresh persistence, responsive layout, and keyboard/accessibility on critical paths; a clean Console alone cannot prove correct rendering or business behavior.
 
 **Tool priority**: platform built-in browser control (most direct, nothing to install) > Playwright / Puppeteer headless mode (suited to repeatable regression scripts).
 
@@ -48,9 +48,11 @@ This prevents the user being dragged through dozens of tester rounds. After buil
 1. First list the feature inventory
 2. Verify each by real operation; fix problems on the spot (root-cause per chapter 5), then re-test that feature + regression-test affected ones
 3. Loop until the whole inventory passes, then deliver
-4. On delivery, attach the inventory's verification results, each marked passed / awaiting user test (per C3)
+4. On delivery, attach the inventory's verification results, each marked passed / awaiting user test (per C3), and use the **delivery matrix** below so manual coverage, automated coverage, current-change completion, and whole-project health are not collapsed into one claim.
 
 **Delivering with part fixed and letting the user discover the rest = a violation.**
+
+**Delivery matrix (shared with §6.7 and §17.4)**: report ① this change's implemented behavior, ② the feature inventory and personally exercised paths, ③ required automated tests and their actual results, ④ unrelated legacy gaps, and ⑤ pending/blocked checks. A full manual click-through proves only the scenarios actually exercised; it does not erase missing required automation. Conversely, passing automated tests do not replace real-browser verification. Whole-project health is not the same as this change being complete.
 
 ### Incident: the user was forced into dozens of rounds as tester (actually happened)
 
@@ -64,12 +66,12 @@ delivery; every other feature was left for the user to discover and report, over
 
 ## 7.6 End-to-end wiring verification (anti-"fake feature") [MANDATORY]
 
-It has repeatedly happened in practice that frontend buttons or panels were display-only, never actually wired to the backend — "like a PowerPoint" is the usual way this gets described. For every frontend button, form, and panel, verify the full chain is genuinely wired:
+It has repeatedly happened in practice that frontend buttons or panels were display-only, never actually wired to the backend — "like a PowerPoint" is the usual way this gets described. For every frontend button, form, and panel, first state its **declared effect**: backend mutation/query, local calculation, navigation, download, external integration, or pure UI state. Verify the complete chain appropriate to that effect; do not require an API call from a control that is intentionally local.
 
-1. Click the button → confirm an API request actually fires (not just a visual effect)
-2. Request reaches the backend → confirm the backend actually processes it (not 404/500)
-3. Backend returns data → confirm the frontend actually receives and renders it
-4. Interaction closes the loop → confirm correct feedback after the action (list refreshes after submit, item disappears after delete)
+1. Activate the control → confirm its declared behavior actually starts, not merely a visual effect. For backend-backed controls, confirm the expected API request fires with the correct contract; for local calculation/navigation/download/UI state, assert the corresponding result directly.
+2. For a backend-backed control, confirm the backend actually processes the request and that its status, business result, and side effects are correct.
+3. For a data-producing action, confirm the frontend receives the expected data and renders it correctly; for a local action, confirm the expected state/artifact/navigation is actually produced.
+4. Interaction closes the loop → confirm correct feedback and state after the action (list refreshes after submit, item disappears after delete, file downloads, local calculation is correct), including relevant failure and permission paths.
 
 **Pay special attention to polling and async features**: for async tasks like image or video generation, confirm the frontend is genuinely polling the status and genuinely updates the UI when polling reports completion.
 

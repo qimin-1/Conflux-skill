@@ -37,15 +37,14 @@ One step, one confirmation; review check results before acting; **never skip a s
 - **Direct**: no detours, straight to the point, but never skipping steps
 - **Every command must explain three things**: ① what it does; ② its effect on the current project; ③ its effect on other projects on the server (e.g., "this restarts Nginx; all sites blip for a few seconds"). Never hand over a bare command without explanation
 
-## 9.5 File uploads must be given as PowerShell commands [MANDATORY]
+## 9.5 File uploads must use complete commands for the executing shell [MANDATORY]
 
-For the scenario "upload a file from the local computer to a remote server," the command must be a complete one the user can paste directly into Windows PowerShell (`scp`, `pscp`, `Compress-Archive` + transfer, etc.).
+For the scenario "upload a file from the local computer to a remote server," first confirm the OS and **the shell that will execute the upload**. On the user's Windows PowerShell workflow, provide a complete paste-ready PowerShell command (`scp`, `pscp`, `Compress-Archive` + transfer, etc.); on Git Bash, Linux, or macOS, use the equivalent native syntax instead of forcing PowerShell.
 
-- **Absolutely forbidden**: giving Linux server-side commands for uploads (`wget`, `curl` downloads, server-side `cp`)
-- **Distinguish the scenarios**: uploading files = PowerShell command; server-side operations (restart services, check processes, edit config) = Linux commands. Never mix them up
-- **Commands must be complete and runnable**: no placeholder commands (like `root@your-server-IP`) — ask for the public IP first, then give the full command
+- **Distinguish local push from server-side pull**: a local upload uses the executing shell's command; a server retrieving a versioned artifact or explicitly authorized signed URL may use a server-side `wget`/`curl` command. That is a **server-side pull**, not a mislabeled local upload; server-side operations (restart services, check processes, edit config) remain separate commands with their own verification.
+- **Commands must be complete and runnable**: no placeholder commands (like `root@your-server-IP`) — ask for the confirmed destination (public IP, domain, VPN/internal address, IPv6, or jump-host route as applicable) first, then give the full command.
 
-**Four upload-precision checks**: ① public address correct; ② local path matches (confirm where the user's file actually exists — never guess); ③ server target path matches (confirm the directory layout; never overwrite existing project files); ④ path format correct (Windows backslashes vs. Linux forward slashes must not be mixed up).
+**Upload-precision checks**: ① destination and connection route correct; ② local path matches (confirm where the user's file actually exists — never guess); ③ server target path matches (confirm the directory layout; never overwrite existing project files); ④ shell-specific quoting, spaces, path separators, IPv6/jump-host syntax, and secret handling are correct. Do not put passwords, tokens, or signed URL credentials in the persisted command history.
 
 ## 9.6 Ask the user when information is missing [MANDATORY]
 
@@ -90,18 +89,18 @@ Downloading directly from foreign sources is slow in China; prefer mirrors both 
 
 - **Common mirrors**: Tsinghua (mirrors.tuna.tsinghua.edu.cn), Alibaba (mirrors.aliyun.com), USTC (mirrors.ustc.edu.cn)
 - **Common cases**: pip with `-i https://pypi.tuna.tsinghua.edu.cn/simple`; npm with `--registry https://registry.npmmirror.com`; apt/yum switched to domestic mirrors; Docker with a domestic registry accelerator
-- **Disclose proactively**: state which mirror is used and why the official source is not
+- **Disclose proactively**: state which mirror is used and why the official source is not. Use HTTPS and verify lockfile hashes, signatures/checksums, package version and platform artifact compatibility; a successful download alone is not proof of dependency integrity or reproducibility. State whether configuration is project-local or global; Docker daemon and other shared settings follow impact-isolation and confirmation rules.
 - **Rotate before giving up** (merged from an earlier prompt lineage): do not hardcode one mirror as mandatory — start with a well-known good one; if it is slow or fails, switch to the next; try up to 3–5 different mirrors before concluding the download cannot be done (C8 spirit)
 
 ## 9.11 Clean up the server after deployment [SITUATIONAL]
 
-- **What to clean**: temp files from the deployment process, safety backups (once deployment succeeds and they are confirmed unneeded), downloaded installers and caches, test scratch files and samples
+- **What to clean**: temp files from the deployment process, downloaded installers and caches, test scratch files and samples. Treat installer debris and rollback assets separately: a safety backup may be cleaned only after its integrity and recoverability (or an equivalent newer recovery point) are verified, its retention requirement and other-environment dependencies are checked, and the user confirms deletion under C9. "Deployment succeeded" alone is not proof that a backup is unneeded.
 - **Confirm before cleaning**: delete only temp files and backups produced by the deployment — **never the project itself, config files, or other projects' files**; ask the user when in doubt
 - **Verify after cleaning**: confirm the project still runs; report to the user what was deleted and why
 
 ## 9.12 Post-deployment security hardening [HIGH PRIORITY]
 
-Once a project is deployed and has a domain, proactively propose hardening advice and commands. **Every item: check first, then act; skip items already configured; report both check results and recommendations to the user.**
+Once a project is deployed and has a domain, proactively propose hardening advice and candidate commands. **Every item: perform non-destructive read-only checks first, then report findings and recommendations; skip items already configured; obtain the applicable authorization before any write.** Proposing a command is not permission to execute it. Read-only checks may be proactive; firewall/SSH/password/key/service changes follow their own explicit-confirmation rules.
 
 - **SSL certificate (HTTPS)**: proactively suggest when a domain exists; recommend Let's Encrypt + Certbot (free, auto-renewing). Check before installing: `certbot certificates`, `which certbot`; skip if already present
 - **Firewall** (UFW/iptables): **firewall operations are user-initiated** — only act on an explicit user instruction, never proactively. When instructed, **first query the current state** (`ufw status`) rather than assuming any preset state (snapshots like "currently disabled" go stale — always check fresh). Allow only necessary ports. Before enabling, confirm the SSH port is already allowed — run `ufw status` to see which port SSH actually uses on this server, and allow it **before** `ufw enable`. Never hardcode "allow 22" — different servers use different SSH ports; check fresh each time. See Appendix E and §9.15 for the full hardening procedure
@@ -151,7 +150,7 @@ Before applying any hardening, report to the user so they can make an informed d
   - Could the server fail to reach other servers it depends on? (an outbound block, or a too-strict inbound rule on a peer, breaks inter-server calls)
   - Could the user's personal computer lose access? (home IP changes, office IP, VPN — if whitelisting is too narrow, the user is out)
   - Could automation that connects in (cron jobs, deploy scripts, the orchestrator agent itself) be blocked?
-- **Reversibility** — can the change be undone, and how fast? Console/VNC access, cloud security-group override, a scheduled auto-rollback job (`at` command that disables the firewall after N minutes as a safety net)
+- **Reversibility** — can the change be undone, and how fast? Prefer a **tested out-of-band** console/VNC or cloud security-group recovery path. A scheduled auto-rollback job (`at` command that disables the firewall after N minutes) is a safety net only after verifying the scheduler exists and runs, the job has the necessary permission, the exact reversal command is valid, its trigger time is correct, and the recovery remains possible after the planned change. Writing a rollback command is not proof that it will execute.
 - **A concrete recommendation** — not just "here are the options, you pick"; state what you recommend and why, including which escape route you would set up first
 
 **Then wait for explicit user confirmation.** Do not apply on "the user asked for hardening once" — each concrete hardening action needs its own confirmation, because the lock-out risk differs per action (firewall vs. SSH-disable vs. IP-ban are different traps).
@@ -166,8 +165,8 @@ The sequence is fixed; reversing it is the direct cause of the historical lock-o
    - For SSH hardening: set up key-based login and confirm it works (test a real login via key) BEFORE disabling password login; confirm a second access channel (console) works BEFORE disabling root login
    - For rate limiting: confirm the limit does not choke legitimate traffic before declaring it done
 2. **Then apply the lock** — enable the firewall / start the ban service / disable password login
-3. **Verify access survives the lock** — immediately after applying, confirm the existing session is still alive AND a fresh connection from a known-good path still works (ask the user to test from their side if possible). If anything is unreachable, **revert immediately** — do not "tweak it and see"
-4. **Leave the escape route in place** — do not remove the safety net (console access, whitelist entry, auto-rollback job) until the hardening has run stably for a reasonable observation period and the user confirms access is fine from their side
+3. **Verify access survives the lock** — immediately after applying, confirm the existing session is still alive AND open fresh connections through the **actual external path** used by the user and through every other dependent server/network path identified above (public source, VPN, proxy, or tunnel as applicable). A new connection from the server itself or from the same LAN does not prove the user's public path works. If anything is unreachable, **revert immediately** through the verified recovery path — do not "tweak it and see".
+4. **Keep then deliberately narrow the escape route** — retain the tested out-of-band/recovery path until the hardening has run stably for a stated observation period and the user confirms every real access path. Every whitelist, temporary entry, and rollback exception has an owner, minimum scope, **expiry and revocation** condition; review and remove or tighten it after that verification rather than leaving an indefinite extra entrance. Dynamic home IPs/CGNAT/proxy egress must not be mistaken for a permanent trusted address.
 
 ### 9.15.3 Multi-server hardening: never lock the path you still need [MANDATORY]
 
@@ -230,10 +229,11 @@ When a project switches from one database to another, **check item by item again
 
 **Table creation**:
 
-- **TEXT columns cannot have a DEFAULT value** — unsupported in MySQL; remove when creating tables
-- **TEXT columns cannot have a UNIQUE constraint** — unsupported in MySQL; convert to VARCHAR first, then constrain
-- **`CREATE INDEX IF NOT EXISTS`** — unsupported in MySQL; skip this pattern when creating tables
-- **`PRAGMA` statements** — entirely unsupported in MySQL; skip outright
+- First confirm the **target database version**, driver, SQL mode, charset/collation, and deployment parameters; migration syntax is version-dependent, not a universal checklist to apply blindly.
+- **TEXT defaults** — support depends on the MySQL version and whether the default is written as an expression. Do not assume every TEXT default is accepted or forbidden; verify against the actual target version and preserve the intended default semantics.
+- **TEXT unique indexes** — do not claim a TEXT value can never be indexed or that blindly converting to VARCHAR is safe. Evaluate prefix length, collation, uniqueness semantics, index limits, and application expectations before choosing a prefix index, generated hash, or sized VARCHAR.
+- **`CREATE INDEX IF NOT EXISTS`** — do not carry SQLite syntax into MySQL without checking the target version/driver; use a verified idempotent migration path rather than silently skipping a needed index.
+- **`PRAGMA` statements** — SQLite-specific and unsupported in MySQL; replace their actual configuration/inspection purpose with the target database's equivalent.
 
 **Cursor value access** (the easiest to miss — no syntax error, blows up at runtime):
 
@@ -244,14 +244,14 @@ When a project switches from one database to another, **check item by item again
 
 1. **Connection string and driver**: parameter format, port, charset (MySQL: prefer `utf8mb4`), driver library installed
 2. **Transaction behavior**: are autocommit defaults identical? A mismatch means data silently never lands
-3. **Case sensitivity**: MySQL on Linux is case-sensitive for table/field names by default; SQLite is not — "works locally, 'table not found' on the server" is usually this
+3. **Case sensitivity**: distinguish table names from column names. MySQL table-name behavior depends on the OS and `lower_case_table_names`; column names are generally not made case-sensitive merely by running on Linux. SQLite identifier behavior also has its own rules. Verify both actual configurations and normalize identifier usage deliberately instead of relying on a platform stereotype.
 4. **Data-type mapping**: actual storage types for booleans, timestamps, and JSON fields on both sides
 5. **Concurrency and locking**: SQLite uses file locks with very weak write concurrency; MySQL uses row locks. Concurrency problems formerly masked by SQLite's single-writer nature change behavior after switching (and the reverse direction is even more dangerous — see the multi-instance lock-contention incident in Appendix E)
 6. **Post-migration real testing is mandatory**: "it starts" is not "it's done" — actually test write paths, read paths, and business paths one by one (see chapter 6, §6.7)
 
 ### Other switching scenarios
 
-- **MySQL → PostgreSQL**: placeholders `%s`→`$1` (driver-dependent), `AUTO_INCREMENT`→`SERIAL`, backticks→double quotes, `LIMIT x,y`→`LIMIT y OFFSET x`
+- **MySQL → PostgreSQL**: placeholders `%s`→`$1` (driver-dependent), choose an explicit sequence strategy or a target-version-supported **identity column** instead of assuming MySQL's `SERIAL` alias is the universal PostgreSQL target, backticks→double quotes, `LIMIT x,y`→`LIMIT y OFFSET x`
 - **OS switch (Windows→Linux)**: path separators, filename case sensitivity, line endings, file permissions, process management
 - **Python / Node version switch**: dependency compatibility, syntax feature availability, standard-library behavior differences
 

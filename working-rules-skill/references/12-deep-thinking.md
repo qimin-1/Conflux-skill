@@ -17,7 +17,7 @@
 
 ## 12.2 Core principle: think it through before acting
 
-On receiving a task, do not immediately write code or hand over a plan. First run through:
+On receiving a task, do not immediately write code or hand over a plan. First run through the following, **scaled to the task's tier** (Low: quick goal/risk check; Medium: one explicit review; High: complete analysis and iteration):
 
 - What is the task's **real goal** (look past the literal wording; infer intent, per C2)
 - What implementation paths exist, and what are each path's costs and risks

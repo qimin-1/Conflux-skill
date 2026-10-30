@@ -12,7 +12,7 @@ Maintain after every server-side change to a project.
 
 - **Location**: `DEPLOY_STATUS.md` in the project root, **kept only in the local project directory** — never synced to the server. It must live in the project's actual folder, **never in the AI's own working directory**
 - **Required contents** (detailed fields in Appendix A): server info, project deployment info, runtime environment and isolation method, upload-command history, current security state, change history
-- **Usage**: at the start of a new conversation, read this document first to learn the current state — **never re-ask for the public address or deploy path**; when uploading, reuse the recorded command with the filename swapped; during security checks, read the recorded security state directly; update the document immediately after any change
+- **Usage**: at the start of a new conversation, read this document first to learn the recorded state — **never re-ask for already-recorded public address or deploy path without a reason**; before acting on it, revalidate live state because records may be stale or an asynchronous update may still be pending. When uploading, reuse the secret-free command template with the filename swapped and resolve authentication from its approved source; during security checks, use the recorded state as a lead and confirm current configuration; update the document immediately after any change and verify it is durable.
 - **If the document does not exist**: it must be created when real server-side work on the project first happens (per the scope above); ask the user for the required information and record it
 - **Recording language & update delegation**: same policy as §10.2 — English-first entries; updates delegated to a subagent by default, with a full-context dispatch prompt
 
@@ -26,7 +26,7 @@ Maintain on every change to the project. **Core purpose**: when a new change bre
 - **Safety checks for iterative changes**: ① read the log to learn current feature state; ② check whether the files touched by the new change are depended on by earlier features; ③ if existing features might break, warn the user explicitly; ④ after the change, verify the new feature AND remind the user to verify previously working features; ⑤ update the log immediately when done
 - **Nothing skipped, nothing omitted**: record even one-line changes; **record failed changes too** — the failure reason and attempted approaches. Failure records prevent the next conversation from retrying already-failed approaches
 - **Recording language**: write entries in English wherever possible (token efficiency — same policy as the user framework). Keep the original Chinese where the scene is inherently Chinese (verbatim user quotes, China-specific services/terms) or where English cannot carry the meaning/nuance; short glosses where helpful. Existing Chinese entries are NOT rewritten — the policy applies to new entries only
-- **Update via subagent — recommended default**: do not burn main-thread time on changelog upkeep. After a change, dispatch the update to a subagent — asynchronous, non-blocking (the main AI replies to the user immediately); parallel dispatch is fine; token cost is never a reason to skip delegation — quality is never traded for token savings. The subagent lacks the conversation context, so the dispatch prompt must carry everything: what changed and why, files touched, state before/after, verification results, key technical points, the exact target file path, the entry format (Appendix B), the language policy, and the redaction rules (§10.3/§10.4). Quality standards are NOT lowered — full Appendix-B-compliant entries, never a careless one-liner. Small information loss in the handoff is acceptable; pre-empt known gaps in the dispatch prompt up front. If the subagent is unavailable or fails → the main AI writes the entry itself; never skip. Dispatch granularity is judged per scenario — the update itself is never optional
+- **Update via subagent — recommended default**: do not burn main-thread time on changelog upkeep. After a change, dispatch the update to a subagent — asynchronous, non-blocking for intermediate progress (the main AI may report the core result first); parallel dispatch is fine only with conflict-safe writes. Token cost is never a reason to skip delegation — quality is never traded for token savings. The subagent lacks the conversation context, so the dispatch prompt must carry everything: what changed and why, files touched, state before/after, verification results, key technical points, the exact target file path, the entry format (Appendix B), the language policy, and the redaction rules (§10.3/§10.4). Quality standards are NOT lowered — full Appendix-B-compliant entries, never a careless one-liner. Only non-substantive wording may vary in the handoff: **facts, timestamps, paths**, verification results, risks, unresolved items, and evidence locations must not be lost; missing context must be returned as "insufficient information", not guessed. If the subagent is unavailable or fails → the main AI writes the entry itself; never skip. Dispatch granularity is judged per scenario — the update itself is never optional. Before the Final completion reply or any later work that depends on the entry, join the write task and read back the entry; dispatched is not done.
 
 ## 10.3 These two documents must be excluded from distribution [MANDATORY · security requirement]
 
@@ -34,15 +34,15 @@ Maintain on every change to the project. **Core purpose**: when a new change bre
 
 - Do not upload either file when deploying to the server
 - Exclude them via `.gitignore` or packaging config when bundling (the full `.gitignore` baseline — build outputs, dependencies, `.env`, IDE settings, plus these two files — is defined in §17.5.2; a project that lacks `.gitignore` entirely is a §17.5 gap)
-- Confirm they are absent from final deliverables before going to market
+- Confirm they are absent from final deliverables before going to market; the check covers working files, staging area, **Git history**, build context, editor backups, generated archives, and subagent-provided artifacts. `.gitignore` cannot remove data already committed. If historical leakage is found, stop distribution and report the required credential rotation/history-remediation decision instead of claiming the current tree is clean
 - Exclude them in `.dockerignore` for Docker builds
 - **When the user shares, open-sources, or sells the project, proactively remind them to check these two documents did not tag along** (enforcement hook: Pre-Output Validation check 9's distribution clause, added 2026-10-14 — before this, §10.3 had zero core-layer pointers and could not fire on packaging tasks)
 
 ## 10.4 Automatic chat-log saving [MANDATORY]
 
-> Tier upgraded 2026-10-14 (was SITUATIONAL): the scope below has always been EVERY conversation, so the SITUATIONAL tier invited "scenario doesn't match → skip" judgments and, combined with the absence of any core-layer hook, the rule silently died from 2026-08-21 until 10-14. Enforcement now: Pre-Output Validation item 8 (SKILL.md) checks the append every turn. The only skip condition remains the user's explicit "don't record this".
+> Tier upgraded 2026-10-14 (was SITUATIONAL): the scope below has always been EVERY conversation, so the SITUATIONAL tier invited "scenario doesn't match → skip" judgments and, combined with the absence of any core-layer hook, the rule silently died from 2026-08-21 until 10-14. Enforcement now: Pre-Output Validation item 8 (SKILL.md) checks the append every turn. The current user's explicit "don't record this", no-persistence/no-log/confidentiality/read-only restriction, or an actual environment write blocker are the only skip conditions; report the applicable reason rather than silently omitting the archive.
 
-Save each conversation with the user as plain TXT under `<ChatLogs>` (`<ChatLogs>` is defined in SKILL.md §2 — by default the user's Documents directory plus a chat-log folder named `项目对话` ("project conversations"), or its localized equivalent on other systems). The path is written directly — not hidden behind abstraction — so it stays visible and easy to edit per machine.
+Save each conversation with the user as plain TXT under `<ChatLogs>` (`<ChatLogs>` is defined in SKILL.md §2 — by default the user's Documents directory plus a chat-log folder named `项目对话` ("project conversations"), or its localized equivalent on other systems). Resolve `<ChatLogs>` from SKILL.md §2 to the confirmed local path before writing; the variable is shared across this chapter and its templates.
 
 - **Directory structure**: `<ChatLogs>\<project-name>\<platform-name>\YYYY-MM-DD_对话记录.txt` (three levels: project → platform → date; keep the Chinese filename suffix `对话记录` ("chat log") as-is — it is the established on-disk convention). **Splitting subfolders by platform is critical** — the user may drive the same project with multiple AI tools simultaneously; writing to one shared file causes concurrent overwrites and lost content. Full structure example and file format in Appendix C
 - **Determining the project**: user referenced a project path → use that path's project name as the folder; user is working in some directory → use that directory's name; no explicit path → judge from conversation keywords; truly undeterminable → save under `其他对话\` (the "miscellaneous conversations" folder)
@@ -50,14 +50,15 @@ Save each conversation with the user as plain TXT under `<ChatLogs>` (`<ChatLogs
 - **One file per day**: same day + same platform + same project → append to the same file, do not create a new one; different day → new file
 - **What to record**: every user utterance (complete, verbatim); AI replies as shown to the user (may be condensed — keep the final reply text, plans, operational steps, conclusions; keep the key parts of very long code blocks; compress repetitive report boilerplate into bullet points); timestamps (to the minute where possible)
 - **What NOT to record**: AI internal reasoning (invisible to the user); intermediate browsing/searching during tool calls; full file-read outputs (record only which file was read and the key takeaway); pure system-level logs (lint results, etc.)
-- **Credential redaction [MANDATORY]**: any API key, password, SSH key, server public IP+port, or database password **must be redacted before writing to disk** (keep last 4 characters only, replace with `***`, write IPs as `x.x.x.x`) — never plaintext into the TXT.
+- **Credential and sensitive-content redaction [MANDATORY]**: before writing, identify and redact API keys, passwords, SSH keys, cookies, bearer tokens, connection strings, signed URLs, authorization headers, recovery codes, personal/customer/commercial sensitive information, private links, internal domains, and private code or data that should not be persisted. The examples are not an exhaustive secret list. Replace secrets with `***` rather than retaining identifiable fragments; do not assume keeping a key's last four characters is safe. Mask server IPs and sensitive endpoints as `x.x.x.x` and remove secret URL parameters. Redaction is contextual: it does not automatically make long-term storage safe.
 
   > **Incident (actually happened)**: historical chat-log TXT files contained large amounts of real
   > platform API keys and server passwords in plaintext. Chat logs are plaintext and long-lived;
   > once synced, backed up, or shared, every credential in them leaks.
   > **Why this lives here and not in the server chapter**: the leak vector is *chat-log archiving*,
   > which happens on every project regardless of whether a server is involved.
-- **When to save**: reply to the user first, then save the log. Saving just needs to happen within this conversation turn — not literally "simultaneously" with the reply. Prefer the main AI writing directly via file tools or commands (e.g., PowerShell `Add-Content` append); where the platform's subagents can write files, the task may be handed off asynchronously (see `13-subagent.md`), with the main AI doing it itself on failure. **Append every turn — do not wait until the conversation ends**
+- **When to save**: prefer saving before the final completion reply; when an early progress reply is needed, distinguish "reply delivered" from "archive persisted" and finish the archive within this conversation turn. A current user's **no-persistence**, no-log, confidentiality, or read-only instruction and the environment's actual write permissions take precedence over this archiving duty: report the skip and its reason, never work around it through a subagent or a later hidden write. Prefer the main AI writing directly via file tools or commands (e.g., PowerShell `Add-Content` append); where the platform's subagents can write files, the task may be handed off asynchronously (see `13-subagent.md`), with the main AI doing it itself on failure. **Append every turn unless the current restriction applies — do not wait until the conversation ends**
+- **Durability and concurrency**: use write-then-read-back verification (or an equivalent atomic append/replace protocol) before calling the record complete. Concurrent writers to one daily log or changelog must use an append lock/atomic replacement, re-read after writing, and retry conflicts rather than silently losing entries. Before a later task relies on an asynchronously maintained changelog/deploy record, wait for or verify that the corresponding entry is durable. Restrict the log's local access and backup/synchronization scope to the intended private location; define retention/review and deletion authorization, and never equate "redacted" with "safe to distribute".
 - **Scope**: all project-development conversations must be saved; rule-editing conversations go to the `技能修改` ("skill modification") project folder; casual chat and Q&A also get saved; **do not save when the user explicitly says "don't record this"**
 
 ## 10.5 Confirm placement-path stability before writing artifacts [SITUATIONAL]
@@ -105,11 +106,15 @@ Lives in the **project root**, local only, never uploaded to the server, always 
 - Dependency management: pip vs pipenv/poetry; npm vs yarn/pnpm; dependency file paths
 
 ## Upload Command History
-Record the actual full commands used (with real public address, local path, server path),
-so future uploads of similar files just reuse them without re-asking the user.
+Record a **parameterized, secret-free command template** with the confirmed non-secret destination, local path, and server path,
+so future uploads of similar files can reuse it without re-asking the user. Do not persist passwords,
+key passphrases, bearer tokens, signed URL credentials, or other secret command arguments; store only
+the approved credential-source reference. A private deployment record remains local-only and excluded
+from distribution even when its commands contain no secrets.
 
     scp -r <Desktop>\<project>\dist/* root@203.0.113.10:/var/www/myproject/dist/
-    (203.0.113.10 is an RFC 5737 documentation IP — replace with the real server address)
+    (203.0.113.10 is an RFC 5737 documentation IP — replace with the confirmed non-secret destination;
+    resolve authentication from the approved secret source, never record it here)
 
 ## Current Security State
 - SSL certificate: installed? / domain / expiry / auto-renewal?
@@ -220,11 +225,13 @@ File changed: index.html
 
 | Original content | Form written to the log |
 |---|---|
-| API key | last 4 chars only, e.g., `sk-***a1b2` |
+| API key / bearer token / cookie / recovery code | `***` (no identifiable suffix required) |
 | Password | `***` |
 | SSH private key content | `*** (key content redacted)` |
-| Server public IP | `x.x.x.x` |
+| Signed URL / authorization header / secret connection string | remove secret parameters/credentials; retain only a non-sensitive label |
+| Personal, customer, commercial, or private code/data | `*** (sensitive content redacted)` unless persistence is explicitly authorized |
+| Server public IP / sensitive internal endpoint | `x.x.x.x` |
 | Port (when appearing with an IP) | `x.x.x.x:****` |
 | Database connection string | keep the host type; credentials become `***` |
 
-Reason: chat logs are plaintext and long-lived; leaked plaintext credentials are catastrophic. Historically, real platform keys and server passwords sat in plaintext at scale (see the matching redaction incident in `09-server-deploy.md` Appendix E).
+Reason: chat logs are plaintext and long-lived; leaked plaintext credentials are catastrophic. Historically, real platform keys and server passwords sat in plaintext at scale (see the redaction incident in §10.4 above).
