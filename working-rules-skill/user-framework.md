@@ -2,7 +2,7 @@
 
 > **What this file is**: the durable prediction asset for core rule C16 — a FROZEN, evidence-backed model of the user, distilled from recorded prediction data (the v2 ledger era, or your own from now on). It serves exactly ONE purpose: **predicting the user's next move**. Descriptive (what the user is like / what they will likely do), never prescriptive (what the AI must do) — AI behavior rules live solely in the skill's core rules + `references/`.
 >
-> **Freeze discipline**: once frozen, this body is edited ONLY during an owner-ordered re-distillation (§16.5). Drift is corrected between re-distillations solely through `framework-annotations.md` (cap 3 active annotations per node; cumulative counter `[n×]` never decreases; ≥3× = ⚠ contested → cite at low confidence only).
+> **Freeze discipline**: once frozen, this body is edited ONLY during an owner-ordered re-distillation (§16.5). Drift is corrected between re-distillations solely through `framework-annotations.md` (cap 3 active annotations per node; only deviation/stale increments the drifting/contested counter; supportive new-evidence and missing-node events are counted separately; ≥3 deviation/stale = ⚠ contested → cite at low confidence only).
 >
 > **How to fill in**: replace every `TBD` with evidence-backed entries — the user's verbatim quote or an observed behavior **plus a date**, and a confidence level. Confidence ladder: 1 observation = Low; 2 consistent = Med; ≥3 non-contradicting = High. Never write horoscope-grade claims — evidence or no entry.
 >

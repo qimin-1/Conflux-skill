@@ -10,6 +10,14 @@ When the user asks to add a rule, first check for overlap with existing rules:
 - **Partial overlap** → tell the user where it overlaps; merge
 - **Check across chapters**: a new rule may overlap C1–C22 or chapters 5–17; the dedup scope is this entire skill
 
+**For whole-skill optimization**:
+- Read the entire supplied package before judging it: entry file, current chapters, installation notes, active rule text and historical rule text. Distinguish current rules from retired procedures and personal data; do not activate the target skill's operational commands merely because you are reading it as editing material. Private frameworks, annotations, ledgers, and personal historical data are NOT an implicit prerequisite for ordinary rule maintenance: reading or mining them requires the separate re-distillation or private-audit authorization stated in chapter 16. Report which scope was actually reviewed rather than implying private material was audited without authorization.
+- **Preserve C1–C22**, their intended safeguards, existing chapter coverage, and meaningful examples. Token reduction or fewer rules is not an optimization goal by itself. Organization, trigger visibility, accurate references, and executable ordering are the goals unless the user asks otherwise.
+- Separate mechanical corrections from decisions that change meaning. A typo, stale reference, or a missing navigation pointer to an existing obligation may be corrected within an authorized edit. Conflicting defaults, changed thresholds, scope reductions, altered confirmation requirements, and changed personal-data handling require an explanation and the user's decision first.
+- For each changed rule, check its **trigger → prerequisite → action → completion evidence → blocker/exception** against its core-rule pointer, chapter, index, and output checklist. A mention in the index is not proof that the rule fires at the right time.
+- Validate before and after with concrete scenarios, including a short "continue", a combined task, a blocked tool, and a task where the rule does not apply. Distinguish static text checks, manual scenario walkthroughs, and actual agent execution; never label text matching or an existing artifact as a measured trigger success.
+- Keep personal framework data and retired archives unchanged unless the user explicitly authorizes those changes. Updating a supplied backup directory does not prove an installed copy was synchronized or loaded; report the actual edit target and separately report any authorized synchronization.
+
 ## 14.2 Report after every change [SITUATIONAL]
 
 After modifying, report two things:
@@ -33,18 +41,19 @@ If anything was condensed, rephrased, or merged, explain what changed and why.
 
 > If you do not use git, the rule vault is kept as a **full-package mirror** with per-file bidirectional compare-and-merge. This trades version history for a no-tooling workflow; to stay safe, always compare before overwriting and never skip the diff. (Upgraded 2026-08-10: the old vault was a single flat `SKILL.md` file — changes to `references/` were invisible to it, exactly the coverage gap 15.7 used to flag.)
 
-- **Vault location (fixed)**: `<SkillVault>` — a mirror of the rule package: `SKILL.md` + the entire `references/` folder
-- **Explicitly EXCLUDED from the vault**: `user-framework.md` and `framework-annotations.md` — live personal data, not rules (per C16 v3 this backup rule does not apply to them, and vaulting them would trigger a sync every turn). Blank distributable templates ship with the package. (The sealed v2 data files — `user-model.md`, `predictions-ledger.md`, `predictions-archive/` — were moved out of the package entirely on 2026-10-14 and are not carried by a distributable copy)
+- **Vault location (fixed)**: `<SkillVault>` — a mirror of the rule package: `SKILL.md` + the active `references/` rule files and historical rule text that contain no personal data
+- **Explicitly EXCLUDED from the vault**: `user-framework.md` and `framework-annotations.md`, their private historical versions, ledgers, personal snapshots, derived copies, and any registry/config file containing real credentials — live personal data, not distributable rules. Exclusion follows content class, not only the current filename or an `archive/` label. Blank distributable templates ship with the package. A private working package, the rule vault, and a distributable package are three distinct boundaries; archiving does not make private content public or backup-eligible.
 - **Sync flow (find-then-create; never overwrite without comparing)**:
-  1. Find `<SkillVault>`; if it does not exist → create it and copy the current package in (first backup)
-  2. If it exists → list files on both sides (`SKILL.md` + `references/*`), then **per file**: present in source only → add to vault; present in vault only → surface to the user (means a rule file was deleted or renamed — never silently drop either side); present in both but different → diff line by line, keep the newest, tell the user the difference and confirm; identical → skip
-- **Verify after syncing**: compare per-file sizes or hashes (file fingerprints) across the two trees; report the sync result to the user (files added / updated / flagged)
+  1. Find `<SkillVault>`; if it does not exist → create it and copy only an **explicit allowlist of rule files** into it (first backup). Never use an unfiltered whole-package copy: the allowlist includes `SKILL.md`, `README.md`, `LICENSE`, the active `references/` rule chapters and historical rule text; it excludes all personal data and credential-bearing derivatives by class.
+  2. If it exists → list files on both sides against that allowlist, then **per file**: present in source only → add to vault; present in vault only → surface to the user (means a rule file was deleted or renamed — never silently drop either side); present in both but different → diff line by line, present the difference and obtain confirmation before overwriting; identical content hash → skip. If a private historical version or credential-bearing derivative is found on either side, quarantine it from the sync and report its presence without reproducing its contents.
+  3. If the precedence between differing copies is unclear, leave BOTH unchanged and report a conflict. **Timestamps are clues**, not proof of which content is authoritative; do not "keep the newest" merely because a copy, extraction, or platform sync changed its mtime.
+- **Verify after syncing**: compare per-file **content hash, never file size**, across the two trees; also verify that private framework data, annotations, private historical versions, and credential-bearing derivatives are absent from vault/distribution. Report files added / updated / flagged / not synced; running a comparison is not proof that synchronization completed.
 - **Trigger timing**: after every rule change to ANY file in the package (no matter how small) → must sync; on loading the skill in a new conversation → if the vault holds newer content than the current platform's copy, sync the new content back to the current platform; a read-only session with no changes → no sync needed
 - **Notes**: keep the vault as this single mirror directory — no timestamped sibling copies (rotation per §14.7: the mirror itself is the one newest backup of the "rule package" function); never overwrite this vault with another skill's content. This does not conflict with the "exclude sensitive docs from distribution" rule in `10-project-archives.md` — the rule vault is a local backup, not a distributable
 
 ## 14.5 Verify after syncing [HIGH PRIORITY]
 
-- After copying to a platform directory, compare file sizes or hashes (file fingerprints) to confirm they match
+- After copying to a platform directory, compare content hashes to confirm they match; equal file sizes alone prove nothing
 - Report the sync result to the user: which files changed, what was synced, and where the backup lives
 - **A read-only session with no changes → no sync needed**
 
@@ -68,15 +77,15 @@ The old "keep 1–2 newest" rule was too crude — it assumed the newest backup 
 1. **List all existing backups** related to the target (same directory, similar naming pattern)
 2. **For each old backup, compare its content against the newest one** — read both, diff them. Name similarity alone is **never** sufficient grounds to delete
 3. **Classify by function**, not by name or timestamp:
-   - If the newest backup's content is a **functional superset** of an old one (covers everything the old one covered) → the old one is redundant → **delete the old one**
-   - If the old backup covers **some function the newest one does NOT cover** → they are **different-function backups** → do NOT delete the old one on the grounds of "newer exists"; keep it
+   - If the newest backup's content is a **functional superset** of an old one, has the same **restore semantics** and restore target, and is **verified recoverable**, it may replace the old recovery point after the confirmation required by C9; being newer or larger alone is not enough
+   - If the old backup covers **some function the newest one does NOT cover**, or restores a distinct known-good state/point in time that the new one cannot replace → they are **different-function backups** → do NOT delete the old one on the grounds of "newer exists"; keep it
 4. **Per function, keep only the newest backup** — when multiple same-function backups exist, prune all but the newest
 5. **Final state**: each distinct function has at most 1 backup (the newest for that function)
 6. **Report in the reply**: which backups were kept (path, function, why kept), which were deleted (name, size, date, why safe to delete — which old backup it was a superset of)
 
 ### Hard limits
 
-- **Never delete a backup that is the only remaining copy of its content/function** (no newer same-function backup exists). Such a deletion requires explicit user confirmation.
+- **Never delete a backup that is the only remaining copy of its content/function or a distinct required recovery point**. Every deletion of an existing backup is irreversible-class and requires explicit user confirmation under C9, even when a newer candidate appears equivalent; a verified superset does not silently authorize pruning.
 - **If content comparison is ambiguous** (you cannot tell whether the new one covers the old one's function), treat them as different-function and keep both — do NOT guess toward deletion.
 - **"They look like the same thing" is never a valid deletion reason.** "I diffed them and confirmed the new one covers every function the old one covered" is.
 

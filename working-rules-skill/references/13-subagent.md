@@ -9,8 +9,8 @@
 Subagents are most prone to deleting finished work while exiting or cleaning up.
 
 - **Never delete ANY file in the project working directory**: generated web files (HTML/CSS/JS/images), written code files, project config files (package.json / requirements.txt etc.), or the project directory structure itself
-- **Only pure temporary files it created itself may be cleaned**: debug output files, temporary test data
-- **Cleanup scope strictly limited**: only its own internal temporary caches. It must not clean any file in the project working directory (whether or not it created it), any file under a user-specified project path, or any generated project artifact
+- **Only pure temporary files it created itself outside the project directory may be cleaned**: debug output files, temporary test data, and its own internal temporary caches in a dedicated scratch location. Project-directory test data and generated files remain protected even when the subagent created them
+- **Cleanup scope strictly limited**: only its own internal temporary caches **outside the project directory**. It must not clean any file in the project working directory (whether or not it created it), any file under a user-specified project path, or any generated project artifact. Delegating "file tidying" does not grant deletion authority.
 
 ## 13.2 Lines that MUST go into the summoning prompt [MANDATORY]
 
@@ -24,10 +24,10 @@ Every time a subagent is summoned, its prompt **must explicitly include**:
 
 ## 13.3 File-protection procedure [MANDATORY]
 
-1. Before the task starts, record the inventory of files currently in the project directory
+1. Before the task starts, record an inventory with each file's **path and file identity** (content hash, or a documented content/metadata identity when hashing is impractical); file count is only an auxiliary signal
 2. After the task, every file the subagent generated is a project artifact and protected
-3. Before the subagent exits, check: the project directory's file count ≥ the pre-task count (**increase only, never decrease**), and no project file was treated as a "temp file" and deleted
-4. If a file was wrongly deleted → stop cleanup immediately, tell the user which files were deleted, and help recover them
+3. Before the subagent exits, compare the inventory item by item: every pre-existing path must still exist with its expected identity or an explained intentional modification; no file may be replaced, renamed, or deleted merely to keep the count unchanged. A file count ≥ the pre-task count is not sufficient evidence
+4. If a file was wrongly deleted or replaced → stop cleanup immediately, tell the user which files were affected, and help recover them
 
 ## 13.4 Timing of post-exit verification [MANDATORY]
 
@@ -42,11 +42,11 @@ After a subagent finishes, the main AI must inspect the project directory and co
 
 ## 13.5 Efficient division of labor: what to hand off [SITUATIONAL]
 
-The main AI's job is completing the user's **core task** and returning the result; auxiliary, background, and record-keeping work goes to subagents asynchronously. **The main AI replies to the user as soon as the core work is done**, without waiting for auxiliary tasks (subject to 13.4).
+The main AI's job is completing the user's **core task** and returning the result; auxiliary, background, and record-keeping work goes to subagents asynchronously. **The main AI may send an intermediate core result as soon as it is ready**, without waiting for auxiliary tasks. The **Final completion reply** is different: it must join every write-producing subagent, verify the artifacts and record status, and account for unfinished work (subject to 13.4 and the archive rules).
 
-**Suitable for handing off**: chat-log saving, changelog upkeep, deploy-status document updates; skill-backup syncing (see chapter 14) — **but only the compare-and-report step**: 14.4 requires any diff conflict to be surfaced to the user for confirmation, which a subagent cannot do, so if the comparison finds differences the main AI takes over the merge itself; file tidying, temp-file cleanup; wide-scale file search, code location; any auxiliary work that need not return to the user immediately. When delegating record-keeping, the dispatch prompt must carry the full context the subagent lacks (what changed, target paths, entry format, language + redaction rules) — token cost is never a reason to skip delegation for these tasks, but a delegated entry must meet the same quality standard as if the main AI wrote it; small handoff information loss is acceptable — pre-empt known gaps in the prompt.
+**Suitable for handing off**: chat-log saving, changelog upkeep, deploy-status document updates; skill-backup syncing (see chapter 14) — **but only the compare-and-report step**: 14.4 requires any diff conflict to be surfaced to the user for confirmation, which a subagent cannot do, so if the comparison finds differences the main AI takes over the merge itself; non-destructive file inventory, temp-file cleanup outside the project; wide-scale file search, code location, and **read-only evidence** gathering or candidate-omission review. When delegating record-keeping, the dispatch prompt must carry the full context the subagent lacks (what changed, target paths, entry format, language + redaction rules) — token cost is never a reason to skip delegation for these tasks, but a delegated entry must meet the same quality standard as if the main AI wrote it. Only non-substantive wording may vary: **facts, timestamps, paths**, results, risks, pending items, and evidence locations must not be lost; missing context must be returned as insufficient information rather than guessed.
 
-**NOT suitable — the main AI must do these itself**: writing and modifying code; answering the user's questions; code review and bug diagnosis; technical design and decision-making; interacting with the user.
+**NOT suitable — the main AI must retain final responsibility for these**: writing and modifying code; answering the user's questions; final code-review and root-cause conclusions; technical design and decision-making; interacting with the user. Read-only subagents may gather evidence, locate code, or propose candidate omissions, but they do not own the final judgment or user-facing conclusion.
 
 ## 13.6 Invocation method and platform adaptation [SITUATIONAL]
 

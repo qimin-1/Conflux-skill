@@ -4,6 +4,11 @@
 
 **Division of labor with the core rules**: C6 states "verify your own changes"; this chapter specifies **what to verify and how**.
 
+**Entry timing — not just after a change**:
+- **Before the first edit**: read the existing development log (§10.2), run §6.1's impact assessment, and identify the applicable checks in §§6.2–6.5 and §6.9.
+- **During and after the change**: verify affected usage sites and callers, then perform §§6.6–6.7 and the applicable §6.9 closing test; chapter 7 supplies frontend verification when involved.
+- **On every project change**: the development-log duty comes from chapter 10 §10.2 and Pre-Output check 9. Its reminder in §6.8 item 4 does not limit it to mistakes or bug fixes.
+
 ## 6.1 Before changing: deep thinking and chain-impact prediction [MANDATORY]
 
 A development task is never just the surface feature. Before touching code, dig downward:
@@ -37,19 +42,19 @@ When changing a parameter list, return structure, return count, or return type:
    - Return **count** changed (e.g., 2 values → 3) → does every unpacking site still work? Old code unpacking 2 values will crash
    - Return **type** changed (dict → list, str → object) → is every consumer of the return value compatible?
    - **Parameters** changed (added/removed/renamed) → does every call site pass the correct arguments?
-3. **New return values need default-value protection**: every caller must have a default before consuming the new return value, preventing undefined use
+3. **New return values need explicit contract handling**: every caller must deliberately handle the new shape, including absent, failure, empty, and permission-denied states where applicable. Use a default only when it is **meaningful and does not hide an error**; an explicit exception, validation failure, result type, or non-null contract is often safer than silently substituting a value.
 
 ## 6.4 Added a variable → check scope at every usage site [MANDATORY]
 
 1. **Check where it is defined**: inside which if/else/for/try block? Is it guaranteed defined when used outside that block?
-2. **Set a default before all uses**: if the variable is only assigned under certain conditions, initialize a default at the top of the function
+2. **Define a valid value or explicit failure before every use**: if the variable is only assigned under certain conditions, choose a semantically valid initialization, guard, assertion, or explicit error. A default is appropriate only when it is **meaningful and does not hide an error**; do not turn missing input, denied access, or failed computation into a plausible-looking value.
 3. **Check especially**: variables referenced in log statements, variables referenced inside conditional branches, variables referenced across functions or modules
 
-## 6.5 Editing code via string replacement → confirm the match does not cross function boundaries [MANDATORY]
+## 6.5 Editing code via string replacement → verify the intended editing scope [MANDATORY]
 
-1. **Confirm the matched text lies entirely within a single function or method**: it must not span function boundaries, decorators, or route definitions
-2. **Check the surrounding context after replacing**: indentation and logic must remain coherent
-3. **Guard specifically against**: two functions with similar code — a replacement can silently cross between them. Before replacing, confirm the match is unique, or specify a replacement count
+1. Prefer structured/semantic edits or precise symbol references where available. If text replacement is necessary, confirm the match identifies the intended entity and **intended editing scope**, not merely that it happens to lie within one function. A legitimate cross-function contract change may be intentional; an accidental single-function match may still hit the wrong string, comment, or local name.
+2. **Check the surrounding context and complete diff after replacing**: indentation, semantics, affected callers, and neighboring definitions must remain coherent.
+3. **Guard specifically against**: two functions with similar code — a replacement can silently cross between them or match only the easier-to-find twin. Before replacing, confirm identity and scope, use a deliberate replacement count when appropriate, then verify the changed behavior rather than treating uniqueness as correctness.
 
 ## 6.6 End-to-end data-chain verification [MANDATORY · core]
 
@@ -73,9 +78,9 @@ When changing a parameter list, return structure, return count, or return type:
 
 ### 6.6.3 Null and boundary protection
 
-- **None/null protection**: every variable that can be None/null must be null-checked before accessing its attributes or methods
-- **Empty array / empty string handling**: when a function returns an empty collection or string, can downstream code handle it without crashing?
-- **Complete fallback chain**: when the primary path fails, is there a fallback? Writing only the happy path with no failure path is not acceptable
+- **None/null protection**: establish a non-null contract through types, construction, validation, assertions, or targeted checks before accessing attributes or methods. Not every variable needs a repeated null check; every nullable boundary does need deliberate handling.
+- **Empty array / empty string handling**: when a function returns an empty collection or string, can downstream code handle it without crashing or changing business meaning?
+- **Complete failure-handling chain**: when the primary path fails, explicitly classify whether to recover, retry with bounds, degrade, compensate, or propagate an error. A fallback is not mandatory for every failure: never hide data corruption, authorization failure, or an unrecoverable write behind a default or stale result; disclose any actual fallback under C21.
 
 ### 6.6.4 Walk the full chain in simulation
 
@@ -90,10 +95,10 @@ What the frontend sends (param names/types/format) → what the backend receives
 1. **Syntax check**: compilation or interpretation passes (Python `py_compile`, Node `node --check`) — the bare minimum
 2. **Startup confirmation**: restart the service and confirm it starts cleanly without crashing
 3. **Actually test the critical paths** (most important): simulate real operations with API calls / curl / scripts
-   - **Write path**: create/submit/save → confirm success (200), not an error (400/500)
-   - **Read path**: query/list/fetch → confirm returned data format and count are correct
-   - **Business path**: core business flows (request forwarding, data processing) → confirm they complete successfully, not 404/400
-4. **Check the logs**: confirm no Error / Traceback / Exception
+   - **Write path**: create/submit/save → assert the **expected status code** for the endpoint (which may be 200/201/204 or another documented success), validate the response contract, and **read back the persisted state** or other external side effect. Do not treat HTTP 200 alone as proof of a correct write.
+   - **Read path**: query/list/fetch → confirm returned data format, values, count, filtering, and permissions are correct, not merely that a response arrived.
+   - **Business path**: core business flows (request forwarding, data processing) → verify business invariants, failure paths, and authorization boundaries, not just the absence of 404/400.
+4. **Check the logs and business evidence together**: investigate unexpected Error / Traceback / Exception, but do not treat their absence as success. Correctly handled exceptions may be legitimate; wrong results may produce no stack trace. Correlate business result codes, audit events/metrics, and persisted state with the observed behavior.
 5. **Only after all of the above pass may you tell the user "done"**
 
 > Note: HTTP scripts count ONLY toward backend API testing — **never toward frontend verification**. Frontend verification requires a real browser; see chapter 7.
@@ -123,7 +128,9 @@ This is its own class because the symptom is **"the feature looks fine"** — it
 4. **For each write site: did it write the source of truth, or only the UI?**
 5. **Does one field carry two meanings?** (e.g. `active=false` meaning both "not yet this stage" and "user turned it off") → split into two fields; otherwise changing one meaning silently damages the other.
 
-**Closing test — a restart is NOT verification**: change the config → **without restarting the app and without stopping the running task** → observe that the **next action that consumes that config** uses the new value. If it only "passes" after a restart, it is not fixed.
+**Closing test — prove the activation contract**: first declare whether the setting is intended to apply on the next request, next task/job, next connection, next process restart, or next build. For a reported stale setting or one promised as live/hot-reloadable, change the config → **without restarting the app and without stopping the running task** → observe that the **next action that consumes that config** uses the new value. If it only "passes" after a restart, it is not fixed for that live-update requirement. For intentionally restart/build-scoped settings, or when mid-task switching would violate consistency, verify the declared next activation boundary and old-task isolation instead; never call a restart-scoped design hot-reloadable.
+
+**Switch related settings atomically**: provider, model, endpoint, credential, and flags that form one behavior belong in a **versioned immutable configuration** snapshot consumed as a unit, with explicit cache refresh, rollback, and secret protection. Publish the complete snapshot through a single-record transaction, a versioned pointer with compare-and-swap (CAS), or an equivalent atomic source update; independently editing fields before changing the pointer can still expose a half-new/half-old snapshot. Every request pins one complete version, and rollback restores a complete version. Test interleaved A/B publication and consumption to prove no request observes a mixed generation. Do not independently re-read pieces of two versions and call that consistency. A per-request source-of-truth refresh may be appropriate for a small, measured system, but it is not a universal substitute for an atomic snapshot or proof of performance safety.
 
 ### Incident: a config switch that only took effect after a restart
 
@@ -137,6 +144,6 @@ GmMember cur = retryCount == 0 ? mem : db.getGmMember(mem.id);   // mem = stale 
 
 So every role in the remainder of that round kept calling the **old** provider. Only stopping the discussion (or restarting the app) forced a re-read — which is exactly the workaround the user had discovered by hand before reporting it.
 
-**Correct procedure**: re-read the source of truth **before every request** (fall back to the snapshot only if the row is genuinely gone), and keep the value `final` for lambda capture. The same fix also covers member-level settings the user may edit mid-run (participation state, model, key).
+**Correct procedure for this incident's live-update contract**: publish a new complete configuration snapshot before the next request, and have every request consume one consistent snapshot (rather than mixing a cached member with newly read provider/key fields). In the original small system, re-reading the source of truth before every request was one possible implementation, with measured database cost and a fallback only if the row was genuinely gone; it is not a universal mandate for every application. Member-level settings edited mid-run (participation state, model, key) must switch under the same activation and rollback contract.
 
 **Derived rule**: **"works after a restart" is a diagnosis, not a workaround.** When a user reports that pattern, go straight to question 2–3 above (stale in-memory copy) rather than to the network/upstream layer.

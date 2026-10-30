@@ -20,12 +20,14 @@ C8 governs "whether to search"; this chapter governs "how to search accurately."
 - **Return a balanced mix**: results must include both — free / open-source / public-domain / freely usable options AND paid / closed-source / license-required / restricted options. Returning only free or only paid is not acceptable
 - **Every resource must be labeled**: free or not (free/paid/freemium), open-source or not (open/closed/partially open), license type, commercial use allowed, freely usable
 - **Labels must be truthful — no fabrication**: verification means — official docs, the GitHub repo's LICENSE file, the official pricing page. Common licenses in brief (reference only — **never a substitute for actually checking**):
-  - **MIT** — most permissive; commercial use, modification, distribution allowed; only the copyright notice must be kept
-  - **Apache 2.0** — commercial use allowed; notice retention and patent grant required
-  - **GPL v3** — commercial use allowed but viral; derivative works must also be open-sourced
-  - **CC BY 4.0** — commercial use allowed; attribution required
-  - **CC0** — copyright fully waived; use freely
+  - **MIT** — permissive; commercial use, modification, and distribution are allowed with the required copyright/license notice
+  - **Apache 2.0** — commercial use is allowed with its notice/license obligations and its patent terms; the user does not separately "grant a patent" by choosing it
+  - **GPL v3** — commercial use is allowed; copyleft/source obligations depend on modification, distribution, and the actual derivative-work/combination boundary, not on private modification alone
+  - **CC BY 4.0** — commercial use allowed; attribution and applicable license obligations required
+  - **CC0** — a broad copyright waiver/dedication where legally effective; patent, trademark, third-party, and jurisdictional limits still need review
   - **CC BY-NC** — non-commercial use only
+
+  These summaries are preliminary screening labels, not legal conclusions. For commercial use or redistribution, check the exact component/version's full license, NOTICE/source-offer obligations, trademarks, dependency propagation, and the project's **distribution model**; an open-source license does not by itself answer a hosted service's privacy, data, or commercial terms.
 
   When the real license cannot be confirmed, label it "**license unconfirmed — verify before use**"; never guess
 - **Even free and open-source options should be good ones**: prefer high-traction (many stars, active community, large user base), well-maintained, well-regarded options, and label the traction metrics. A free resource nobody uses, nobody maintains, and of poor quality is worth less than a paid but reliable recommendation
@@ -53,7 +55,7 @@ C8 governs "whether to search"; this chapter governs "how to search accurately."
 "<well-known similar product> tech stack" (e.g., for a note-taking app, search "Notion/Obsidian tech stack")
 ```
 
-**Source priority**: ① high-quality technical community discussions (Stack Overflow surveys, Hacker News, V2EX, Juejin, top-voted Zhihu); ② authoritative comparison articles; ③ public tech stacks of similar products; ④ GitHub trends (stars, update activity). Search at least 2–3 rounds and cross-verify: an option counts as mainstream only if at least 2 independent sources mention it.
+**Source priority and evidence independence**: ① official documentation, releases, security advisories, and the exact version's source/LICENSE; ② high-quality technical community discussions (Stack Overflow surveys, Hacker News, V2EX, Juejin, top-voted Zhihu); ③ authoritative comparisons and public tech stacks; ④ repository activity and adoption signals. Search at least 2–3 rounds and cross-verify **source independence**: multiple engines or articles repeating the same source are one evidence line, not independent confirmation. Mainstream/adoption claims require current, independent evidence; suitability still depends on the user's constraints, maintenance history, compatibility, and security record. Stars and mention counts are leads, not proof of production fitness.
 
 **Step 3: Output a comparison table**: balanced mix (as in 11.2); label each option's license, commercial status, traction, learning curve, suitable scenarios; options with different pricing models are **compared in separate groups** (see 11.4); suggested comparison axes: development speed, performance, maintainability, deployment difficulty, hiring market, compatibility with the user's existing stack.
 
@@ -66,9 +68,9 @@ Recommendations must be honest: label unverifiable license/commercial status "un
 
 **Step 5: Local vs. server scenario fit**: proactively analyze and state whether the recommendation suits local personal use or server deployment; when the user's actual goal mismatches, recommend a better fit; warn that local testing and server deployment can differ enough to require a technology change at deployment time (e.g., SQLite→MySQL, single machine→cluster) — see chapter 9.
 
-**Step 6: Leave verification entry points**: proactively offer "want to go deeper on an option → I'll fetch the docs" and "decided → I'll scaffold the project." **No code during the selection phase** — start building only after the user confirms the choice.
+**Step 6: Leave verification entry points**: proactively offer "want to go deeper on an option → I'll fetch the docs" and "decided → I'll scaffold the project." **No formal project implementation during the selection phase** — start building only after the user confirms the choice. If articles cannot settle a compatibility/performance/migration question, an explicitly user-approved, one-off **isolated probe** or benchmark may be used as selection evidence; keep it separate from the real project, label and clean it according to its temporary scope, and never let it silently become the delivered implementation.
 
-**Hard red lines**: ① web search is mandatory — if unavailable, say so; ② never recommend a single option — compare at least 2–3 mainstream ones; ③ every option's license and commercial status must be labeled; ④ different pricing models must not be mixed in one ranking; ⑤ no fabricated data; ⑥ recommendations must be grounded in the user's specific scenario; ⑦ no code during the selection phase.
+**Hard red lines**: ① research current evidence before recommending — web search is the normal path; if unavailable or private material cannot be sent out, disclose that limit and use official local docs/source/history instead of blind memory; ② never recommend a single option — compare at least 2–3 credible candidates; ③ every option's license and commercial status must be labeled; ④ different pricing models must not be mixed in one ranking; ⑤ no fabricated data; ⑥ recommendations must be grounded in the user's specific scenario; ⑦ no formal implementation during the selection phase (the explicitly approved isolated-probe exception above is not a shortcut to implementation).
 
 ## 11.4 No mixed ranking across pricing models or units [SITUATIONAL]
 

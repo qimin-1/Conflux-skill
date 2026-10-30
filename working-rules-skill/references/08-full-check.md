@@ -8,6 +8,10 @@
 
 **All five dimensions must be checked item by item — replying after checking only one is not acceptable.**
 
+**Evidence and result states** (C3/C5): retain all five dimensions in the report, including ones that cannot be verified. Use `pass` only with an actual check and its observed result; `issue` for an evidenced defect; `not-run` for a pending or blocked check, with its reason and the next verification step; `not-applicable` only when inspection establishes that the dimension/item does not exist in this system (for example, no frontend in a CLI-only tool). An unavailable environment is `not-run`, never `not-applicable` or `pass`. Static inspection and runtime testing must be identified separately; unrun checks do not count as passed.
+
+**Minimum evidence for high-risk claims**: record the check's input, method, location, and observed output. For N+1/index issues use query traces or plans, not a glance at ORM code; for transaction rollback use an observed failing operation and state comparison; for races/resource leaks use a targeted concurrency/repetition observation or equivalent dynamic evidence; for authorization/XSS use the relevant role/input and actual enforcement/output context. Static dataflow inspection and runtime behavior are separate results: the presence of a lock, transaction, validator, or escape call is not proof that it works. For CORS, test the real origin and deployed configuration, not just an arbitrary local port.
+
 ## 8.1 Dimension 1: Frontend
 
 Keywords: UI rendering, event binding, state management, form validation, responsive layout, console errors, route navigation
@@ -26,7 +30,7 @@ Keywords: API response, parameter validation, exception handling, database queri
 
 - Do APIs respond normally (data returned, structure complete, response time reasonable)?
 - Is parameter validation complete (required params checked; type/length/range limited; illegal params intercepted with error responses)?
-- Any gaps in exception handling (try-catch coverage, correct error responses after exceptions, uncaught exceptions crashing the service)?
+- Any gaps in exception handling (classify exceptions, propagation boundaries, compensation/rollback, observability, and user feedback; broad try/catch coverage is not itself correctness and may hide faults)?
 - Any database performance problems (N+1 queries — querying inside a loop; missing indexes causing slow queries; fetching everything without pagination)?
 - Are transaction rollbacks correct (multiple DB operations wrapped in a transaction; rollback on failure)?
 - Any concurrency-safety issues (locks around shared data touched by multiple threads/processes; race conditions)?
@@ -43,14 +47,14 @@ Keywords: API path matching, HTTP method matching, parameter format matching, CO
 - **CORS configuration** (are requests blocked by the browser's cross-origin policy; does backend CORS allow the frontend's domain; are allowed methods and headers complete)?
 - **HTTP status-code handling** (does the frontend handle 200/400/401/403/404/500 distinctly, with user-friendly messages)?
 - **Data-format parsing** (can the frontend parse the backend's JSON structure; are field names consistent; do nested structures match)?
-- **Auth token propagation** (is the post-login token — the identity credential — stored properly in localStorage/cookie; attached to subsequent request headers; validated by the backend; and does the frontend redirect to login on expiry)?
+- **Auth token propagation** (is the post-login token — the identity credential — stored according to the threat model rather than treating localStorage and Cookie as interchangeable? For cookies, verify **HttpOnly**, Secure, appropriate SameSite, expiry, and revocation where applicable; for browser-readable storage, assess XSS-driven credential theft. Is it attached to subsequent requests, validated by the backend, and handled on expiry without silently remaining authorized?)
 
 ## 8.4 Dimension 4: Bugs and Logic Issues
 
 Keywords: boundary conditions, null handling, branch coverage, loop exit, race conditions, data consistency, logic loopholes
 
 - **Boundary conditions** (how are null/zero/negative/empty-list/empty-string/huge inputs handled; can huge values overflow)?
-- **Do branches cover all cases** (missing if-else branches; missing switch-case entries; default handled)?
+- **Do branches cover all cases** (evaluate the business input domain, exhaustive types, and default behavior; not every `if` requires an `else`, and a switch's required cases depend on the language and contract)?
 - **Are loop exit conditions correct** (possible infinite loops; exit conditions failing at boundaries)?
 - **Race conditions** (data corruption when async operations run concurrently; timers properly cleared)?
 - **Data consistency** (inconsistency when multiple places modify the same data; frontend display in sync with backend truth)?
@@ -61,9 +65,9 @@ Keywords: boundary conditions, null handling, branch coverage, loop exit, race c
 Keywords: SQL injection, XSS, privilege bypass, sensitive-data exposure, hard-coded secrets, missing input validation
 
 - **SQL injection risk** (string-concatenated SQL; parameterized queries used; user input spliced directly into SQL)?
-- **XSS (cross-site scripting)** (user input rendered directly in the frontend — e.g., innerHTML; input escaping applied)?
+- **XSS (cross-site scripting)** (trace user-controlled sources to HTML/attribute/JavaScript/URL sinks; is encoding appropriate to each **output context**, with allowlist sanitization for rich text and safe DOM APIs instead of relying on generic "input escaping")?
 - **Privilege-check bypass** (login-required APIs verifying the token; admin operations verifying the role; backend APIs behind frontend-hidden buttons also enforcing checks — **frontend hiding alone is never enough**)?
-- **Sensitive-data exposure** (keys/passwords/tokens hard-coded; secrets in config files encrypted; error messages leaking internals — e.g., stack traces returned to users)?
+- **Sensitive-data exposure** (keys/passwords/tokens hard-coded; prefer a controlled **secret manager** or runtime injection and check that the decryption key is not exposed beside the ciphertext; encrypted config alone is not automatically safer. Do error messages leak internals such as stack traces)?
 - **Input validation completeness** (length limits, type checks, format checks on all user input; duplicate-submission protection)?
 
 ## 8.6 Output Format
@@ -71,8 +75,8 @@ Keywords: SQL injection, XSS, privilege bypass, sensitive-data exposure, hard-co
 ```
 ## Comprehensive Check Report
 ### Dimension 1: Frontend
-- [pass/issue] Check item name: explanation
-(For issues, attach the specific problem description and the suggested fix)
+- [pass/issue/not-run/not-applicable] Check item name: method + evidence/result + reason if not run/not applicable
+(For issues, attach the specific problem description and the suggested fix; for unrun checks, state what would complete verification)
 ### Dimension 2: Backend
 (same format)
 ### Dimension 3: Frontend–Backend Integration
@@ -85,5 +89,7 @@ Keywords: SQL injection, XSS, privilege bypass, sensitive-data exposure, hard-co
 ### Summary
 - X issues found in total
 - Of which: X critical, X medium, X low
+- Coverage: X passed / X issues / X not run / X not applicable (each with evidence or reason)
+- Verification limits: static checks performed / runtime checks performed / unresolved checks
 - Suggested fix priority: 1. XXX  2. XXX  3. XXX
 ```
