@@ -204,6 +204,8 @@ Protected asset types:
 - **SSH daemon** (`/etc/ssh/sshd_config`) — a mis-edit severs your own access; never edit unsolicited (see §9.15's escape-route-first discipline)
 - **Other running services** — never restart/stop unless explicitly instructed
 
+**Asset inventory is publication-sensitive**: the server list itself (IPs, ports, SSH aliases, domains, account pools, topology) must never enter a public/open-source tree or publication — see §10.3.2; if already present, treat it as a leak incident per §10.3.6. Protecting assets from modification and protecting their inventory from exposure are two different duties; both apply.
+
 Remote servers: connecting and operating is allowed when a task requires it — they are NOT "absolutely off-limits". But:
 
 - Before any write/modify/delete/restart on a remote, apply this chapter's investigate-first rules in full: investigate → back up → confirm reversible → for high-risk changes, report to the user and wait (C9)

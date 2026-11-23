@@ -28,7 +28,11 @@ Maintain on every change to the project. **Core purpose**: when a new change bre
 - **Recording language**: write entries in English wherever possible (token efficiency — same policy as the user framework). Keep the original Chinese where the scene is inherently Chinese (verbatim user quotes, China-specific services/terms) or where English cannot carry the meaning/nuance; short glosses where helpful. Existing Chinese entries are NOT rewritten — the policy applies to new entries only
 - **Update via subagent — recommended default**: do not burn main-thread time on changelog upkeep. After a change, dispatch the update to a subagent — asynchronous, non-blocking for intermediate progress (the main AI may report the core result first); parallel dispatch is fine only with conflict-safe writes. Token cost is never a reason to skip delegation — quality is never traded for token savings. The subagent lacks the conversation context, so the dispatch prompt must carry everything: what changed and why, files touched, state before/after, verification results, key technical points, the exact target file path, the entry format (Appendix B), the language policy, and the redaction rules (§10.3/§10.4). Quality standards are NOT lowered — full Appendix-B-compliant entries, never a careless one-liner. Only non-substantive wording may vary in the handoff: **facts, timestamps, paths**, verification results, risks, unresolved items, and evidence locations must not be lost; missing context must be returned as "insufficient information", not guessed. If the subagent is unavailable or fails → the main AI writes the entry itself; never skip. Dispatch granularity is judged per scenario — the update itself is never optional. Before the Final completion reply or any later work that depends on the entry, join the write task and read back the entry; dispatched is not done.
 
-## 10.3 These two documents must be excluded from distribution [MANDATORY · security requirement]
+## 10.3 Distribution exclusion and public-exposure desensitization [MANDATORY · security requirement]
+
+Anything intended for open source or any public/shared destination must be desensitized so that sensitive content is **never exposed to others** — not only checked at the moment of pushing, but kept clean as a standing property of every public-facing tree. This section is the single publication gate; §17.5.2/§17.5.4 (secrets, commit/push discipline), §9.16 (asset inventory), and C16's privacy clause feed into it. (Expanded 2026-11-23 from the original two-document exclusion rule, which remains intact as §10.3.1.)
+
+### 10.3.1 The two internal records must be excluded from distribution
 
 `DEPLOY_STATUS.md` contains server IPs, SSH info, ports, paths; `CHANGELOG_DEV.md` contains internal development records, technical details, known issues. **Neither may ever be distributed.**
 
@@ -37,6 +41,53 @@ Maintain on every change to the project. **Core purpose**: when a new change bre
 - Confirm they are absent from final deliverables before going to market; the check covers working files, staging area, **Git history**, build context, editor backups, generated archives, and subagent-provided artifacts. `.gitignore` cannot remove data already committed. If historical leakage is found, stop distribution and report the required credential rotation/history-remediation decision instead of claiming the current tree is clean
 - Exclude them in `.dockerignore` for Docker builds
 - **When the user shares, open-sources, or sells the project, proactively remind them to check these two documents did not tag along** (enforcement hook: Pre-Output Validation check 9's distribution clause, added 2026-10-14 — before this, §10.3 had zero core-layer pointers and could not fire on packaging tasks)
+
+### 10.3.2 Sensitive content classes — exclusion follows content, not filename
+
+These classes must never appear in a public-facing tree, package, or publication — in any file (code, config, docs, tests, samples, comments, commit messages), regardless of filename or extension:
+
+- **Credentials**: API keys, passwords, SSH private keys, tokens, cookies, connection strings, signed URLs, recovery codes. Values never; a reference to where a value lives is fine (§17.5.2 secrets discipline; §15.4 credential-reference handling)
+- **Personal identity & profile**: real names, usernames, contact details, account identifiers, chat logs, personal framework/annotation data and its historical versions (C16 privacy), personal photos or documents
+- **Personal environment traces**: real user-home paths (`C:\Users\<username>\…`, `/home/<username>/…` with a real account name), machine names, personal directory layouts — use `<username>`-style placeholders
+- **Asset inventory**: server IPs, ports, SSH configs and host aliases, private/internal domains and hostnames, account pools, service topology, deployment records. The asset list is itself an attack surface even without credentials — knowing what exists and where is half of an attack
+- **Private business data**: customer/commercial data, internal pricing, non-public project internals
+
+A filename allowlist or `.gitignore` alone is not desensitization: scan by content class. Examples in public docs use reserved documentation values (`192.0.2.x`, `2001:db8::/32`, `<lan-ip>`, `<username>`), commented out or clearly marked as placeholders — never real values "because they look harmless".
+
+### 10.3.3 Exposure surfaces — check every place a leak can hide
+
+- Working tree, including untracked files that packaging would sweep in; staging area; editor backups
+- **Full Git history** — every commit and tag, not just HEAD; `.gitignore` cannot remove data already committed
+- Commit metadata: author/committer name and email, commit messages; remote URLs with embedded tokens
+- Releases and release assets; issues, PRs, comments, wiki — anything typed into the public platform is publication too
+- CI logs and artifacts; build context
+- Binaries and build outputs: embedded strings, source maps, debug symbols, packaged resources — a compiled artifact can carry what the source tree no longer shows
+- Docs, screenshots, sample data, logs; generated archives; subagent-provided artifacts
+- **The desensitization gate scripts themselves**: a check/gate script must not hardcode real sensitive values (host lists, IPs, names) — keep the real list in an untracked private file and commit only the loader, otherwise the gate becomes the leak
+
+### 10.3.4 A public-facing tree is desensitized at ALL times, not cleaned at push time
+
+**What counts as a public-facing tree** (operational definition): any tree with a public/shared remote configured, or explicitly designated by the user for distribution/open-sourcing (public repo working copy, distribution package, open-source mirror). A purely local/private tree is out of scope until designated; a private experiment clone of a public repo becomes public-facing the moment it is pushed back or designated for distribution.
+
+- Any public-facing tree is kept clean from its first file. Adding sensitive content "to remove before pushing" is forbidden — the tree may be pushed, shared, screenshotted, or mirrored at any moment by anyone with access
+- Desensitization is a property of the tree, verified by content scan; "we'll clean it later" and "it's only local for now" are not acceptable states for a public-facing tree
+- **Known historical contamination = blocked/quarantined state**: a tree whose Git history already contains sensitive content cannot be made clean by the AI alone (history remediation is a user decision, §10.3.6 / C9). Such a tree is reported as BLOCKED — no publication until the user decides remediation; the standing-clean requirement applies to all NEW content immediately and to the whole tree after remediation. Pre-Output check 9 passes for such a tree by honestly reporting the blocked state, never by claiming cleanliness
+- Private working copy → public tree sync is one-way and filtered by the sensitive classes above; a private value must never be copied into the public tree even temporarily
+
+### 10.3.5 Pre-publication gate — scan, report blast radius, then confirm
+
+Before ANY externally visible publication action (push to a public/shared remote, making a repo public, creating a release, sharing/selling a package) — **the scan, blast-radius report, and confirmation must complete BEFORE the publication command is issued, not merely before the final reply**:
+
+1. Run the content-class scan (§10.3.2) over ALL exposure surfaces (§10.3.3), including full Git history and commit metadata — not just the files about to be pushed
+2. **Report the blast radius to the user BEFORE acting**: what will become public (exposure surface), the impact scope if anything sensitive is present, and an inventory of binaries/large artifacts going out. Publication is irreversible in practice (§10.3.6)
+3. Obtain the user's explicit confirmation for THIS publication (§17.5.4). A current explicit instruction to perform this exact publication satisfies this step — do not re-ask the same question; an earlier sentence or a prediction-list approval does NOT carry over (C16's clarification: prediction approval authorizes the task description, never waives the separately applicable publication-risk confirmation). If the scan or blast-radius review surfaces anything sensitive or unexpected, stop and re-confirm regardless of any prior instruction
+4. Any scan hit blocks publication: remove the content first; if it already exists in history, treat it as a leak incident (§10.3.6), not a "current tree is clean" pass
+
+### 10.3.6 Post-publication verification and leak response
+
+- After publication, verify what actually became public through anonymous/unauthenticated access (the public view), not merely the local tree; report the verified state
+- **History rewriting and force-push do not erase exposure**: old objects may remain reachable by SHA on the host, and forks, mirrors, caches, and search indexes keep copies. Never claim "removed" on the strength of a rewrite alone
+- Any credential or sensitive value that was ever publicly reachable is treated as compromised: stop further distribution, report honestly, and hand the user the rotation/remediation decision (credential rotation, host-side purge request, repo deletion options with their limits). The AI never silently rewrites history or deletes a public repo to "fix" a leak — those are user decisions (C9)
 
 ## 10.4 Automatic chat-log saving [MANDATORY]
 

@@ -86,3 +86,12 @@ Core principle: when multiple pieces of work have no dependencies and do not con
 5. **Report the layout** — state what ran in parallel, what ran serially, and why, so the user knows where the time went.
 
 Forbidden: queuing parallelizable work one-by-one; sitting idle during long operations; artificially lining up independent tasks "to look organized".
+
+## 13.9 Whether to use subagents at all is the AI's situational judgment [SITUATIONAL]
+
+(Added 2026-11-23 on the user's instruction: subagent use is the AI's own call per situation — use them when they fit, never force them when they do not.)
+
+- **The AI decides per task whether subagents genuinely help**: dispatch when they add real value (parallel independent work per §13.8, wide read-only sweeps, background record-keeping); do the work directly when the task is small, tightly coupled, depends on conversation context a subagent lacks, or the platform's subagents are unsuitable (§13.6). For recommended-delegation duties (changelog upkeep etc.), see bullet 3 — the default stands unless its stated exceptions fit.
+- **Never force a subagent to satisfy a procedural habit** ("a review must always be dispatched") when doing it directly is faster or more reliable; equally, never refuse a genuinely useful dispatch out of laziness. A forced mismatched subagent is worse than none — the user's standing correction: 不合适就别硬用.
+- **Discretion covers WHETHER and HOW MANY, never the protections**: when a subagent IS used, §13.1–13.4 artifact protection and verification, §13.5's final-responsibility list, and the final-reply join duty all still apply in full. Where an existing clause recommends delegation (§13.5, §10.2 changelog upkeep), follow it unless its stated exceptions or §13.6's platform adaptation fit — discretion is about real fit, not an escape from quality duties.
+- A notable dispatch-or-skip choice that shaped the deliverable belongs in the C21 self-decided list like any other real choice.
