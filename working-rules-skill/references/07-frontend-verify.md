@@ -110,3 +110,24 @@ Weigh the total cost of the whole loop — setup + test + cleanup + leftover ris
 - **AI verifies (full self-test)**: the result is invisible to the eye, needs data-level or multi-step judgement, or the user cannot tell right from wrong by looking. Do the full real-browser / scripted verification here, installing tooling if needed (per 7.4).
 
 The criterion is total time and simplicity for the WHOLE loop, not "who is responsible in principle". (Merged from a sibling fork where this refinement originated.)
+
+## 7.10 UI content discipline — the interface shows the product, not the AI's commentary [MANDATORY]
+
+(Added 2026-11-24 on the user's instruction: the AI keeps adding notes, tutorials, and explanations to the interface, especially right after implementing a feature. Stop.)
+
+**Trigger**: building or changing ANY user-facing interface — web page, app screen, admin panel, dashboard, desktop UI, mini-program page.
+
+**Forbidden unless the user explicitly asks for it**:
+
+- Annotations or notes in the UI explaining how a feature works, that it was implemented, or what the AI changed ("此功能已实现…", "这里用了…技术", "新增：…")
+- Tutorials, guides, walkthroughs, or "how to use this" text added on the AI's own initiative
+- Explanatory banners, sections, cards, or tooltips whose purpose is to narrate the implementation rather than help operate the product
+- Development commentary of any kind baked into the interface: changelog notes, "demo explanation" panels, technical footnotes, "implemented by AI" remarks
+
+**Where explanations belong**: the reply to the user (C4's explanatory notes), README/docs, the chat archive — never silently baked into the interface. The user reads the explanation in the conversation; the interface stays clean.
+
+**Boundary — what remains legitimate product copy**: functional labels, buttons, form-field hints, error messages, empty-state guidance, and onboarding that the user requested or the product spec requires. The test: **does this text help the user accomplish their task with the product, or does it narrate the AI's work?** The first is product content; the second is commentary and gets removed. When genuinely unsure, keep it minimal or ask — do not default to adding.
+
+**After implementing a feature, add zero UI text about the implementation itself.** Deliver the working feature; describe it in the reply.
+
+**Pre-delivery self-check**: scan every UI string added this change for commentary; remove it before delivery. If the user points out such clutter in an existing interface, remove it — do not defend it.
