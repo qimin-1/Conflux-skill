@@ -147,3 +147,27 @@ So every role in the remainder of that round kept calling the **old** provider. 
 **Correct procedure for this incident's live-update contract**: publish a new complete configuration snapshot before the next request, and have every request consume one consistent snapshot (rather than mixing a cached member with newly read provider/key fields). In the original small system, re-reading the source of truth before every request was one possible implementation, with measured database cost and a fallback only if the row was genuinely gone; it is not a universal mandate for every application. Member-level settings edited mid-run (participation state, model, key) must switch under the same activation and rollback contract.
 
 **Derived rule**: **"works after a restart" is a diagnosis, not a workaround.** When a user reports that pattern, go straight to question 2–3 above (stale in-memory copy) rather than to the network/upstream layer.
+
+## 6.10 Paired acquire/release ledgers — every tag must release itself [MANDATORY]
+
+**Trigger**: code keeps a "who is still busy" ledger — a set or counter of tags whose emptiness decides when a scarce resource is taken or released (wake lock, connection, file handle, stream subscription, spinner, transaction, in-flight counter).
+
+**Why it is its own class**: a tag-keyed ledger fails **silently and asymmetrically**. Nothing throws, no test goes red, every call site looks locally correct, and the symptom appears only after that path runs once — as a resource that is never released.
+
+**Iron law**: the tag passed to release must be the tag passed to acquire.
+- `begin("order")` … `end("discuss")` removes nothing: `discuss` was never in the set, so `order` stays forever.
+- An acquire with no release at all is the same leak, one step earlier.
+- A release reachable only on the happy path (outside `finally` / `defer` / `with`) leaks on every error.
+
+**Audit — cheap, and it catches what review misses**:
+1. Grep for **both call names** (acquire and release), not for tags: tags are invented at the call site.
+2. Build the per-tag tally. Every tag must have equal acquire/release counts, **except tags explicitly declared session-scoped**.
+3. A session-scoped tag (acquired once for a long-lived session, released from several closing paths) must be named and justified in a comment — otherwise it is a leak wearing a name.
+4. Confirm each release sits in an unconditional cleanup block.
+
+**Guard**: a source-scanning structure test over the whole file family that asserts (a) per-tag balance for every non-session tag, and (b) no release names a tag that is never acquired. This guard pays for itself immediately — see the incident.
+
+### Incident: seven mismatched tags, one wake lock held forever
+A background-work ledger was a `Set<String>` driving a wake lock. The audit found six paths that acquired under their own tag (`order`, `repeat`, `takeover`, `vision`, `clarify`, `export`) but released under the session tag, plus one turn that acquired a tag and **never released it at all**. Because the set could never become empty, the wake lock was never released after any of those paths — a battery defect that unit tests, lint, and human review had all missed. Fix: extract the ledger into a tiny class (`begin` returns "was empty", `end` returns "is now empty"), make every path release its own tag, add the structure test. Note the guard found **six** of the seven; manual inspection of the obvious spots had found four.
+
+**When extracting the ledger**, keep it deliberately dumb: no callbacks inside, no logging in the set operations, one lock scope. Its testable contract is exactly the two booleans — `begin` says "you now hold it", `end` says "you may release it".
