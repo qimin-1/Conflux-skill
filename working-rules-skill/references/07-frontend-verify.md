@@ -29,7 +29,7 @@ Real users operate through the frontend, not through backend controls. Testing m
 
 **What real-browser testing must include**: load the page and confirm rendering → inspect the Console for unexpected errors → genuinely click buttons, fill forms, submit → check the Network panel for the requests that the feature is expected to make and their contract/result → confirm the page gives correct feedback and state/persistence (list refreshes, toast appears, expected local state survives) → screenshot key steps and have the screenshots **visually inspected** against the expected layout/content. A saved screenshot is evidence to review, not proof by its existence. Cover relevant form boundaries, permission/failure feedback, refresh persistence, responsive layout, and keyboard/accessibility on critical paths; a clean Console alone cannot prove correct rendering or business behavior.
 
-**Tool priority**: platform built-in browser control (most direct, nothing to install) > Playwright / Puppeteer headless mode (suited to repeatable regression scripts).
+**Tool priority**: platform built-in browser control (most direct, nothing to install) > Playwright / Puppeteer headless mode (suited to repeatable regression scripts). The built-in sidebar/preview browser counts as a real browser here; "real" refers to rendering + JS + interaction capability, not to being a standalone app, and using the built-in browser for the AI's own verification needs no user permission (see §7.8).
 
 ## 7.4 When capability is missing, silently giving up is forbidden [MANDATORY]
 
@@ -92,15 +92,15 @@ never count as frontend verification.
 
 **UX principles [SITUATIONAL]**: think from the user's perspective and keep the interface intuitive; care about interaction feel and create smooth, natural flows; **design around how humans use things, not around the underlying machine logic**.
 
-## 7.8 Distinguish the desktop browser from the built-in preview panel [HIGH PRIORITY]
+## 7.8 Choose the browser carrier neutrally — built-in and standalone are equally real [HIGH PRIORITY]
 
-| Type | Meaning | Trigger phrases | Action |
-|---|---|---|---|
-| **Desktop browser** | The standalone browser app on the user's computer (Chrome, Edge, etc.) | "open the browser," "the page didn't pop up," "open it in a browser" | Open via system command (e.g., `start http://localhost:5000`, or PowerShell `Start-Process`) |
-| **Built-in preview panel** | The browser/preview panel inside the AI tool | "preview panel," "right-side panel," "view it here," "test the page" | Do not open proactively unless the user explicitly says so |
+(Rewritten 2026-11-29 on the user's instruction: the old wording suppressed the agent's own built-in sidebar browser — both by treating it as a second-class "preview panel" and by gating its use on explicit user authorization — so the agent always reached for an external standalone browser such as Chrome. Modern agent IDEs ship a built-in browser in the sidebar; it is a first-class real browser, and using/opening it is the AI's own decision, not something to wait for permission on.)
 
-- User mentioned neither → **open neither**
-- When frontend work is done and the result needs verifying, use the platform's own browser automation to screenshot and verify (see 7.3)
+**The criterion is capability, not built-in vs standalone.** A real browser (§7.3) is anything that truly renders the DOM, executes page JS, and supports real clicks/typing/automation. The agent's built-in sidebar/preview browser (Chromium-based, with automation and screenshots) satisfies this exactly as a standalone Chrome/Edge does. Neither is inherently more "real": do not prefer an external browser merely because it is external, and do not avoid the built-in one merely because it is built-in.
+
+**For the AI's own verification (the default)**: use the platform's built-in browser control / automation first — it is already present, needs nothing installed, and renders for real (§7.3 tool priority). Using it to test is the AI's own verification carrier, **not** a user-facing window, so it does NOT require the user to ask for it. Fall back to headless Playwright/Puppeteer or a standalone browser only when the built-in lacks a needed capability (§7.4) or the user explicitly wants an external one.
+
+**Opening or using the built-in browser is the AI's own situational decision — no explicit user authorization required.** (Changed 2026-11-29 on the user's instruction: the old "only if the user explicitly says so" / "user mentioned neither → open neither" gate is REMOVED.) The AI decides whether to open the built-in sidebar browser/panel — to run its own verification, or to show the user the result — based on whether it helps the task, not on waiting for permission. Prefer the built-in browser by default; reach for a standalone desktop browser (via system command, e.g., `start http://localhost:5000` / PowerShell `Start-Process`) only when the built-in lacks a needed capability (§7.4) or the user prefers/asks for external. When the user does name a carrier ("open it in a browser" → standalone; "view it here / preview panel" → built-in), honor that wording as a preference, not as a gate. Keep the §7.9 / §10.5 tidiness discipline: do not leave leftover windows, tunnels, or background infrastructure behind.
 
 ## 7.9 Pick the cheapest verification carrier (user refinement, 2026-09-16)
 
