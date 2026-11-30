@@ -77,7 +77,7 @@ Both failure directions are real: AI-written code copy-pastes whole functions wi
 | Every business-logic module (§17.1 middle layer) | Unit tests on its rules: the normal case, each boundary (empty / zero / max / malformed), and each failure path. Pure logic needs no mocks — if it does, the layering leaked |
 | Every public entry point (API route, CLI command, message handler, screen action) | At least one end-to-end / integration test on the happy path **and** one on a failure path, through the real wiring |
 | Every bug fix | A regression test that fails before the fix and passes after (§5.6 — the §5.2 minimal reproduction converts directly) |
-| UI | Real-browser / on-device verification per chapter 7; automate the critical paths (Playwright / Espresso / Compose UI tests) where the platform allows — manual clicking is a supplement |
+| UI | Real-browser / on-device verification per chapter 7 — interactive/self verification uses the built-in browser first (§7.8); automate the critical paths as committed regression suites (Playwright / Espresso / Compose UI tests) where the platform allows — manual clicking is a supplement, and third-party browsers are not the default interactive carrier |
 
 - **A feature = code + its tests + updated docs.** A feature delivered without its tests is reported as **partially done** (C3), never as done.
 - **Tests must be deterministic and self-contained**: no dependency on the wall clock, network, or a developer's local files unless pinned or faked; run in any order; leave no state behind. A flaky test is a bug to fix — retrying it is a fallback and must be disclosed as such (C21).
