@@ -20,7 +20,7 @@ Keywords: UI rendering, event binding, state management, form validation, respon
 - Are button events bound (does clicking trigger the corresponding handler)?
 - Is state management correct (does data update properly after state changes — login state, cart count, form data)?
 - Is form validation complete (required fields validated, format checks in place, error hints shown on failure)?
-- Responsive layout (misalignment, overflow, or occlusion at different screen sizes)?
+- Responsive layout (misalignment, overflow, or occlusion at different screen sizes)? Device-class adaptation, layout proportion, touch-target and text sizing per §7.7.6.
 - Any console JS errors (red errors, yellow warnings in the Console panel)?
 - Does route navigation work (correct URL after navigating, correct page content loaded, no blank screens)?
 

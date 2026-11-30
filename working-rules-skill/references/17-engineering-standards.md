@@ -169,6 +169,8 @@ Engineering state [Tool|Product tier]: tests 42 passed / 0 failed (npm test) · 
 - Applying Product-tier ceremony to a 60-line script, or Script-tier laxity to something with users (§17.0)
 - Silently inventing an implementation choice the user never specified (threshold, parameter, default, logic, design, architecture, UX) without referencing good prior work and without disclosing it (§17.9)
 - Burying magic values or hardwired fixed behavior that a foreseeable new requirement/input would force you to edit stable core for; conversely, speculative flexibility with no real or foreseeable variation axis (§17.10 / §17.3)
+- Shipping a crude frontend below the §7.7 design floor as "done" — naked text dumps without containers, unstyled controls, missing loading/empty/error states, no theme/state coverage; a desktop-only fixed layout that breaks on tablet/phone, or sub-minimum touch targets (§7.7.6); or confusing design polish with AI commentary (§7.10 forbids narrating the implementation in the UI, not designing well)
+- An overlay (modal / popover / tooltip / dropdown / toast) that ordinary content can occlude; hardcoded popup coordinates without collision-aware flip/shift; a parent's `overflow:hidden` clipping a floating panel; z-index arms races with magic numbers (§7.11)
 
 ## 17.9 Unspecified implementation choices — reference good prior work, borrow/reuse, and disclose [HIGH PRIORITY]
 
