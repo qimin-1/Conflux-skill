@@ -79,7 +79,7 @@ Hardening that touches passwords, keys, or authentication must be explicitly dis
 - If one command does the job on the server, do not make the user click through 5 steps in a hosting panel (e.g., BaoTa) or console
 - If the command fails, then explain the manual panel steps and why the command did not work
 - **For local changes, do not hand the user commands — the AI edits directly**: local code changes go through the AI's code-editing tools
-- **Minimize the number of commands the user must run**: one command instead of several where possible; combine with `&&` where possible — but **combined commands must be safe**; dangerous operations must run alone
+- **Minimize the number of commands the user must run**: one command instead of several where possible; on remote Linux/POSIX shells, **read-only inspection probes** may be combined on one line with `&&` or `;` — never combine check commands with state-changing commands (per §9.2), never combine dangerous operations, and never use `&&` on Windows PowerShell 5.1 (SKILL.md §2)
 - **Applies to**: HTTPS/SSL certificates (prefer `certbot`), installing software, editing Nginx config, restarting services, checking status
 - **Does not apply to**: software development, writing code, frontend changes, local-computer operations
 
@@ -251,6 +251,15 @@ When a project switches from one database to another, **check item by item again
 5. **Concurrency and locking**: SQLite uses file locks with very weak write concurrency; MySQL uses row locks. Concurrency problems formerly masked by SQLite's single-writer nature change behavior after switching (and the reverse direction is even more dangerous — see the multi-instance lock-contention incident in Appendix E)
 6. **Post-migration real testing is mandatory**: "it starts" is not "it's done" — actually test write paths, read paths, and business paths one by one (see chapter 6, §6.7)
 
+### Live schema evolution (same-database upgrades) [MANDATORY]
+
+Routine schema changes inside one database break production more often than engine switches:
+
+1. **Versioned migrations only**: represent every schema or data migration as a committed, ordered migration artifact (Alembic, Prisma Migrate, Flyway, Liquibase, Django/Rails migrations, or numbered idempotent SQL scripts) — never ad-hoc hand-run `ALTER TABLE` statements left unrecorded outside version control.
+2. **Backup + rollback path before destructive DDL**: before `DROP COLUMN`, `DROP TABLE`, `TRUNCATE`, narrowing a column type, or rewriting existing data on a populated database, verify a recoverable backup exists (C9) and document/test the `down` migration or compensating restore procedure.
+3. **Expand → Migrate → Contract for live systems**: when existing code or multiple instances may run alongside the schema change, make additive backward-compatible changes first (add nullable column / dual-write), backfill and switch readers, and remove legacy columns/constraints only in a later step after full cutover.
+4. **Strict test-database isolation**: automated tests MUST use a dedicated ephemeral/isolated test database or container — never point test suites at a developer's real working database or any shared/staging/production instance. Verify the connection target before running destructive test fixtures.
+
 ### Other switching scenarios
 
 - **MySQL → PostgreSQL**: placeholders `%s`→`$1` (driver-dependent), choose an explicit sequence strategy or a target-version-supported **identity column** instead of assuming MySQL's `SERIAL` alias is the universal PostgreSQL target, backticks→double quotes, `LIMIT x,y`→`LIMIT y OFFSET x`
@@ -281,9 +290,10 @@ non-server task still sees them:
 
 **Correct procedure**:
 ```bash
-ufw allow 22        # allow SSH first — MUST precede enable
-ufw status          # confirm the rule is in place
-ufw enable          # only then enable
+ss -tlnp | grep sshd             # check the ACTUAL SSH port on this server first (never assume 22)
+ufw allow <actual-ssh-port>/tcp  # allow the verified SSH port — MUST precede enable
+ufw status                       # confirm the rule is in place
+ufw enable                       # only then enable
 ```
 
 **Derived rule**: firewall and SSH config changes are high-risk — run them alone, state the risk first, and keep a rollback path (console VNC access, a temporary cloud security-group allowance, an `at` scheduled job that auto-disables the firewall as a safety net).

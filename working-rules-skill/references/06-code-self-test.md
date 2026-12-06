@@ -66,6 +66,7 @@ When changing a parameter list, return structure, return count, or return type:
 | Data-type consistency | Does the backend's return type match the frontend's expected type (e.g., backend returns an array of strings, frontend expects an array of objects)? Mismatches must be converted |
 | Hard-coded default audit | Globally search the `\|\| 'default'` pattern; confirm whether showing that default when real data is empty is reasonable or misleading |
 | Assignment-type check | Never assign a whole dict/object to a field that should be a string; never assign an array to a field that should be a single value |
+| Single contract source (Tool tier+) | Prefer one shared schema/contract definition (OpenAPI, JSON Schema, Protobuf, Zod, Pydantic, or generated types) over maintaining two drifting hand-written field lists; validate payloads against that contract at the boundary |
 
 ### 6.6.2 Logic-chain completeness
 
@@ -87,6 +88,23 @@ When changing a parameter list, return structure, return count, or return type:
 Verify format and values at every step; never assume "it should be fine":
 
 What the frontend sends (param names/types/format) → what the backend receives (do field names match?) → what gets stored (field names/format) → what gets read (does it read the stored field?) → what gets returned (can the frontend parse the API format?) → how the frontend renders (is the rendering logic correct once data arrives?)
+
+### 6.6.5 External-call resilience, timeouts, idempotency, and async cancellation [MANDATORY]
+
+Code that calls over the network, spawns subprocesses, or runs concurrent async operations must verify four failure modes before delivery:
+
+1. **Explicit timeouts everywhere**: every HTTP client call, RPC, database connection/query, socket, and subprocess invocation must set an explicit timeout. Unbounded default waits hang worker pools and freeze UIs when an upstream stalls.
+2. **Idempotency before retry**: automatic retries MUST use bounded attempts + exponential backoff + jitter, and may run ONLY on operations proven idempotent (safe GETs, conditional updates, or mutations carrying a verified `Idempotency-Key` / deduplication token). Never auto-retry non-idempotent billing, order creation, message sending, or append writes — a retry without idempotency creates duplicate charges or corrupted state (and covering instability with blind retries is a C21 fallback).
+3. **Async cancellation and stale-response guards**: when a user switches tabs, types rapidly in search/filter inputs, navigates away, or cancels a job, cancel or ignore superseded in-flight requests (`AbortController`, task cancellation scope, or monotonic request-generation IDs) so a slow older response never overwrites newer UI/domain state.
+4. **Bounded concurrency and backpressure**: batch/fan-out loops over external APIs, files, or DB rows must bound concurrency (semaphore / worker pool / pagination) rather than firing `Promise.all` / unbounded threads over arbitrary input sizes.
+
+### 6.6.6 Cross-platform encoding, timezones, and exact arithmetic [MANDATORY]
+
+Three pervasive cross-platform defect classes must be prevented by construction and checked in every code change:
+
+1. **Explicit UTF-8 on text I/O**: on Windows, default system encodings (e.g. GBK / cp936 / cp1252, or PowerShell 5.1 legacy defaults) silently corrupt or crash on UTF-8 files and subprocess pipes. Every text file read/write (`open(..., encoding="utf-8")`, `Path.read_text(encoding="utf-8")`, subprocess text streams, CSV/JSON/YAML loaders) must declare UTF-8 explicitly unless a legacy binary/regional format is specifically required by spec.
+2. **UTC in storage and wire contracts**: store and transmit timestamps in UTC with explicit timezone semantics (e.g. ISO-8601 `Z` / offset or documented epoch unit — seconds vs. milliseconds never mixed); convert to local time zones ONLY at the presentation boundary. Never use naive local server time (`datetime.now()` without `timezone.utc`) for persistence, token expiry, or scheduling.
+3. **Exact types for money and precision-critical quantities**: represent currency, balances, quotas, and financial rates as integer minor units (cents/basis points) or exact decimal types (`Decimal` / `BigDecimal` / `NUMERIC`), never binary floating point (`float` / `double` / JS `Number` arithmetic without integer scaling).
 
 ## 6.7 Changes must be actually tested — syntax passing is not enough [MANDATORY]
 

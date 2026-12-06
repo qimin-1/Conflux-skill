@@ -11,7 +11,7 @@
 > ⑥ Annotations are **reference only, never an absolute standard** — they adjust citation weight, never silently override the framework body;
 > ⑦ The AI writes silently — no calibration questions or verdict ritual. A current no-persistence/confidentiality instruction prevents the write and is disclosed;
 > ⑧ Current-generation cumulative counters never decrease. Owner-ordered re-distillation resets only the current-generation working snapshot; preserve prior framework, annotations, and cumulative history in the private archive outside the vault and distribution package;
-> ⑨ Personal data once filled — never distribute, never commit; shipping copies carry this EMPTY template only.
+> ⑨ Personal data once filled — never distribute, never commit; shipping copies carry this EMPTY template only. In a Git-tracked clone, prefer writing to `framework-annotations.local.md` (git-ignored; read first when present) so personal observations never dirty the tracked template. When `Framework nodes total: 0` (cold-start empty template), record observed patterns as `missing-node` / `new-evidence` rows; see `references/16-prediction.md` §16.5.1 for the one-time `v0 → v1` bootstrap rule.
 
 ## Health stats (current framework generation)
 

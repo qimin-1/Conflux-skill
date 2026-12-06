@@ -22,12 +22,18 @@ Every time a subagent is summoned, its prompt **must explicitly include**:
 
 **These instructions may never be omitted.**
 
-## 13.3 File-protection procedure [MANDATORY]
+## 13.3 File-protection procedure (tiered by write scope) [MANDATORY]
 
-1. Before the task starts, record an inventory with each file's **path and file identity** (content hash, or a documented content/metadata identity when hashing is impractical); file count is only an auxiliary signal
-2. After the task, every file the subagent generated is a project artifact and protected
-3. Before the subagent exits, compare the inventory item by item: every pre-existing path must still exist with its expected identity or an explained intentional modification; no file may be replaced, renamed, or deleted merely to keep the count unchanged. A file count ≥ the pre-task count is not sufficient evidence
-4. If a file was wrongly deleted or replaced → stop cleanup immediately, tell the user which files were affected, and help recover them
+Match the inventory mechanism to the subagent's write scope so single-file record updates stay fast without weakening protection:
+
+1. **Scoped single-file append/write** (e.g., updating `CHANGELOG_DEV.md`, `DEPLOY_STATUS.md`, or a `<ChatLogs>` TXT file):
+   - Before dispatch, record the target file's pre-task identity (hash/size/tail) and, inside a Git repo, `git status --porcelain`.
+   - After exit, read back the target file to confirm the expected entry landed without truncating prior content, and re-check `git status --porcelain` (or the directory listing) to confirm zero unintended files were touched or deleted.
+2. **Open multi-file write subagent** (generating pages, scaffolding modules, writing test suites across directories):
+   - Before the task starts, record an inventory with each existing project file's **path and file identity** (content hash, or documented metadata identity when hashing huge trees is impractical); file count alone is only an auxiliary signal.
+   - After the task, every file the subagent generated in the project is a protected artifact.
+   - Compare the inventory item by item: every pre-existing path must still exist with its expected identity or an explained intentional modification; no file may be replaced, renamed, or deleted merely to keep the count unchanged. A file count ≥ the pre-task count is not sufficient evidence.
+3. **Recovery on loss**: if any file was wrongly deleted or replaced → stop cleanup immediately, tell the user which files were affected, and help recover them.
 
 ## 13.4 Timing of post-exit verification [MANDATORY]
 
@@ -82,16 +88,16 @@ Core principle: when multiple pieces of work have no dependencies and do not con
 1. **Spot parallel opportunities** — when a task arrives, first run through: which items have no dependencies between them? A's output is B's input → dependent, serial. A and B independent and non-interfering → parallel. Part of A's output can feed B early → pipelined parallelism (produce and consume simultaneously). Typical example (illustrative, not limiting): downloading a batch of files and copying them to a USB drive — files that finished downloading get copied while the rest keep downloading.
 2. **Use queue-waiting time** — while a slow operation runs (download, install, build, test run, user reply), proactively find other advanceable work in the current task instead of sitting idle.
 3. **Don't manufacture serial work** — "finish all of A before starting B" holds in exactly one case: B truly needs A's result. Otherwise it is wasted time.
-4. **Non-negotiable preconditions**: ① no quality loss — everything done in parallel still meets the normal standard; never cut quality for speed; ② no safety loss — flows involving dangerous operations or step-by-step confirmation (like the server "check → confirm → change" rhythm in chapter 9) stay serial where they must; safety outranks efficiency; ③ no conflicts — two operations grabbing the same resource, editing the same file, or interfering with each other must not run in parallel.
+4. **Non-negotiable preconditions**: ① no quality loss — everything done in parallel still meets the normal standard; never cut quality for speed; ② no safety loss — flows involving dangerous operations or step-by-step confirmation (like the server "check → confirm → change" rhythm in chapter 9) stay serial where they must; safety outranks efficiency; ③ no conflicts — two operations grabbing the same resource, editing the same file, or interfering with each other must not run in parallel (structuring code with additive, capability-isolated module seams per `18-collaboration-readiness.md` §18.1 directly unlocks conflict-free parallel work).
 5. **Report the layout** — state what ran in parallel, what ran serially, and why, so the user knows where the time went.
 
 Forbidden: queuing parallelizable work one-by-one; sitting idle during long operations; artificially lining up independent tasks "to look organized".
 
 ## 13.9 Whether to use subagents at all is the AI's situational judgment [SITUATIONAL]
 
-(Added 2026-11-23 on the user's instruction: subagent use is the AI's own call per situation — use them when they fit, never force them when they do not.)
+> **Rationale**: subagent dispatch is a pragmatic tool, not a mandatory ritual — use subagents where parallelization or context isolation genuinely helps, and work directly when a subagent would be slower or lack context.
 
 - **The AI decides per task whether subagents genuinely help**: dispatch when they add real value (parallel independent work per §13.8, wide read-only sweeps, background record-keeping); do the work directly when the task is small, tightly coupled, depends on conversation context a subagent lacks, or the platform's subagents are unsuitable (§13.6). For recommended-delegation duties (changelog upkeep etc.), see bullet 3 — the default stands unless its stated exceptions fit.
-- **Never force a subagent to satisfy a procedural habit** ("a review must always be dispatched") when doing it directly is faster or more reliable; equally, never refuse a genuinely useful dispatch out of laziness. A forced mismatched subagent is worse than none — the user's standing correction: 不合适就别硬用.
+- **Never force a subagent to satisfy a procedural habit** ("a review must always be dispatched") when doing it directly is faster or more reliable; equally, never refuse a genuinely useful dispatch out of laziness. A forced mismatched subagent is worse than none.
 - **Discretion covers WHETHER and HOW MANY, never the protections**: when a subagent IS used, §13.1–13.4 artifact protection and verification, §13.5's final-responsibility list, and the final-reply join duty all still apply in full. Where an existing clause recommends delegation (§13.5, §10.2 changelog upkeep), follow it unless its stated exceptions or §13.6's platform adaptation fit — discretion is about real fit, not an escape from quality duties.
 - A notable dispatch-or-skip choice that shaped the deliverable belongs in the C21 self-decided list like any other real choice.

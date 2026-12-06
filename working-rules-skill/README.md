@@ -1,8 +1,8 @@
 # working-rules-skill
 
-> A complete "user working rules" skill for AI coding assistants: 22 core rules (C1–C22) + 13 scenario chapters, packaged for on-demand loading. Makes the AI verify before concluding, self-test before delivering, investigate before dangerous operations, build to an engineering standard scaled to the project — and, through a **frozen user framework** (evidence-backed goals / values / behavioral patterns, corrected only via a capped annotation layer), gradually grow from "say one, do one" into "say once, do a chain."
+> A complete "user working rules" skill for AI coding assistants: **23 core rules (C1–C23) + 15 scenario chapters (05–19) + deterministic hard-hook scripts + project templates**, packaged for both **1M-context batch preloading** and **on-demand loading**. Makes the AI verify before concluding, self-test before delivering, investigate before dangerous operations, build to a project-scaled engineering and **multi-contributor collaboration standard** — and, through a **frozen user framework** (evidence-backed goals / values / behavioral patterns, corrected only via a capped annotation layer), gradually grow from "say one, do one" into "say once, do a chain."
 
-一套给 AI 编程助手用的「用户工作规则」技能：把需求确认、事实核验、改后自测、危险操作把关、服务器部署纪律、项目档案、技术选型、深度思考、工程规范（分层 / 模块 / 复用 / 质量门禁 / 工程配置，按项目分级）、冻结用户框架与意图预测（v3：引用框架预测+备注层修正，账本已退役）等规则打包成按需加载的技能文件。目标：让 AI 少猜、少漏、少越权、越用越懂你。
+一套给 AI 编程助手用的「用户工作规则」技能：**23 条核心规则（C1–C23）+ 15 个场景章节（05–19）+ 可执行确定性硬钩子脚本 + 标准模板库**。把需求确认、事实核验、改后自测、危险操作把关、服务器部署纪律、项目档案与全链路脱敏、技术选型与供应链防投毒、深度思考、工程规范（分层 / 模块 / 复用 / 质量门禁 / 工程配置）、**多人与开源协作就绪规范（C23 + 第 18 章：并行零冲突切片 / 无密钥跨平台启动 / 共享架构文档 / 跨系统换行与契约规范 / Fork 安全 CI）**、**AI/LLM/Agent 应用工程规范（第 19 章）**、冻结用户框架与意图预测（v3）完整打包。目标：让 AI 少猜、少漏、少越权、写出的代码别人拉下来就能一起协作开发、并且越用越懂你。
 
 ## 这套规则解决什么问题
 
@@ -28,7 +28,11 @@
 | **功能/设计写死成固定值，太死板，来个新需求/新问题就得改代码** | **第 17 章 §17.10 动态适应：可预见会变的值/行为放配置/数据/单一源（C19），不埋魔法数/硬分支；开工前列举会变/会坏的轴（输入/环境/规模/变体/故障/未来需求）在那里留缝；新需求靠加数据/配置/适配器吸收而非改稳定核心；未知输入优雅降级不崩溃；但与 §17.3 平衡——真会变才配置化，不变就简单直接，不搞投机框架** |
 | 预测只记流水账、越记越不懂人 | C16 v3 冻结用户框架（user-framework.md）+ 偏差备注层（framework-annotations.md，§16.3），不再逐轮记账 |
 | 规则写死个人服务、换环境就失效 | C15 自主探测当前环境的记忆/知识系统 |
-| **验收逐项通过、结构上却已改不动：界面/业务/数据耦合、模块拆不开、没测试没 CI、构建不可复现、提交不管理** | **C22 工程规范 + 第 17 章（按 脚本/工具/产品 三级分档：分层 §17.1 / 模块 §17.2 / 复用 §17.3 / 质量门禁 §17.4 / 工程配置 §17.5 / 接手烂代码先搭安全网再绞杀式改造 §17.6 / 交付附工程状态行 §17.7，输出前验证第 10 条钩子）** |
+| **验收逐项通过、结构上却已改不动：界面/业务/数据耦合、模块拆不开、没测试没 CI、构建不可复现、提交不管理** | **C22 工程规范 + 第 17 章（按 脚本/工具/产品 三级分档：分层 §17.1 / 模块 §17.2 / 复用 §17.3 / 质量门禁 §17.4 / 工程配置 §17.5 / 接手烂代码先搭安全网再绞杀式改造 §17.6 / 交付附工程状态行 §17.7，输出前验证第 13 条钩子）** |
+| **AI 写出的项目只适合自己单人开发，开源到 GitHub 想跟别人一起协作就冲突不断、环境跑不起来、上下文全在私有对话里，逼着推倒重写** | **C23 多人协作就绪 + 第 18 章（广谱中性五支柱：消除中央大文件冲突热点改用增量模块切片 §18.1 / 零部落知识与无私有密钥本地启动 §18.2 / 区分私有开发日志与仓库内共享 `ARCHITECTURE.md` §18.3 / 显式模块契约与 `.gitattributes`+`.editorconfig` 跨系统零乱码 diff §18.4 / `CONTRIBUTING.md` 与无需密钥的 Fork 安全 CI §18.5；旧单人项目按 §18.6 渐进解耦不重写）** |
+| **接大模型/Agent 的功能被外部文档提示词注入、JSON 解析崩溃、死循环一晚刷爆 API 账单** | **第 19 章 AI/LLM/Agent 应用工程规范（信任边界与间接注入隔离 §19.1 / 结构化 Schema 强校验与模型配置外置 §19.2 / 步数·Token·超时·并发硬熔断 §19.3 / 零成本确定性单测 + 黄金评测集双层验证 §19.4）** |
+| **外部接口挂死拖垮服务、重试导致重复扣款、Windows 读写文件 GBK 崩溃、AI 编造幻觉包名（Slopsquatting）** | **第 6 章 §6.6.5（显式 timeout + 幂等重试 + 异步竞态取消）+ §6.6.6（显式 UTF-8 / UTC 时间 / 精确金额）+ 第 9 章附录 D（同库在线 Expand-Migrate-Contract 迁移）+ 第 11 章 §11.6（依赖真实性与漏洞核验）** |
+| **纯提示词“软钩子”在长任务末尾因注意力疲劳漏写预测表、漏扫敏感信息** | **`SKILL.md` §6–§7（13 项原子化门禁 + 标准输出骨架）+ `scripts/` 与 `hooks/` 确定性硬钩子脚本（`Stop` 输出拦截、`PreToolUse` 高危命令拦截、Git `pre-push` 全历史脱敏扫描）** |
 
 ## 本轮质量优化（保留全部规则）
 
@@ -58,42 +62,65 @@
 
 ## 目录结构
 
-```
-SKILL.md                 主文件：执行时机表 + 22 条核心规则 C1–C22 + 章节索引
+```text
+SKILL.md                 主文件：执行时机表(含百万上下文批量预载档位) + C1–C23 + 13项输出门禁 + 标准输出骨架
 references/
-  05-bug-root-cause.md   Bug 根因诊断（因果链 + 科学调试）
-  06-code-self-test.md   改后自测清单
-  07-frontend-verify.md  前端真机验证
-  08-full-check.md       五维全面检查
-  09-server-deploy.md    服务器部署与运维（含数据库迁移清单、历史事故录）
-  10-project-archives.md 项目档案与产物放置
-  11-research-tech-selection.md 调研 / 找资源 / 技术选型
-  12-deep-thinking.md    深度思考预算分级
-  13-subagent.md         子智能体调用规则
-  14-rule-maintenance.md 规则体系自身维护
-  15-memory-banks.md     记忆/知识系统：通用探测流程 + 个人服务登记表（占位符模板）
-  16-prediction.md       用户意图预测 v3：冻结框架 + 备注层协议 + 手动重蒸馏
-  17-engineering-standards.md 工程规范：分层 / 模块 / 复用 / 质量门禁 / 工程配置 / 接手旧代码（按 脚本/工具/产品 三级分档）
+  05-bug-root-cause.md   Bug 根因诊断（因果链 + 科学调试 + 调查模式 + 可观测性日志纪律）
+  06-code-self-test.md   改后自测清单（含契约优先、超时/幂等/并发取消、UTF-8/UTC/精确金额、配置审计、成对台账）
+  07-frontend-verify.md  前端真机验证与 UI 设计底线（内置浏览器默认、全状态、多设备自适应、浮层自动避让）
+  08-full-check.md       五维全面检查 + 工程/协作差距表 + AI 边界安全核验
+  09-server-deploy.md    服务器部署与运维（含换库与同库在线迁移演进清单、真实事故录）
+  10-project-archives.md 项目档案、全链路脱敏门禁、每轮对话存档与长任务状态快照（.task-context.md）
+  11-research-tech-selection.md 调研 / 找资源 / 六步选型 / 防幻觉包供应链安全核验
+  12-deep-thinking.md    深度思考预算分级 + 金字塔输出 + 马力全开自决
+  13-subagent.md         子智能体调用规则（单文件/多文件分级哈希保护 + 并行编排 + 人机分工）
+  14-rule-maintenance.md 规则体系自身维护（双向 SHA-256 金库同步 + 自动化跨引用校验 + 按功能备份轮转）
+  15-memory-banks.md     记忆/知识系统：通用探测流程 + .local.md 私密登记覆盖 + HTTPS 安全传输
+  16-prediction.md       用户意图预测 v3：5列冻结框架 + 备注层协议 + v0->v1 新用户冷启动引导 + 多语言表头
+  17-engineering-standards.md 工程规范：分层 / 模块 / 复用 / 质量门禁 / 工程配置 / 接手旧代码 / 参考好作品 / 动态适应
+  18-collaboration-readiness.md 多人与开源协作就绪规范：消除中央冲突热点 / 无密钥启动 / 共享架构文档 / 跨系统 diff / Fork 安全 CI
+  19-ai-app-engineering.md AI/LLM/Agent 应用工程：间接注入隔离 / Schema 强校验 / 成本与死循环熔断 / 双层评测
   archive/
-    16-prediction-v2.md  已退役的 v2 机制全文（账本+心智模型时代），仅供重蒸馏/审计时参考
-user-framework.md        冻结用户框架【分发时空模板】——S身份快照/V价值观/P行为模式/W易误判点/T画像与红线/G已知未知，预测的唯一资产；AI 永不改本体
-framework-annotations.md 备注层【分发时空模板】——框架唯一可写修正通道：每节点上限 3 条、偏差/过期与支持性事件分别计数、≥3 次偏差/过期 = ⚠争议降级
+    16-prediction-v2.md  已退役的 v2 机制全文，仅供重蒸馏/审计参考
+scripts/
+  check_output_gates.py  Stop 硬钩子：强校验 C16 预测表、C21 自决清单、§17.7 工程状态行
+  guard_dangerous_cmd.py PreToolUse 硬钩子：拦截盲删、强杀、锁死防火墙/SSH、未扫描推送与破坏性 DDL
+  desensitize_scan.py    §10.3 全暴露面脱敏扫描器（工作树 + 全 Git 历史 + 元数据 + 二进制 + 模板纯净度）
+  vault_sync.py          §14.4 规则金库 SHA-256 白名单双向对比与同步器
+  validate_skill.py      技能包一键自检器（跨章节 § 引用完整性 + 路径存在性 + 语法 + 脱敏门禁）
+  install_skill.py       跨平台安全安装/更新器（支持 Claude Code / Codex / Cursor / Windsurf / Antigravity / Qoder / ZCode）
+hooks/                   Claude Code / Cursor / Git pre-push 硬钩子配置示例与接入指南
+templates/               可直接复用的标准模板（ARCHITECTURE / CONTRIBUTING / DEPLOY_STATUS / CHANGELOG_DEV / design-references / task-context）
+evals/
+  scenarios.md           10 大典型场景回归验证集（§14.1）
+user-framework.md        冻结用户框架【分发5列空模板】——私密使用建议复制为 user-framework.local.md（Git 自动忽略）
+framework-annotations.md 备注层【分发空模板】——私密使用建议复制为 framework-annotations.local.md（Git 自动忽略）
 ```
 
 > v2 时代的三件套（`predictions-ledger.md` / `predictions-archive/` / `user-model.md`）已于 2026-10-13 退役封印，并**移出技能包**——分发包不携带；v3 起预测资产是 `user-framework.md` 冻结框架 + 限额备注层。
 
 ## 安装
 
-把整个文件夹放进你所用平台的技能目录，例如：
+推荐使用内置跨平台安装脚本（自动核验 SHA-256 哈希，且保留已存在的私人框架与 `*.local.md` 文件不覆盖）：
 
-- **Qoder IDE**：用户级 `~/.qoder/skills/<技能目录名>/`，或项目级 `.qoder/skills/<技能目录名>/`；已有安装请保留既有名称和作用域。
-- **ZCode / CodeBuddy / Codex 等**：以各自当前文档和实际配置的 skills 目录为准；共享的 `.agents/skills/` 路径不能单独证明正在使用哪个平台。
+```bash
+python scripts/install_skill.py --list-targets
+python scripts/install_skill.py --target claude        # Claude Code (~/.claude/skills/working-rules)
+python scripts/install_skill.py --target codex         # OpenAI Codex (~/.codex/skills/working-rules)
+python scripts/install_skill.py --target cursor        # Cursor (~/.cursor/skills/working-rules)
+python scripts/install_skill.py --target windsurf      # Windsurf (~/.codeium/windsurf/skills/working-rules)
+python scripts/install_skill.py --target antigravity   # Antigravity / 通用 ~/.agents/skills/working-rules
+python scripts/install_skill.py --target qoder         # Qoder IDE (~/.qoder/skills/working-rules)
+python scripts/install_skill.py --target zcode         # ZCode (~/.zcode/skills/working-rules)
+```
+
+或手动把整个 `working-rules-skill` 文件夹放进对应平台的技能目录。若希望启用确定性硬钩子（`PreToolUse` 高危拦截 + `Stop` 回复门禁 + Git `pre-push` 脱敏门禁），请参考 [`hooks/README.md`](hooks/README.md)。
 
 然后做三处个性化：
 
-1. 打开 `SKILL.md` §2，确认 `<Desktop>` / `<Documents>` / `<SystemPython>` / `<SkillVault>` / `<ChatLogs>` 对应的实际路径；表中示例不是当前机器的已验证配置，且 Windows PowerShell 与 Git Bash 的命令语法不同；
-2. 如果你有自己的远程记忆库 / MCP 服务，按 `references/15-memory-banks.md` §15.2 登记表填入你自己的地址与凭证（见下方安全须知）；没有也没关系——C15 会自动探测当前平台自带的记忆/知识工具；
-3. 【建议】把 C16 的要点（每轮预测出编号清单 + 框架路径 `user-framework.md`（预测引用节点 ID、偏差写 `framework-annotations.md` 备注）+ 完整方法指向 `references/16-prediction.md`）写进你平台的 always-on 指令文件（如 `AGENTS.md`）——技能没被触发的会话预测才不断档。
+1. 打开 `SKILL.md` §2，确认 `<Desktop>` / `<Documents>` / `<SystemPython>` / `<SkillVault>` / `<ChatLogs>` 对应的实际路径；
+2. 若在 Git 克隆目录内使用个人预测框架或私有记忆库，将 `user-framework.md`、`framework-annotations.md`、`references/15-memory-banks.md` 分别复制为同目录下的 `.local.md` 副本填写（已被 `.gitignore` 忽略，AI 优先读取 `.local.md`，彻底杜绝误提交个人隐私）；
+3. 【建议】把 C16 的要点写进你平台的 always-on 指令文件（如 `AGENTS.md` / `CLAUDE.md`），并按需挂载 `hooks/` 中的 `Stop` 硬钩子——即使未显式点名技能的会话预测也不断档。
 
 ## 使用前必读（隐私 / 安全）
 

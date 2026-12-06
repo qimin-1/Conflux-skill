@@ -76,3 +76,12 @@ Symptom: the page list is empty
 - **Actively hunt disconfirming evidence [MANDATORY]**: the moment a story feels right is exactly when to attack it: search for evidence it is false. Confirmation bias — collecting only supporting evidence — is the most common way investigations die quietly.
 - **Scope escalation [HIGH PRIORITY]**: if the dig reveals the problem is bigger than asked (a systemic cause, other affected projects/areas, a second hidden cause), report the full scope — never trim the conclusion to fit the original question's frame.
 - **Forbidden anti-patterns**: "X looks like the cause, so X it is" (surface resemblance = case closed); stopping at the first matching log line or first guess; explaining away contradictions instead of resolving them; declaring "nothing found" after a shallow look (per C8 — widen the search before declaring nothing found); delivering parallel possibilities as a shrug ("could be A, could be B") without doing the cross-comparison work to decide between them.
+
+## 5.8 Diagnostic observability and error-context discipline [HIGH PRIORITY]
+
+Root-cause speed depends on whether the code surfaces actionable evidence at failure boundaries rather than silent failures or `print("here 1")` noise:
+
+- **Actionable error context**: every caught-and-rethrown or boundary-reported error must preserve the original cause/stack and attach **what operation was attempted + sanitized key identifiers/inputs + failure reason** (never bare `"Operation failed"`).
+- **Boundary correlation**: in multi-step, async, or multi-service flows (Tool tier and above), carry a `request_id` / `trace_id` / job ID across boundary logs so §5.3 layer localization can follow one execution end to end instead of guessing across interleaved lines.
+- **No secret or PII leakage in diagnostics [MANDATORY]**: structured logs, crash dumps, and error responses follow `10-project-archives.md` §10.4 redaction — never log raw passwords, tokens, API keys, session cookies, or full Authorization headers, even temporarily during debugging.
+- **Clean up temporary instrumentation**: ad-hoc debug probes added during §5.2–§5.3 must either be promoted into permanent structured observability (if genuinely valuable at that boundary) or removed before delivery so stdout/console is not left polluted.

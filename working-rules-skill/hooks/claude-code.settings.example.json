@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"<SKILL_DIR>/scripts/guard_dangerous_cmd.py\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"<SKILL_DIR>/scripts/check_output_gates.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

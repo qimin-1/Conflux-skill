@@ -34,7 +34,7 @@ Anything intended for open source or any public/shared destination must be desen
 
 ### 10.3.1 The two internal records must be excluded from distribution
 
-`DEPLOY_STATUS.md` contains server IPs, SSH info, ports, paths; `CHANGELOG_DEV.md` contains internal development records, technical details, known issues. **Neither may ever be distributed.**
+- `DEPLOY_STATUS.md` contains server IPs, SSH info, ports, paths; `CHANGELOG_DEV.md` contains internal development records, technical details, known issues; `.task-context.md` (§10.6) holds transient session working notes. **None of these internal records may ever be distributed.** (By contrast, architectural structure, module contracts, and contributor setup needed by collaborators belong in sanitized, committed docs such as `ARCHITECTURE.md`, `CONTRIBUTING.md`, and `docs/design-references.md` per `18-collaboration-readiness.md` §18.3 — never trap shared collaborator knowledge exclusively inside git-ignored logs.)
 
 - Do not upload either file when deploying to the server
 - Exclude them via `.gitignore` or packaging config when bundling (the full `.gitignore` baseline — build outputs, dependencies, `.env`, IDE settings, plus these two files — is defined in §17.5.2; a project that lacks `.gitignore` entirely is a §17.5 gap)
@@ -78,7 +78,7 @@ A filename allowlist or `.gitignore` alone is not desensitization: scan by conte
 
 Before ANY externally visible publication action (push to a public/shared remote, making a repo public, creating a release, sharing/selling a package) — **the scan, blast-radius report, and confirmation must complete BEFORE the publication command is issued, not merely before the final reply**:
 
-1. Run the content-class scan (§10.3.2) over ALL exposure surfaces (§10.3.3), including full Git history and commit metadata — not just the files about to be pushed
+1. Run the content-class scan (§10.3.2) over ALL exposure surfaces (§10.3.3), including full Git history and commit metadata — not just the files about to be pushed (run `python scripts/desensitize_scan.py --repo <target-repo>` when Python is available to automate deterministic checks alongside manual review)
 2. **Report the blast radius to the user BEFORE acting**: what will become public (exposure surface), the impact scope if anything sensitive is present, and an inventory of binaries/large artifacts going out. Publication is irreversible in practice (§10.3.6)
 3. Obtain the user's explicit confirmation for THIS publication (§17.5.4). A current explicit instruction to perform this exact publication satisfies this step — do not re-ask the same question; an earlier sentence or a prediction-list approval does NOT carry over (C16's clarification: prediction approval authorizes the task description, never waives the separately applicable publication-risk confirmation). If the scan or blast-radius review surfaces anything sensitive or unexpected, stop and re-confirm regardless of any prior instruction
 4. Any scan hit blocks publication: remove the content first; if it already exists in history, treat it as a leak incident (§10.3.6), not a "current tree is clean" pass
@@ -123,6 +123,13 @@ When the user asks to put generated output "in the working directory" or "in som
 | **Uncertain** | Ask the user: "Which exact path would you like this in?" |
 
 After placing, tell the user the full path so they can confirm the location is right. Temporary intermediate files (e.g., debug output) do not need this confirmation.
+
+## 10.6 Long-task working state snapshot `.task-context.md` [SITUATIONAL]
+
+For complex multi-turn, multi-session, or context-compaction-prone tasks (High tier in `12-deep-thinking.md` §12.6), transient in-context memory degrades across `/compact` summaries or session restarts. Maintain a lightweight `.task-context.md` in the local project root (git-ignored alongside `CHANGELOG_DEV.md`, never distributed; template: `templates/task-context.template.md`):
+
+- **Contents**: ① goal & user-confirmed constraints; ② completed milestones & verified facts; ③ ruled-out approaches / dead ends (with evidence so later turns never retry them); ④ current active step & pending blockers.
+- **Lifecycle**: update at major milestone boundaries; read at session resume or after context compaction; delete or archive locally once the multi-session task concludes. Durable change history still goes into `CHANGELOG_DEV.md` (§10.2), and durable collaborator-facing architecture goes into `ARCHITECTURE.md` / `docs/` (§18.3).
 
 ---
 
@@ -206,9 +213,9 @@ Why this change was made (user request / bug fix / UX improvement)
 - Which features are affected (possibly impacted but unverified)
 
 ### Verification results
-- Which features were verified working after the change (user-confirmed)
-- Which features were not verified (user has not tested)
-- Any known issues (new problems introduced by this change)
+- Verified working after the change: list each item with its C3/§6.7 verification method (`passed — automated test`, `passed — real-browser/manual by AI`, or `passed — user-confirmed`)
+- Pending verification (`awaiting user test` — state whether blocked by environment/permission or handed off per §7.9)
+- Any known issues or failed checks (new problems or unrun legacy gaps)
 
 ### Key technical points
 - Key technical problems hit during the change and their solutions

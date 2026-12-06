@@ -1,0 +1,14 @@
+# Normalize line endings across Windows, macOS, and Linux contributors (Chapter 18 §18.4)
+* text=auto eol=lf
+
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+working-rules-skill/hooks/git-pre-push text eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

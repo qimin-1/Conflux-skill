@@ -105,3 +105,11 @@ The moment any of these thoughts appears — "I don't know why; let me tweak X a
 4. **Interface with §5.5**: the three-strikes rule is the LAST defense (stop after 3 failed attempts); this rule moves the defense forward — search BEFORE the first blind attempt. Having blindly tried twice and only then thinking to search is already a violation.
 
 **Anti-patterns**: diving in without searching and stepping into a documented pit; finding search results but not reading them, continuing to "tweak and see"; declaring "I searched and found nothing" after one shallow query (per C8 — exhaust multiple engines/phrasings first); ritual research on trivial changes (a color tweak needs no three-round survey).
+
+## 11.6 Dependency and supply-chain verification (anti-slopsquatting) [MANDATORY]
+
+LLMs frequently hallucinate plausible-sounding package names or recall deprecated/hijacked libraries — attackers actively register hallucinated names ("slopsquatting") to execute malicious install scripts:
+
+1. **Verify existence and identity before adding any dependency**: never write an unfamiliar or unverified package name into `package.json`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `go.mod`, or install commands from memory alone. Confirm the exact package name, publisher/repository link, latest release activity, and license (§11.2) against the official registry (npm, PyPI, crates.io, Maven Central, pkg.go.dev) or the project's existing lockfile.
+2. **Prefer standard library and existing dependencies first** (§17.3): do not add a third-party dependency for trivial logic that the language's standard library or an already-installed package cleanly handles.
+3. **Check vulnerability advisories**: after installing or upgrading dependencies on Tool-tier-or-above projects, run the ecosystem's vulnerability scanner where available (`npm audit`, `pip-audit`, `cargo audit`, `govulncheck`, `osv-scanner`) and disclose any unresolved high/critical advisories per C3/C21.

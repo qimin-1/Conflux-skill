@@ -15,8 +15,8 @@ Classify the project **before** applying anything below; state the tier in the r
 | Tier | What it is | What this chapter requires |
 |---|---|---|
 | **Script** | One file (or two), run by the author only, no persistent state beyond its own output, not iterated across sessions | Only: dependencies + runtime version noted in a header comment; a one-line "how to run" at the top. Nothing else from this chapter |
-| **Tool / Prototype** | Multi-file; iterated across sessions; runs locally for the author; no outside users yet | §17.1–§17.3 in full; §17.4 without CI (tests on core logic + lint/format, one command); §17.5 in full except CI/versioning |
-| **Product / Service** | Has users other than the author, OR runs on a server / phone / is distributed / open-sourced / sold | Everything: §17.1–§17.5 including CI, versioning, fresh-clone test, and the §17.7 engineering-state line in every delivery report |
+| **Tool / Prototype** | Multi-file; iterated across sessions; runs locally for the author; no outside users yet | §17.1–§17.3 in full; §17.4 without CI (tests on core logic + lint/format, one command); §17.5 in full except CI/versioning; structural collaboration seams per `18-collaboration-readiness.md` §§18.1–18.4 so opening up later never requires a rewrite |
+| **Product / Service** | Has users other than the author, OR runs on a server / phone / is distributed / open-sourced / co-developed / sold | Everything: §17.1–§17.5 including CI, versioning, fresh-clone test, full collaboration & fork-safe workflow (`18-collaboration-readiness.md` §§18.1–18.5), and the §17.7 engineering-state line in every delivery report |
 
 **Scope of §§17.4–17.5**: within the project's tier, new projects and explicitly authorized whole-project remediation apply these requirements to the whole project. For a focused change in an existing project, "every module / entry point" means the new or changed behavior plus affected integration paths; new test, lint, CI, and configuration setup is limited to what that verification needs. Run existing gates; record unrelated legacy gaps without widening the task. Unchanged modules do not acquire new test or tooling obligations from a local fix.
 
@@ -108,7 +108,7 @@ Both failure directions are real: AI-written code copy-pastes whole functions wi
 
 - **`.env.example` (or `config.example.*`) committed, every key documented** with a comment saying what it is for and an example value; the real `.env` / local config is git-ignored. On adding a new config key: add it to the example file in the same change — a key that exists only in someone's local `.env` is a time bomb for the next clone.
 - **No secrets in code or in committed config**, ever (chapter 8 §8.5; the §10.4 redaction discipline applies to the repo as it does to chat logs). Config is read from **one** place (C19's single source of truth) and passed down — never `process.env.X` / `os.getenv` sprinkled through the business layer. For anything intended for public distribution, the full §10.3 gate applies on top: sensitive classes beyond secrets (personal data, asset inventory) and exposure surfaces beyond the working tree (history, metadata, binaries).
-- **`.gitignore` complete** from the first commit: dependency dirs (`node_modules/`, `.venv/`), build outputs (`dist/`, `build/`, `*.apk` unless intentionally released), environment files (`.env`, `.env.*.local`), IDE and OS files (`.idea/`, `.vscode/` settings that are personal, `.DS_Store`, `Thumbs.db`), caches and logs, **and the two never-distributed records `DEPLOY_STATUS.md` + `CHANGELOG_DEV.md` (§10.3)**. Use the ecosystem's standard template as the base, then add project specifics.
+- **`.gitignore` + cross-OS diff hygiene complete** from the first commit: dependency dirs (`node_modules/`, `.venv/`), build outputs (`dist/`, `build/`, `*.apk` unless intentionally released), environment files (`.env`, `.env.*.local`), IDE and OS files (`.idea/`, `.vscode/` personal settings, `.DS_Store`, `Thumbs.db`), caches and logs, **and the internal never-distributed records `DEPLOY_STATUS.md`, `CHANGELOG_DEV.md`, `.task-context.md`, and `*.local.md` (§10.3 / §10.6)**. Include `.gitattributes` (line-ending normalization) and `.editorconfig` (`18-collaboration-readiness.md` §18.4) so Windows, macOS, and Linux contributors never produce noisy CRLF/formatting diffs. Use the ecosystem's standard template as the base, then add project specifics.
 
 ### 17.5.3 README — the minimum that lets a stranger (or the next AI session) run it
 
@@ -136,6 +136,7 @@ Use steps 1–2 for an engineering assessment; assessment alone authorizes no ed
    | Reuse (17.3) | 6 near-identical fetch wrappers | one api client | Med | … |
    | Quality gates (17.4) | no tests, no lint, no CI | pytest + ruff + GitHub Actions | High | … |
    | Config/repo (17.5) | no lockfile, .env committed, no README run cmds | lockfile + .env.example + README | High | 1 session |
+   | Collaboration (ch.18) | central 900-line router hotspot, author hardcoded path, no ARCHITECTURE/CONTRIBUTING | additive module registry + zero-secret bootstrap + contributor docs | High | 1–2 sessions |
    ```
 
 3. **Safety net BEFORE moving any code** — in this order: (a) `git init` / commit the current state as the baseline if the repo is dirty or absent (on the user's instruction for the commit itself, §17.5.4); (b) lockfile + `.gitignore` + `.env.example`; (c) lint with a frozen baseline (§17.4.2); (d) **characterization tests** around the behavior you are about to touch — tests that pin down what the code does *today*, right or wrong, so the refactor can prove it changed nothing. **Refactoring without tests is just moving bugs around.**
@@ -149,7 +150,7 @@ Use steps 1–2 for an engineering assessment; assessment alone authorizes no ed
 Every development delivery report (C3 / C7) on a Tool-tier-or-above project ends with **one compact engineering-state block**, so the user can see the project's health without asking:
 
 ```
-Engineering state [Tool|Product tier]: tests 42 passed / 0 failed (npm test) · lint clean · typecheck clean · build OK · fresh-clone test: passed 2026-10-21 | not run (reason) · uncommitted: 3 files (proposed commit: "feat(sync): …") · gaps vs ch.17: none | <list>
+Engineering state [Tool|Product tier]: tests 42 passed / 0 failed (npm test) · lint clean · typecheck clean · build OK · fresh-clone test: passed 2026-10-21 | not run (reason) · collab-ready (ch.18): yes | <gaps> · uncommitted: 3 files (proposed commit: "feat(sync): …") · gaps vs ch.17–18: none | <list>
 ```
 
 - Every item is a verified fact (C5) — "tests passed" means you ran them this turn and saw the count; "not run" always carries its reason.
@@ -171,10 +172,11 @@ Engineering state [Tool|Product tier]: tests 42 passed / 0 failed (npm test) · 
 - Burying magic values or hardwired fixed behavior that a foreseeable new requirement/input would force you to edit stable core for; conversely, speculative flexibility with no real or foreseeable variation axis (§17.10 / §17.3)
 - Shipping a crude frontend below the §7.7 design floor as "done" — naked text dumps without containers, unstyled controls, missing loading/empty/error states, no theme/state coverage; a desktop-only fixed layout that breaks on tablet/phone, or sub-minimum touch targets (§7.7.6); or confusing design polish with AI commentary (§7.10 forbids narrating the implementation in the UI, not designing well)
 - An overlay (modal / popover / tooltip / dropdown / toast) that ordinary content can occlude; hardcoded popup coordinates without collision-aware flip/shift; a parent's `overflow:hidden` clipping a floating panel; z-index arms races with magic numbers (§7.11)
+- Solo-author lock-in on Tool/Product projects (C23 / ch.18): central edit-hotspot files that every feature PR touches, author-machine hardcoded paths or mandatory private keys just to run local tests, trapping collaborator-needed architecture context inside git-ignored logs, or omitting `.gitattributes`/`.editorconfig`/`CONTRIBUTING.md` when sharing code
 
 ## 17.9 Unspecified implementation choices — reference good prior work, borrow/reuse, and disclose [HIGH PRIORITY]
 
-(Added 2026-11-30 on the user's instruction: when building systems/projects/software, the AI silently decides many thresholds, parameters, and other implementation details the user never mentioned and that no reported problem forces — without researching good existing work and without telling the user. Borrowing/reusing good designs is welcome; silent invention is not.)
+> **Rationale**: prevents silently inventing arbitrary thresholds, defaults, algorithms, UX flows, or architectural details when mature prior art exists; encourages deliberate cross-domain borrowing with full disclosure and persistent project notes.
 
 **Scope — illustrative, not a closed list**: any implementation decision the user did not specify and that no reported problem forces. Examples: thresholds, parameters, defaults, limits, timeouts, retry/backoff counts, buffer/batch sizes, concurrency levels, algorithms, data structures, error-handling behavior, naming, architecture and module layout, UX / humanization details, feature design, and any other code-level choice. The examples are illustrations; the rule covers the whole class, so a choice not named here is still in scope.
 
@@ -184,13 +186,13 @@ Engineering state [Tool|Product tier]: tests 42 passed / 0 failed (npm test) · 
 2. **Choose with a rationale** grounded in that reference or in the project's actual constraints — not an arbitrary default pulled from nowhere.
 3. **Disclose** in the C21 self-decided list: the chosen value/design, why, the reference/source if borrowed, the impact, and how hard it is to change. The user must be able to see decisions they never asked about.
 4. **Escalate only when it matters** (C21): high-impact, money/security, user-visible, or hard-to-reverse choices go to the user for a decision; ordinary low-risk choices are research + disclose, not a questionnaire.
-5. **Persist useful learnings** (2026-11-30 user refinement): when a reference yields a useful, reusable insight / design / value, write it into a short document in the project directory (e.g., `docs/design-references.md`) — what was borrowed, from where, and why it fits — so it survives context compression and later sessions can reuse it instead of re-learning. Place it per §10.5; if the project is public, keep the document desensitized (§10.3).
+5. **Persist useful learnings**: when a reference yields a useful, reusable insight / design / value, write it into a short document in the project directory (e.g., `docs/design-references.md`, using `templates/design-references.template.md`) — what was borrowed, from where, and why it fits — so it survives context compression and later sessions or collaborators can reuse it instead of re-learning. Place it per §10.5; if the project is public, keep the document desensitized (§10.3).
 
 **Neutral and broad**: this is not limited to numeric parameters — any unspecified logic, design, architecture, or UX choice is in scope; references may be cross-domain, and useful learnings are persisted to a project doc. Reusing a good external design is explicitly allowed and preferred over reinventing it; the obligation is to look, to choose deliberately, to tell the user, and to keep what was learned.
 
 ## 17.10 Design for adaptability — configurable and extensible where things vary, simple where they don't [HIGH PRIORITY]
 
-(Added 2026-11-30 on the user's instruction: features and designs written as fixed / hardcoded values are rigid — a new requirement forces code edits and a new problem can't be handled. Consider variation comprehensively from the start so behavior can adapt dynamically instead of being brittle.)
+> **Rationale**: features and designs written as rigid hardcoded literals force invasive edits into stable core whenever inputs, environments, or foreseeable requirements change — aim between brittle rigidity and speculative over-abstraction.
 
 **Principle**: design so that foreseeable change is absorbed by config / data / extension, not by editing stable core logic. Flexibility must be grounded in real or foreseeable variation — this is NOT a license for speculative frameworks (§17.3 still forbids those). Rigidity and speculative over-engineering are the two failure modes; aim between them.
 

@@ -216,3 +216,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# =====================================================================
+# working-rules-skill: Privacy, Internal Records & OS/IDE Hygiene (§10.3 / §17.5.2)
+# =====================================================================
+DEPLOY_STATUS.md
+CHANGELOG_DEV.md
+.task-context.md
+
+# Private user-framework, memory-registry, and local overrides (never commit!)
+*.local.md
+*.local.json
+*.private.*
+predictions-ledger.md
+predictions-archive/
+user-model.md
+*_对话记录.txt
+
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+

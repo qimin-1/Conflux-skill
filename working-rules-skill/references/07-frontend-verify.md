@@ -88,7 +88,7 @@ never count as frontend verification.
 
 ## 7.7 UI design standards — ship a designed interface, not a crude one [HIGH PRIORITY]
 
-(Expanded 2026-11-30 on the user's instruction: the AI keeps shipping bare-text layouts, occluded popups, unstyled controls, and crude "it works" UIs with no design thought. A frontend must meet a design floor and carry real aesthetic judgment — "要做就做好，不要做特别简陋".)
+> **Rationale**: prevents shipping bare-text layouts, occluded popups, unstyled controls, and crude "it works" prototypes with zero design craft. Any user-facing frontend must meet a clear design floor and exercise deliberate aesthetic judgment.
 
 **Color contrast [MANDATORY]**: color contrast must be respected; **flat single-color backgrounds that make content illegible are forbidden**. Build visual hierarchy through background-color differences, shadows, borders, and transparency.
 
@@ -143,7 +143,7 @@ never count as frontend verification.
 
 ### 7.7.6 Multi-scenario & device adaptation (design it upfront, not as a retrofit)
 
-(Strengthened 2026-11-30 on the user's instruction: browser UIs must auto-adapt across desktop / tablet / phone, with layout proportion, button size, and text size designed ahead of time. Merged into this existing subsection rather than a new chapter — `layout breakpoints` are already a configurable variation axis under §17.10, and §8's full-check already lists responsive layout.)
+> **Rationale**: browser UIs must auto-adapt across desktop, tablet, and phone with layout proportion, button size, and typography designed upfront (`layout breakpoints` as a §17.10 variation axis; integrated with §8.1 responsive checks and §7.11 viewport-safe overlays).
 
 - **Device classes [MANDATORY for browser UIs]**: a browser-opened interface must adapt automatically across **desktop / tablet / phone**. Design the layout, buttons, and type for these classes *before* building (list them as variation axes per §17.10), not bolt on responsiveness afterward. Use media queries / container queries (or the framework's responsive system) so the same URL **auto-adapts and auto-switches** by viewport width and input method — no separate "mobile version" the user must hunt for or toggle manually.
 - **Reflow, not just shrink**: on narrow screens restructure — stack columns, collapse nav into a drawer / menu, move secondary actions — rather than uniformly scaling everything down until it is unusable.
@@ -166,15 +166,15 @@ never count as frontend verification.
 
 ## 7.8 Choose the browser carrier neutrally — built-in and standalone are equally real [HIGH PRIORITY]
 
-(Rewritten 2026-11-29 on the user's instruction: the old wording suppressed the agent's own built-in sidebar browser — both by treating it as a second-class "preview panel" and by gating its use on explicit user authorization — so the agent always reached for an external standalone browser such as Chrome. Modern agent IDEs ship a built-in browser in the sidebar; it is a first-class real browser, and using/opening it is the AI's own decision, not something to wait for permission on.)
+> **Rationale**: modern agent IDEs ship a Chromium-based built-in browser in the sidebar with full DOM rendering, JS execution, interaction, and screenshot support. Treating it as a second-class preview panel or gating it behind explicit permission needlessly forces external Chrome launches.
 
 **The criterion is capability, not built-in vs standalone.** A real browser (§7.3) is anything that truly renders the DOM, executes page JS, and supports real clicks/typing/automation. The agent's built-in sidebar/preview browser (Chromium-based, with automation and screenshots) satisfies this exactly as a standalone Chrome/Edge does. Neither is inherently more "real": do not prefer an external browser merely because it is external, and do not avoid the built-in one merely because it is built-in.
 
 **For the AI's own verification (the default)**: use the platform's built-in browser control / automation first — it is already present, needs nothing installed, and renders for real (§7.3 tool priority). Using it to test is the AI's own verification carrier, **not** a user-facing window, so it does NOT require the user to ask for it. Fall back to headless Playwright/Puppeteer or a standalone browser only when the built-in lacks a needed capability (§7.4) or the user explicitly wants an external one.
 
-**Opening or using the built-in browser is the AI's own situational decision — no explicit user authorization required.** (Changed 2026-11-29 on the user's instruction: the old "only if the user explicitly says so" / "user mentioned neither → open neither" gate is REMOVED.) The AI decides whether to open the built-in sidebar browser/panel — to run its own verification, or to show the user the result — based on whether it helps the task, not on waiting for permission. The built-in browser is the **direct default priority — use it first**; reach for a standalone desktop browser (via system command, e.g., `start http://localhost:5000` / PowerShell `Start-Process`) or headless only as a fallback when the built-in lacks a needed capability (§7.4) or the user prefers/asks for external. When the user does name a carrier ("open it in a browser" → standalone; "view it here / preview panel" → built-in), honor that wording as a preference, not as a gate. Keep the §7.9 / §10.5 tidiness discipline: do not leave leftover windows, tunnels, or background infrastructure behind.
+**Opening or using the built-in browser is the AI's own situational decision — no explicit user authorization required.** The AI decides whether to open the built-in sidebar browser/panel — to run its own verification, or to show the user the result — based on whether it helps the task, not on waiting for permission. The built-in browser is the **direct default priority — use it first**; reach for a standalone desktop browser (via system command, e.g., `start http://localhost:5000` / PowerShell `Start-Process`) or headless only as a fallback when the built-in lacks a needed capability (§7.4) or the user prefers/asks for external. When the user does name a carrier ("open it in a browser" → standalone; "view it here / preview panel" → built-in), honor that wording as a preference, not as a gate. Keep the §7.9 / §10.5 tidiness discipline: do not leave leftover windows, tunnels, or background infrastructure behind.
 
-## 7.9 Pick the cheapest verification carrier (user refinement, 2026-09-16)
+## 7.9 Pick the cheapest verification carrier [HIGH PRIORITY]
 
 Weigh the total cost of the whole loop — setup + test + cleanup + leftover risk — when deciding who verifies:
 
@@ -185,7 +185,7 @@ The criterion is total time and simplicity for the WHOLE loop, not "who is respo
 
 ## 7.10 UI content discipline — the interface shows the product, not the AI's commentary [MANDATORY]
 
-(Added 2026-11-24 on the user's instruction: the AI keeps adding notes, tutorials, and explanations to the interface, especially right after implementing a feature. Stop.)
+> **Rationale**: interfaces are for end users operating the product, never a bulletin board for the AI to narrate what it implemented or how it works.
 
 **Trigger**: building or changing ANY user-facing interface — web page, app screen, admin panel, dashboard, desktop UI, mini-program page.
 
@@ -206,7 +206,7 @@ The criterion is total time and simplicity for the WHOLE loop, not "who is respo
 
 ## 7.11 Overlay, stacking & collision discipline — popups must never be buried [MANDATORY]
 
-(Added 2026-11-30 on the user's instruction: popovers / dialogs / drawers / tooltips keep getting occluded by nearby cards because of stacking-context bugs or layout proximity, and small floating panels do not dodge the element covering them — e.g. a card on the right should make the popup flip to the left.)
+> **Rationale**: prevents popovers, dialogs, drawers, and tooltips from being clipped or occluded by sibling cards due to stacking-context traps or fixed coordinates without collision flipping.
 
 **Trigger**: any floating / overlay surface — modal, dialog, drawer, popover, tooltip, dropdown, toast, context menu, date picker, command palette.
 

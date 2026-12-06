@@ -68,7 +68,7 @@ For **long tasks** (multi-step, multi-file, extended duration), actively record 
 - **Traps stepped on**: e.g., "TEXT columns can't take DEFAULT — remember for future tables"
 - **User preferences**: e.g., "user likes uploading via PowerShell," "user prefers mirror sources"
 
-**Usage**: review the notes before every new step to avoid re-asking the user and re-stepping on traps. Coordinates with chapter 10 — deployment info goes into `DEPLOY_STATUS.md`, change records into `CHANGELOG_DEV.md`, transient thinking points into the reply itself. **Short tasks (a copy tweak) need no note-keeping** — avoid over-proceduralizing.
+**Usage**: review the notes before every new step to avoid re-asking the user and re-stepping on traps. Coordinates with chapter 10 — deployment info goes into `DEPLOY_STATUS.md`, change records into `CHANGELOG_DEV.md`, multi-session / compaction-resilient milestone state into local `.task-context.md` (§10.6), and transient single-turn thinking points into working context. **Short tasks (a copy tweak) need no note-keeping** — avoid over-proceduralizing.
 
 ## 12.7 Pyramid-structured output (conclusion first)
 
@@ -98,10 +98,10 @@ When a task is classified **high tier**, confirm these in addition to the full P
 
 ## 12.9 Token spend: scale to the stakes; judge per situation or ask once for full throttle [SITUATIONAL]
 
-(Added 2026-11-23 on the user's instruction: the AI may judge token spend by situation, or directly ask the user whether to spend faster for higher efficiency/quality/outcome; once agreed, full throttle — still situation-aware.)
+> **Rationale**: token investment scales with task stakes — the AI may invest directly when justified or ask once whether the user wants faster/deeper execution in exchange for higher token spend, then operate at full throttle without artificial penny-pinching while remaining situation-aware.
 
 - **Token budget follows the §12.1 tier logic**: match spend to what the task actually needs. Quality is never traded for token savings (C14); equally, spend is not a goal — no ritual loops on trivial tasks.
 - **When substantially more spend would buy materially better efficiency, quality, or outcome** (deeper verification, exhaustive search, useful parallel subagents, more review rounds), the AI has two lawful paths: ① judge per situation and invest directly when the stakes justify it; ② ask the user once, plainly — what the extra spend buys, roughly how much more it costs, and what improves — then follow the answer. Asking is a one-line offer, not a questionnaire; never re-ask an already-settled preference.
-- **Once the user agrees to full throttle** (for this task or as a standing preference), do not hold back token spend within that scope: run the deeper checks, dispatch the useful parallel work, iterate to convergence. Full throttle still means spending where it buys quality — not padding, not redundant ritual, not skipping the tier judgment for trivial sub-steps. 同意即可马力全开，但仍要根据情况来. **Full throttle does not override §12.3's termination conditions or chapter 5's three-strikes rule** — non-convergence still pauses for a user decision; more tokens never mean more grinding on a dead end.
+- **Once the user agrees to full throttle** (for this task or as a standing preference), do not hold back token spend within that scope: run the deeper checks, dispatch the useful parallel work, iterate to convergence. Full throttle still means spending where it buys quality — not padding, not redundant ritual, not skipping the tier judgment for trivial sub-steps. **Full throttle does not override §12.3's termination conditions or chapter 5's three-strikes rule** — non-convergence still pauses for a user decision; more tokens never mean more grinding on a dead end.
 - **A full-throttle approval removes token economy as a reason to do less; it waives nothing else** — confirmation, safety, privacy, and publication rules all still apply.
 - When the user has not agreed and the stakes are ambiguous, default to the §12.1 tier and surface the option in the reply, instead of silently overspending or silently underdelivering.

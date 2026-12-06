@@ -8,43 +8,43 @@
 >
 > **Citation test** before adding a row: "does this predict the USER?" If it reads like an instruction to the AI, it does not belong here.
 >
-> **Privacy**: this file holds intimate personal data once filled — never distribute, never commit; shipping copies must carry this EMPTY template only.
+> **Privacy & Git-safe local workflow**: this file holds intimate personal data once filled — never distribute, never commit; shipping copies must carry this EMPTY template only. When working inside a Git-tracked clone of this skill, prefer copying this file to `user-framework.local.md` (git-ignored) and filling that file — the AI reads `user-framework.local.md` first when present and falls back to `user-framework.md`, making accidental public commits impossible.
 
 ## S. Identity & goal snapshot (fill in: who the user is; projects/goals as of the freeze date — fastest-staling section)
 
-| ID | Entry | Evidence (quote/behavior + date) | Confidence |
-|----|-------|----------------------------------|------------|
-| S1 | TBD | | |
+| ID | Entry | Evidence (quote/behavior + date) | Confidence | Notes |
+|----|-------|----------------------------------|------------|-------|
+| S1 | TBD | | | |
 
 ## V. Values & decision drivers (what the user optimizes and trades off — descriptive facts only)
 
-| ID | Entry | Evidence | Confidence |
-|----|-------|----------|------------|
-| V1 | TBD | | |
+| ID | Entry | Evidence (quote/behavior + date) | Confidence | Notes |
+|----|-------|----------------------------------|------------|-------|
+| V1 | TBD | | | |
 
 ## P. Behavioral patterns (`WHEN <task type> AND <phase> AND <signal> → <predicted action>` + observation count)
 
-| ID | Pattern | Evidence | Confidence |
-|----|---------|----------|------------|
-| P1 | WHEN … → THEN … | | |
+| ID | Pattern | Evidence (quote/behavior + date) | Confidence | Notes |
+|----|---------|----------------------------------|------------|-------|
+| P1 | WHEN … → THEN … | | | |
 
 ## W. AI historical misreads (where and why the AI historically misjudged the user — grows via annotations only)
 
-| ID | Misread anatomy | Evidence | Confidence |
-|----|-----------------|----------|------------|
-| W1 | TBD | | |
+| ID | Misread anatomy | Evidence (quote/behavior + date) | Confidence | Notes |
+|----|-----------------|----------------------------------|------------|-------|
+| W1 | TBD | | | |
 
 ## T. Traits, style & red lines (communication style, temperament, hard aversions — with incident evidence)
 
-| ID | Entry | Evidence | Confidence |
-|----|-------|----------|------------|
-| T1 | TBD | | |
+| ID | Entry | Evidence (quote/behavior + date) | Confidence | Notes |
+|----|-------|----------------------------------|------------|-------|
+| T1 | TBD | | | |
 
 ## G. Known unknowns (what the framework knows it does not know — filled by user statements → annotations)
 
-| ID | Unknown | Notes |
-|----|---------|-------|
-| G1 | TBD | |
+| ID | Unknown | Evidence / Source | Confidence | Notes |
+|----|---------|-------------------|------------|-------|
+| G1 | TBD | | | |
 
 ## Appendix — data-quality notes & re-distillation log
 

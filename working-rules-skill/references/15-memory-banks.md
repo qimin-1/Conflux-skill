@@ -12,7 +12,7 @@ Inventory what the CURRENT session actually offers, in this order — prefer the
 
 1. **Platform-native memory/knowledge tools** already in the toolset — memory search, knowledge-base retrieval, project wiki, user-profile/rules stores. Zero setup, already loaded, usually already indexed for this user → always check first.
 2. **MCP servers that look like memory/knowledge** — scan the session's tool list (or the platform's MCP config file) for server/tool names such as `recall`, `memory`, `search`, `query`, `graph`, `notes`, `knowledge`. Read the tool descriptions before calling — never guess parameters.
-3. **The personal-services registry (15.2)** — services the user runs remotely. If filled in, treat entries as authoritative candidates; verify reachability (15.4) before relying on one mid-task.
+3. **The personal-services registry (15.2)** — check `references/15-memory-banks.local.md` first (git-ignored private registry if present), falling back to §15.2 below. If filled in with non-placeholder entries, treat them as authoritative candidates; verify reachability (15.4) before relying on one mid-task.
 
 Decision output: which system(s) will be queried for this task, or "none available" → announce per C15 (once per session).
 
