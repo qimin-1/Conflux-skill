@@ -1,5 +1,7 @@
 # conflux-skill
 
+[Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
+
 > A complete, battle-tested "user working rules" skill for AI coding assistants: **23 core rules (`C1–C23`) + 15 scenario chapters (`05–19`) + deterministic hard-hook scripts + reusable templates**, designed for both **1M-context batch preloading** and **on-demand loading**. Makes the AI verify before concluding, self-test before delivering, investigate before dangerous operations, build to a project-scaled engineering & **multi-contributor collaboration standard** (eliminating the "solo AI codebase must be rewritten when collaborating on GitHub" trap) — and, through a **frozen user framework** (v3 prediction system), grow from "say one, do one" into "say once, do a chain."
 
 一套给 AI 编程助手用的完整「用户工作规则」技能体系：**23 条核心规则（C1–C23）+ 15 个场景章节（05–19）+ 可执行确定性硬钩子脚本 + 标准工程模板**，同时兼容 **百万上下文批量预载** 与 **按需加载**。目标：让 AI 少猜、少漏、少越权、写出的项目天然支持多人开源协作、并且越用越懂你。
