@@ -1,4 +1,4 @@
-# working-rules-skill
+# conflux-skill
 
 > A complete, battle-tested "user working rules" skill for AI coding assistants: **23 core rules (`C1–C23`) + 15 scenario chapters (`05–19`) + deterministic hard-hook scripts + reusable templates**, designed for both **1M-context batch preloading** and **on-demand loading**. Makes the AI verify before concluding, self-test before delivering, investigate before dangerous operations, build to a project-scaled engineering & **multi-contributor collaboration standard** (eliminating the "solo AI codebase must be rewritten when collaborating on GitHub" trap) — and, through a **frozen user framework** (v3 prediction system), grow from "say one, do one" into "say once, do a chain."
 
@@ -11,12 +11,12 @@
 - **软硬双层钩子架构（`SKILL.md` §6 + `scripts/` + `hooks/`）**：除了 13 项原子化输出前自检清单 + 标准回复输出骨架（§7），自带零依赖 Python 硬钩子脚本（`Stop` 回复门禁校验、`PreToolUse` 高危命令拦截、Git `pre-push` 全历史脱敏扫描、SHA-256 规则金库同步与跨引用自检）。
 - **v3 意图预测体系（含 Git 防误提与新用户冷启动）**：冻结用户框架 + 限额备注层修正；支持优先读写本地忽略的 `*.local.md` 私密副本，物理杜绝个人画像误提交；新增 `v0 -> v1` 空模板首次建档引导协议。
 
-完整说明与平台配置见 [`working-rules-skill/README.md`](working-rules-skill/README.md)，共建规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+完整说明与平台配置见 [`conflux-skill/README.md`](conflux-skill/README.md)，共建规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ## 目录结构
 
 ```text
-working-rules-skill/
+conflux-skill/
   SKILL.md                    主入口：执行时机表(含百万上下文预载档位) + C1–C23 + 13项输出门禁 + 标准输出骨架
   user-framework.md           冻结用户框架【5列空白模板】（私密使用建议复制为 user-framework.local.md）
   framework-annotations.md    框架备注层【空白模板】（私密使用建议复制为 framework-annotations.local.md）
@@ -34,25 +34,25 @@ working-rules-skill/
 
 ```bash
 # 查看所有内置平台目标路径（claude / codex / cursor / windsurf / antigravity / qoder / zcode / agents）
-python working-rules-skill/scripts/install_skill.py --list-targets
+python conflux-skill/scripts/install_skill.py --list-targets
 
 # 一键安装或安全更新到对应平台（示例：Claude Code / Antigravity / Cursor / Codex）
-python working-rules-skill/scripts/install_skill.py --target claude
-python working-rules-skill/scripts/install_skill.py --target antigravity
-python working-rules-skill/scripts/install_skill.py --dest "<自定义技能目录>/working-rules"
+python conflux-skill/scripts/install_skill.py --target claude
+python conflux-skill/scripts/install_skill.py --target antigravity
+python conflux-skill/scripts/install_skill.py --dest "<自定义技能目录>/Conflux-skill"
 ```
 
-也可以直接将 `working-rules-skill/` 文件夹复制到对应平台的 `skills/` 目录下。硬钩子接入方法见 [`working-rules-skill/hooks/README.md`](working-rules-skill/hooks/README.md)。
+也可以直接将 `conflux-skill/` 文件夹复制到对应平台的 `skills/` 目录下。硬钩子接入方法见 [`conflux-skill/hooks/README.md`](conflux-skill/hooks/README.md)。
 
 ## 仓库自检（零密钥、跨平台）
 
 ```bash
-python working-rules-skill/scripts/validate_skill.py
+python conflux-skill/scripts/validate_skill.py
 ```
 
 ## 隐私与安全须知
 
-`user-framework.md` 与 `framework-annotations.md` 在仓库中始终保持**空白模板**；填写后的个人画像属于高度私密数据（本仓库 `.gitignore` 已默认忽略 `*.local.md`、`DEPLOY_STATUS.md`、`CHANGELOG_DEV.md` 等私有文件）——**永远不要提交或分发填好的私人副本**。推送任何公开仓库前可运行 `python working-rules-skill/scripts/desensitize_scan.py`。
+`user-framework.md` 与 `framework-annotations.md` 在仓库中始终保持**空白模板**；填写后的个人画像属于高度私密数据（本仓库 `.gitignore` 已默认忽略 `*.local.md`、`DEPLOY_STATUS.md`、`CHANGELOG_DEV.md` 等私有文件）——**永远不要提交或分发填好的私人副本**。推送任何公开仓库前可运行 `python conflux-skill/scripts/desensitize_scan.py`。
 
 ## License
 

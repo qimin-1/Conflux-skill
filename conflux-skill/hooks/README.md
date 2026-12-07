@@ -1,11 +1,11 @@
 # Deterministic Hooks Guide (`hooks/` + `scripts/`)
 
-`working-rules-skill` uses a **Dual-Layer Enforcement Model** (`SKILL.md` §6):
+`conflux-skill` uses a **Dual-Layer Enforcement Model** (`SKILL.md` §6):
 
 1. **Soft Hooks (Prompt Layer)**: the 13 atomic Pre-Output Validation checks inside `SKILL.md`, compatible with every AI assistant out of the box.
 2. **Hard Hooks (Deterministic Script Layer)**: zero-dependency Python 3 scripts under `../scripts/` wired into your AI coding platform's lifecycle hooks or Git hooks so critical gates cannot be skipped by model fatigue.
 
-> **Important**: Replace `<SKILL_DIR>` in the JSON examples below with the confirmed absolute path to your installed `working-rules-skill` directory (use forward slashes `/` in JSON even on Windows, e.g. `C:/Users/<username>/.claude/skills/working-rules`).
+> **Important**: Replace `<SKILL_DIR>` in the JSON examples below with the confirmed absolute path to your installed `conflux-skill` directory (use forward slashes `/` in JSON even on Windows, e.g. `C:/Users/<username>/.claude/skills/Conflux-skill`).
 
 ## Available Gate Scripts
 
@@ -27,4 +27,4 @@ Copy [`cursor.hooks.example.json`](cursor.hooks.example.json) to `.cursor/hooks.
 
 ## 3. Wiring into Git (`pre-push` Desensitization Gate)
 
-In any public-facing repository, install [`git-pre-push`](git-pre-push) as `.git/hooks/pre-push` (`chmod +x .git/hooks/pre-push` on macOS/Linux) and set `WORKING_RULES_SKILL_DIR` (or keep the skill in `~/.agents/skills/working-rules`) so every `git push` automatically runs `desensitize_scan.py` first.
+In any public-facing repository, install [`git-pre-push`](git-pre-push) as `.git/hooks/pre-push` (`chmod +x .git/hooks/pre-push` on macOS/Linux) and set `CONFLUX_SKILL_DIR` (or keep the skill in `~/.agents/skills/Conflux-skill`) so every `git push` automatically runs `desensitize_scan.py` first.

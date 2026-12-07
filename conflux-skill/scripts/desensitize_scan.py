@@ -145,10 +145,10 @@ def load_private_patterns(custom_path: str | None) -> List[re.Pattern[str]]:
     candidates: List[pathlib.Path] = []
     if custom_path:
         candidates.append(pathlib.Path(custom_path))
-    env_path = os.environ.get("WORKING_RULES_PRIVATE_PATTERNS")
+    env_path = os.environ.get("CONFLUX_PRIVATE_PATTERNS")
     if env_path:
         candidates.append(pathlib.Path(env_path))
-    candidates.append(pathlib.Path.home() / ".working-rules-private-patterns.txt")
+    candidates.append(pathlib.Path.home() / ".conflux-private-patterns.txt")
 
     compiled: List[re.Pattern[str]] = []
     for p in candidates:

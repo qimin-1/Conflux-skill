@@ -218,7 +218,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # =====================================================================
-# working-rules-skill: Privacy, Internal Records & OS/IDE Hygiene (§10.3 / §17.5.2)
+# conflux-skill: Privacy, Internal Records & OS/IDE Hygiene (§10.3 / §17.5.2)
 # =====================================================================
 DEPLOY_STATUS.md
 CHANGELOG_DEV.md

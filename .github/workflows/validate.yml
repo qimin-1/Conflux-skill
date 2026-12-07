@@ -23,4 +23,4 @@ jobs:
           python-version: "3.11"
 
       - name: Run structural, cross-reference, syntax & desensitization suite
-        run: python working-rules-skill/scripts/validate_skill.py
+        run: python conflux-skill/scripts/validate_skill.py

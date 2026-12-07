@@ -1,6 +1,6 @@
 # Deployment Status
 
-> This file contains sensitive server information. Never upload to the server; never distribute with the project (`working-rules-skill` §10.1 / §10.3.1).
+> This file contains sensitive server information. Never upload to the server; never distribute with the project (`conflux-skill` §10.1 / §10.3.1).
 > Exclude via `.gitignore` and `.dockerignore`.
 
 ## Server Info

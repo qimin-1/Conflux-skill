@@ -7,7 +7,7 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.sh text eol=lf
-working-rules-skill/hooks/git-pre-push text eol=lf
+conflux-skill/hooks/git-pre-push text eol=lf
 
 *.bat text eol=crlf
 *.cmd text eol=crlf

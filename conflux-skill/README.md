@@ -1,4 +1,4 @@
-# working-rules-skill
+# conflux-skill
 
 > A complete "user working rules" skill for AI coding assistants: **23 core rules (C1–C23) + 15 scenario chapters (05–19) + deterministic hard-hook scripts + project templates**, packaged for both **1M-context batch preloading** and **on-demand loading**. Makes the AI verify before concluding, self-test before delivering, investigate before dangerous operations, build to a project-scaled engineering and **multi-contributor collaboration standard** — and, through a **frozen user framework** (evidence-backed goals / values / behavioral patterns, corrected only via a capped annotation layer), gradually grow from "say one, do one" into "say once, do a chain."
 
@@ -58,7 +58,7 @@
 
 22 条核心规则和 13 个现行章节均保留；每轮预测、对话存档、自审及既有确认要求未取消。入口说明“规则生效”不等于参考文件已自动读入，引用到的章节仍需实际读取。技能内写着“每轮执行”或“钩子”，不代表平台已经安装自动执行机制。
 
-本分发包 frontmatter（技能元数据）中的名称为 `working-rules`；私有工作副本可以保留自己的既有名称。安装后请以平台技能列表和实际调用结果确认，跨会话常驻配置仍由用户决定。
+本分发包 frontmatter（技能元数据）中的名称为 `Conflux-skill`；私有工作副本可以保留自己的既有名称。安装后请以平台技能列表和实际调用结果确认，跨会话常驻配置仍由用户决定。
 
 ## 目录结构
 
@@ -105,16 +105,16 @@ framework-annotations.md 备注层【分发空模板】——私密使用建议�
 
 ```bash
 python scripts/install_skill.py --list-targets
-python scripts/install_skill.py --target claude        # Claude Code (~/.claude/skills/working-rules)
-python scripts/install_skill.py --target codex         # OpenAI Codex (~/.codex/skills/working-rules)
-python scripts/install_skill.py --target cursor        # Cursor (~/.cursor/skills/working-rules)
-python scripts/install_skill.py --target windsurf      # Windsurf (~/.codeium/windsurf/skills/working-rules)
-python scripts/install_skill.py --target antigravity   # Antigravity / 通用 ~/.agents/skills/working-rules
-python scripts/install_skill.py --target qoder         # Qoder IDE (~/.qoder/skills/working-rules)
-python scripts/install_skill.py --target zcode         # ZCode (~/.zcode/skills/working-rules)
+python scripts/install_skill.py --target claude        # Claude Code (~/.claude/skills/Conflux-skill)
+python scripts/install_skill.py --target codex         # OpenAI Codex (~/.codex/skills/Conflux-skill)
+python scripts/install_skill.py --target cursor        # Cursor (~/.cursor/skills/Conflux-skill)
+python scripts/install_skill.py --target windsurf      # Windsurf (~/.codeium/windsurf/skills/Conflux-skill)
+python scripts/install_skill.py --target antigravity   # Antigravity / 通用 ~/.agents/skills/Conflux-skill
+python scripts/install_skill.py --target qoder         # Qoder IDE (~/.qoder/skills/Conflux-skill)
+python scripts/install_skill.py --target zcode         # ZCode (~/.zcode/skills/Conflux-skill)
 ```
 
-或手动把整个 `working-rules-skill` 文件夹放进对应平台的技能目录。若希望启用确定性硬钩子（`PreToolUse` 高危拦截 + `Stop` 回复门禁 + Git `pre-push` 脱敏门禁），请参考 [`hooks/README.md`](hooks/README.md)。
+或手动把整个 `conflux-skill` 文件夹放进对应平台的技能目录。若希望启用确定性硬钩子（`PreToolUse` 高危拦截 + `Stop` 回复门禁 + Git `pre-push` 脱敏门禁），请参考 [`hooks/README.md`](hooks/README.md)。
 
 然后做三处个性化：
 

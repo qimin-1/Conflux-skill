@@ -2,11 +2,11 @@
 # Git pre-push hook enforcing Chapter 10 §10.3 public-exposure desensitization.
 set -eu
 
-SKILL_DIR="${WORKING_RULES_SKILL_DIR:-$HOME/.agents/skills/working-rules}"
+SKILL_DIR="${CONFLUX_SKILL_DIR:-$HOME/.agents/skills/Conflux-skill}"
 SCANNER="$SKILL_DIR/scripts/desensitize_scan.py"
 
 if [ ! -f "$SCANNER" ]; then
-  echo "[working-rules pre-push] Scanner not found at $SCANNER; set WORKING_RULES_SKILL_DIR." >&2
+  echo "[conflux-skill pre-push] Scanner not found at $SCANNER; set CONFLUX_SKILL_DIR." >&2
   exit 1
 fi
 

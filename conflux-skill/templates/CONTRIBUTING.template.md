@@ -1,6 +1,6 @@
 # Contributing Guide
 
-> Maintained per `working-rules-skill` C23 / Chapter 18 §18.5 so any contributor on Windows, macOS, or Linux can set up, verify, and submit changes without tribal knowledge.
+> Maintained per `conflux-skill` C23 / Chapter 18 §18.5 so any contributor on Windows, macOS, or Linux can set up, verify, and submit changes without tribal knowledge.
 
 ## 1. Prerequisites
 - Runtime & exact tested version:

@@ -1,5 +1,5 @@
 ---
-name: "working-rules"
+name: "Conflux-skill"
 description: "Use when the user invokes working rules (工作规则 / 按规则), requests rule-compliance self-audits or quantified progress, asks for code creation, changes, debugging, self-tests, frontend verification, comprehensive checks, server deployment or operations, research or technology selection, deep thinking, engineering standards, architecture-health assessment, multi-contributor or open-source collaboration readiness (多人协作 / 开源共创), AI/LLM/agent application engineering, internal file/code/service searches, project archiving, memory retrieval, user-intent prediction, or maintenance of this rule system. Also use when an ongoing task enters one of these scenarios, even if the user only says continue (继续) or does not name the rule."
 ---
 
@@ -322,7 +322,7 @@ Solo AI coding habits default to structures that only the original author + thei
 | Multi-contributor & open-source collaboration readiness | `references/18-collaboration-readiness.md` | C23 support: parallel-safe anti-hotspot architecture (§18.1) + zero-tribal-knowledge & secret-free bootstrap (§18.2) + shared `ARCHITECTURE.md` vs. private logs (§18.3) + boundary contracts & `.gitattributes`/`.editorconfig` (§18.4) + `CONTRIBUTING.md` & fork-safe CI (§18.5) + solo-to-collaborative strangler retrofit (§18.6) |
 | AI, LLM & agent application engineering | `references/19-ai-app-engineering.md` | Trust boundaries & indirect prompt-injection defense (§19.1) + schema-validated outputs & externalized model config (§19.2) + loop/cost/token circuit breakers (§19.3) + two-layer deterministic tests & evals (§19.4) + RAG/context/streaming resilience (§19.5) |
 
-**Companion directories** (shipped inside `working-rules-skill/`):
+**Companion directories** (shipped inside `conflux-skill/`):
 - `templates/` — ready-to-copy templates (`DEPLOY_STATUS`, `CHANGELOG_DEV`, `ARCHITECTURE`, `CONTRIBUTING`, `design-references`, `task-context`, blank `user-framework` & `framework-annotations`)
 - `scripts/` — zero-dependency Python 3 enforcement & helper scripts (`check_output_gates.py`, `guard_dangerous_cmd.py`, `desensitize_scan.py`, `vault_sync.py`, `validate_skill.py`, `install_skill.py`)
 - `hooks/` — ready-to-wire deterministic platform hook configs (Claude Code `PreToolUse` + `Stop`, Cursor, Git `pre-commit` / `pre-push`)

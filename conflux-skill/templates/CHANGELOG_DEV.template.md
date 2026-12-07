@@ -1,6 +1,6 @@
 # Development Changelog (Internal Only — Never Distribute)
 
-> Maintained in reverse chronological order (newest on top) per `working-rules-skill` §10.2 / §10.3.1.
+> Maintained in reverse chronological order (newest on top) per `conflux-skill` §10.2 / §10.3.1.
 > Exclude via `.gitignore` and `.dockerignore`. Shared architectural rules needed by collaborators must also be synced in sanitized form to `ARCHITECTURE.md` / `docs/` (§18.3).
 
 ## [YYYY-MM-DD] Short imperative summary of change

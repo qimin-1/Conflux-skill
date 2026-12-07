@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cross-Platform Installer & Safe Updater for `working-rules-skill`.
+"""Cross-Platform Installer & Safe Updater for `conflux-skill`.
 
-Installs or updates `working-rules-skill` into popular AI coding assistants'
+Installs or updates `conflux-skill` into popular AI coding assistants'
 skill directories while:
   - Verifying SHA-256 hashes after every file copy (§14.5)
   - NEVER overwriting an existing populated `user-framework.md`,
@@ -10,7 +10,7 @@ skill directories while:
 Usage:
     python scripts/install_skill.py --list-targets
     python scripts/install_skill.py --target claude [--dry-run]
-    python scripts/install_skill.py --dest ~/.agents/skills/working-rules
+    python scripts/install_skill.py --dest ~/.agents/skills/Conflux-skill
 """
 from __future__ import annotations
 
@@ -24,14 +24,14 @@ from typing import Dict
 SKILL_SRC = pathlib.Path(__file__).resolve().parent.parent
 
 TARGET_MAP: Dict[str, pathlib.Path] = {
-    "claude": pathlib.Path.home() / ".claude" / "skills" / "working-rules",
-    "codex": pathlib.Path.home() / ".codex" / "skills" / "working-rules",
-    "cursor": pathlib.Path.home() / ".cursor" / "skills" / "working-rules",
-    "windsurf": pathlib.Path.home() / ".codeium" / "windsurf" / "skills" / "working-rules",
-    "antigravity": pathlib.Path.home() / ".agents" / "skills" / "working-rules",
-    "qoder": pathlib.Path.home() / ".qoder" / "skills" / "working-rules",
-    "zcode": pathlib.Path.home() / ".zcode" / "skills" / "working-rules",
-    "agents": pathlib.Path.home() / ".agents" / "skills" / "working-rules",
+    "claude": pathlib.Path.home() / ".claude" / "skills" / "Conflux-skill",
+    "codex": pathlib.Path.home() / ".codex" / "skills" / "Conflux-skill",
+    "cursor": pathlib.Path.home() / ".cursor" / "skills" / "Conflux-skill",
+    "windsurf": pathlib.Path.home() / ".codeium" / "windsurf" / "skills" / "Conflux-skill",
+    "antigravity": pathlib.Path.home() / ".agents" / "skills" / "Conflux-skill",
+    "qoder": pathlib.Path.home() / ".qoder" / "skills" / "Conflux-skill",
+    "zcode": pathlib.Path.home() / ".zcode" / "skills" / "Conflux-skill",
+    "agents": pathlib.Path.home() / ".agents" / "skills" / "Conflux-skill",
 }
 
 PROTECTED_IF_POPULATED = {"user-framework.md", "framework-annotations.md"}
@@ -94,7 +94,7 @@ def install_to(dest: pathlib.Path, dry_run: bool = False) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Install or safely update working-rules-skill.")
+    parser = argparse.ArgumentParser(description="Install or safely update conflux-skill.")
     parser.add_argument("--list-targets", action="store_true", help="List built-in platform target directories")
     parser.add_argument("--target", choices=sorted(TARGET_MAP.keys()), help="Platform preset name")
     parser.add_argument("--dest", help="Custom destination directory path")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bidirectional Rule-Vault Compare & Sync Helper (Chapter 14 §14.4).
 
-Compares the active `working-rules-skill` directory against `<SkillVault>` by
+Compares the active `conflux-skill` directory against `<SkillVault>` by
 SHA-256 content hash over an explicit allowlist of rule files, strictly
 quarantining/excluding populated personal framework data, `*.local.*`, and
 credential-bearing files.

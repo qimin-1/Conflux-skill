@@ -1,6 +1,6 @@
 # Architecture Overview
 
-> Contributor-facing architectural map (`working-rules-skill` C23 / Chapter 18 §18.3).
+> Contributor-facing architectural map (`conflux-skill` C23 / Chapter 18 §18.3).
 > Keep this document concise (≤2 pages), accurate, and completely free of secrets or private server details (§10.3).
 
 ## 1. System Map & Capabilities

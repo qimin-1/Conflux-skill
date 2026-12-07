@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Structural, Cross-Reference, Syntax & Desensitization Self-Validator.
 
-Run this single command whenever maintaining `working-rules-skill` (§14.1 / §18.5)
+Run this single command whenever maintaining `conflux-skill` (§14.1 / §18.5)
 to verify:
   1. Every relative file path referenced in `SKILL.md` exists on disk.
   2. Every `§X.Y` / `§X.Y.Z` section reference across `SKILL.md` and active
@@ -119,7 +119,7 @@ def main() -> int:
     }
 
     failed = False
-    print("=== working-rules-skill Validation Suite ===")
+    print("=== conflux-skill Validation Suite ===")
     for name, errs in all_errors.items():
         if errs:
             failed = True
