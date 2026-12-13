@@ -2,8 +2,8 @@
 """Deterministic Stop / Pre-Output Gate Validator (Section 6 Hard Hook).
 
 Checks the AI's final reply text for mandatory structural blocks:
-  - C16 numbered prediction table + number-reply hint line (always required)
-  - C21 self-decided list (when --dev-turn or code modifications detected)
+  - C14 numbered prediction table + number-reply hint line (always required)
+  - C19 self-decided list (when --dev-turn or code modifications detected)
   - §17.7 Engineering state line (when --tool-or-product is set)
 
 Supports two invocation modes:
@@ -54,16 +54,16 @@ def evaluate_reply(text: str, dev_turn: bool = False, tool_or_product: bool = Fa
     has_placeholder = bool(NO_PREDICTION_PLACEHOLDER_RE.search(text))
     if not (has_pred_table or has_placeholder):
         missing.append(
-            "C16 numbered prediction table missing (expected 3-column table `| 事项/Item | 置信度/Confidence | 内容/Action |` with rows numbered 1..5)"
+            "C14 numbered prediction table missing (expected 3-column table `| 事项/Item | 置信度/Confidence | 内容/Action |` with rows numbered 1..5)"
         )
     if has_pred_table and not REPLY_HINT_RE.search(text):
         missing.append(
-            "C16 standing number-reply hint line missing at the end of the prediction table"
+            "C14 standing number-reply hint line missing at the end of the prediction table"
         )
 
     if dev_turn and not SELF_DECIDED_RE.search(text):
         missing.append(
-            "C21 Self-decided list missing on development turn (include the list or 'no self-decided decisions this time')"
+            "C19 Self-decided list missing on development turn (include the list or 'no self-decided decisions this time')"
         )
 
     if tool_or_product and not ENGINEERING_STATE_RE.search(text):
@@ -108,7 +108,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Pre-Output gates on assistant reply.")
     parser.add_argument("--file", help="Path to file containing assistant reply text")
     parser.add_argument("--text", help="Inline assistant reply text")
-    parser.add_argument("--dev-turn", action="store_true", help="Require C21 self-decided list")
+    parser.add_argument("--dev-turn", action="store_true", help="Require C19 self-decided list")
     parser.add_argument("--tool-or-product", action="store_true", help="Require §17.7 Engineering state block")
     args = parser.parse_args()
 

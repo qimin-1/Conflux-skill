@@ -9,6 +9,15 @@
             "command": "python \"<SKILL_DIR>/scripts/guard_dangerous_cmd.py\""
           }
         ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"<SKILL_DIR>/scripts/check_artifact_location.py\""
+          }
+        ]
       }
     ],
     "Stop": [

@@ -26,7 +26,7 @@ Every time a subagent is summoned, its prompt **must explicitly include**:
 
 Match the inventory mechanism to the subagent's write scope so single-file record updates stay fast without weakening protection:
 
-1. **Scoped single-file append/write** (e.g., updating `CHANGELOG_DEV.md`, `DEPLOY_STATUS.md`, or a `<ChatLogs>` TXT file):
+1. **Scoped single-file append/write** (e.g., updating `CHANGELOG_DEV.md` or `DEPLOY_STATUS.md`):
    - Before dispatch, record the target file's pre-task identity (hash/size/tail) and, inside a Git repo, `git status --porcelain`.
    - After exit, read back the target file to confirm the expected entry landed without truncating prior content, and re-check `git status --porcelain` (or the directory listing) to confirm zero unintended files were touched or deleted.
 2. **Open multi-file write subagent** (generating pages, scaffolding modules, writing test suites across directories):
@@ -46,13 +46,15 @@ After a subagent finishes, the main AI must inspect the project directory and co
 | **Wrote files** (generated code, pages, docs, logs) | **Verify before wrapping up.** The main AI may deliver the core result to the user first, but file verification and its report must complete before this turn's reply ends — never deferred to the next turn |
 | **Read-only** (searching, locating code, gathering info) | No file verification needed; the main AI proceeds once it has the result |
 
-## 13.5 Efficient division of labor: what to hand off [SITUATIONAL]
+## 13.5 Division of labor: hand off by fit, not by a fixed whitelist [SITUATIONAL]
 
-The main AI's job is completing the user's **core task** and returning the result; auxiliary, background, and record-keeping work goes to subagents asynchronously. **The main AI may send an intermediate core result as soon as it is ready**, without waiting for auxiliary tasks. The **Final completion reply** is different: it must join every write-producing subagent, verify the artifacts and record status, and account for unfinished work (subject to 13.4 and the archive rules).
+The main AI owns the user-facing result and the final judgment; subagents are a tool for reaching that result efficiently. The lists below are examples, not a closed set of tasks a subagent is allowed to do.
 
-**Suitable for handing off**: chat-log saving, changelog upkeep, deploy-status document updates; skill-backup syncing (see chapter 14) — **but only the compare-and-report step**: 14.4 requires any diff conflict to be surfaced to the user for confirmation, which a subagent cannot do, so if the comparison finds differences the main AI takes over the merge itself; non-destructive file inventory, temp-file cleanup outside the project; wide-scale file search, code location, and **read-only evidence** gathering or candidate-omission review. When delegating record-keeping, the dispatch prompt must carry the full context the subagent lacks (what changed, target paths, entry format, language + redaction rules) — token cost is never a reason to skip delegation for these tasks, but a delegated entry must meet the same quality standard as if the main AI wrote it. Only non-substantive wording may vary: **facts, timestamps, paths**, results, risks, pending items, and evidence locations must not be lost; missing context must be returned as insufficient information rather than guessed.
+**Often good to hand off**: record-keeping and document updates; read-only search, code location, and evidence gathering; independent research; and any well-scoped implementation or verification task that benefits from parallelism or context isolation. A subagent may write code, tests, or docs when the scope is clear and the main AI can review and verify the result.
 
-**NOT suitable — the main AI must retain final responsibility for these**: writing and modifying code; answering the user's questions; final code-review and root-cause conclusions; technical design and decision-making; interacting with the user. Read-only subagents may gather evidence, locate code, or propose candidate omissions, but they do not own the final judgment or user-facing conclusion.
+**Usually kept in the main thread**: answering the user; final architectural decisions; final code review and root-cause conclusions; work that depends on fast back-and-forth with the user. This is about ownership of the final result, not a ban on subagents supporting these areas.
+
+**When delegating**: the dispatch prompt must carry the context the subagent lacks (what changed, target paths, entry format, language/redaction rules) plus the §13.2 protection lines. The main AI joins every write-producing subagent, verifies artifacts, and remains accountable for the final answer. If a subagent would be slower or lacks the needed context, do the work directly.
 
 ## 13.6 Invocation method and platform adaptation [SITUATIONAL]
 
@@ -93,11 +95,11 @@ Core principle: when multiple pieces of work have no dependencies and do not con
 
 Forbidden: queuing parallelizable work one-by-one; sitting idle during long operations; artificially lining up independent tasks "to look organized".
 
-## 13.9 Whether to use subagents at all is the AI's situational judgment [SITUATIONAL]
+## 13.9 Use a subagent when the benefits outweigh the costs [SITUATIONAL]
 
-> **Rationale**: subagent dispatch is a pragmatic tool, not a mandatory ritual — use subagents where parallelization or context isolation genuinely helps, and work directly when a subagent would be slower or lack context.
+> **Rationale**: subagent dispatch is a pragmatic tool, not a ritual. The test is net benefit: parallelism, independent verification, a wide read-only sweep, or context isolation may make the result better, faster, or cheaper overall; coordination overhead and missing context may outweigh the gain.
 
-- **The AI decides per task whether subagents genuinely help**: dispatch when they add real value (parallel independent work per §13.8, wide read-only sweeps, background record-keeping); do the work directly when the task is small, tightly coupled, depends on conversation context a subagent lacks, or the platform's subagents are unsuitable (§13.6). For recommended-delegation duties (changelog upkeep etc.), see bullet 3 — the default stands unless its stated exceptions fit.
+- **Decide per task by net benefit**: use a subagent when it genuinely improves the outcome or total cost; do the work directly when the task is small, tightly coupled, depends on conversation context the subagent lacks, or the platform's subagents are unsuitable (§13.6). "Benefits outweigh the costs" is the standard — neither forcing a dispatch nor avoiding one out of habit.
 - **Never force a subagent to satisfy a procedural habit** ("a review must always be dispatched") when doing it directly is faster or more reliable; equally, never refuse a genuinely useful dispatch out of laziness. A forced mismatched subagent is worse than none.
-- **Discretion covers WHETHER and HOW MANY, never the protections**: when a subagent IS used, §13.1–13.4 artifact protection and verification, §13.5's final-responsibility list, and the final-reply join duty all still apply in full. Where an existing clause recommends delegation (§13.5, §10.2 changelog upkeep), follow it unless its stated exceptions or §13.6's platform adaptation fit — discretion is about real fit, not an escape from quality duties.
-- A notable dispatch-or-skip choice that shaped the deliverable belongs in the C21 self-decided list like any other real choice.
+- **The protections are not optional**: when a subagent IS used, §13.1–13.4 artifact protection and verification, §13.5's final-responsibility rule, and the final-reply join duty all apply in full. Discretion covers WHETHER and HOW MANY, never the safeguards.
+- A notable dispatch-or-skip choice belongs in the C19 self-decided list like any other real choice.

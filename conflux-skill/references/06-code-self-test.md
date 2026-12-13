@@ -7,7 +7,7 @@
 **Entry timing — not just after a change**:
 - **Before the first edit**: read the existing development log (§10.2), run §6.1's impact assessment, and identify the applicable checks in §§6.2–6.5 and §6.9.
 - **During and after the change**: verify affected usage sites and callers, then perform §§6.6–6.7 and the applicable §6.9 closing test; chapter 7 supplies frontend verification when involved.
-- **On every project change**: the development-log duty comes from chapter 10 §10.2 and Pre-Output check 9. Its reminder in §6.8 item 4 does not limit it to mistakes or bug fixes.
+- **On every project change**: the development-log duty comes from chapter 10 §10.2 and the Pre-Output changelog check. Its reminder in §6.8 item 4 does not limit it to mistakes or bug fixes.
 
 ## 6.1 Before changing: deep thinking and chain-impact prediction [MANDATORY]
 
@@ -81,7 +81,7 @@ When changing a parameter list, return structure, return count, or return type:
 
 - **None/null protection**: establish a non-null contract through types, construction, validation, assertions, or targeted checks before accessing attributes or methods. Not every variable needs a repeated null check; every nullable boundary does need deliberate handling.
 - **Empty array / empty string handling**: when a function returns an empty collection or string, can downstream code handle it without crashing or changing business meaning?
-- **Complete failure-handling chain**: when the primary path fails, explicitly classify whether to recover, retry with bounds, degrade, compensate, or propagate an error. A fallback is not mandatory for every failure: never hide data corruption, authorization failure, or an unrecoverable write behind a default or stale result; disclose any actual fallback under C21.
+- **Complete failure-handling chain**: when the primary path fails, explicitly classify whether to recover, retry with bounds, degrade, compensate, or propagate an error. A fallback is not mandatory for every failure: never hide data corruption, authorization failure, or an unrecoverable write behind a default or stale result; disclose any actual fallback under C19.
 
 ### 6.6.4 Walk the full chain in simulation
 
@@ -94,7 +94,7 @@ What the frontend sends (param names/types/format) → what the backend receives
 Code that calls over the network, spawns subprocesses, or runs concurrent async operations must verify four failure modes before delivery:
 
 1. **Explicit timeouts everywhere**: every HTTP client call, RPC, database connection/query, socket, and subprocess invocation must set an explicit timeout. Unbounded default waits hang worker pools and freeze UIs when an upstream stalls.
-2. **Idempotency before retry**: automatic retries MUST use bounded attempts + exponential backoff + jitter, and may run ONLY on operations proven idempotent (safe GETs, conditional updates, or mutations carrying a verified `Idempotency-Key` / deduplication token). Never auto-retry non-idempotent billing, order creation, message sending, or append writes — a retry without idempotency creates duplicate charges or corrupted state (and covering instability with blind retries is a C21 fallback).
+2. **Idempotency before retry**: automatic retries MUST use bounded attempts + exponential backoff + jitter, and may run ONLY on operations proven idempotent (safe GETs, conditional updates, or mutations carrying a verified `Idempotency-Key` / deduplication token). Never auto-retry non-idempotent billing, order creation, message sending, or append writes — a retry without idempotency creates duplicate charges or corrupted state (and covering instability with blind retries is a C19 fallback).
 3. **Async cancellation and stale-response guards**: when a user switches tabs, types rapidly in search/filter inputs, navigates away, or cancels a job, cancel or ignore superseded in-flight requests (`AbortController`, task cancellation scope, or monotonic request-generation IDs) so a slow older response never overwrites newer UI/domain state.
 4. **Bounded concurrency and backpressure**: batch/fan-out loops over external APIs, files, or DB rows must bound concurrency (semaphore / worker pool / pagination) rather than firing `Promise.all` / unbounded threads over arbitrary input sizes.
 
@@ -130,13 +130,13 @@ Three pervasive cross-platform defect classes must be prevented by construction 
 1. **Record the root-cause category**: format not adapted / return value not updated / variable scope / cross-function replacement / skipped self-test
 2. **Check for siblings**: does the same omission exist elsewhere in what was just changed? Search for similar patterns
 3. **Update the self-test checklist**: add newly discovered omission types to the checks in 6.2–6.7
-4. **Update the project changelog**: append this change's entry to `CHANGELOG_DEV.md` per `10-project-archives.md` §10.2 — subagent delegation is the recommended default (see §10.2's delegation bullet; Pre-Output check 9 enforces)
+4. **Update the project changelog**: append this change's entry to `CHANGELOG_DEV.md` per `10-project-archives.md` §10.2 — subagent delegation is the recommended default (see §10.2's delegation bullet; the Pre-Output changelog check enforces)
 
 ## 6.9 Changing a config value → audit every consumer, then prove it live [MANDATORY]
 
 **Trigger** (any one): the user says "I changed X but it didn't take effect / it's still using the old one / I had to restart for it to work"; OR you implement any configurable value (provider, model name, API key, endpoint, interval, quota, feature flag); OR you touch any state that is held in memory as well as persisted (cache, buffer, collection, flag, snapshot object).
 
-This is its own class because the symptom is **"the feature looks fine"** — it gets misdiagnosed as an upstream/environment/third-party problem and burns hours. Real incident: see below.
+This is its own class because the symptom is **"the feature looks fine"** — it gets misdiagnosed as an upstream/environment/third-party problem and burns hours.
 
 **Five mandatory questions:**
 
@@ -149,20 +149,6 @@ This is its own class because the symptom is **"the feature looks fine"** — it
 **Closing test — prove the activation contract**: first declare whether the setting is intended to apply on the next request, next task/job, next connection, next process restart, or next build. For a reported stale setting or one promised as live/hot-reloadable, change the config → **without restarting the app and without stopping the running task** → observe that the **next action that consumes that config** uses the new value. If it only "passes" after a restart, it is not fixed for that live-update requirement. For intentionally restart/build-scoped settings, or when mid-task switching would violate consistency, verify the declared next activation boundary and old-task isolation instead; never call a restart-scoped design hot-reloadable.
 
 **Switch related settings atomically**: provider, model, endpoint, credential, and flags that form one behavior belong in a **versioned immutable configuration** snapshot consumed as a unit, with explicit cache refresh, rollback, and secret protection. Publish the complete snapshot through a single-record transaction, a versioned pointer with compare-and-swap (CAS), or an equivalent atomic source update; independently editing fields before changing the pointer can still expose a half-new/half-old snapshot. Every request pins one complete version, and rollback restores a complete version. Test interleaved A/B publication and consumption to prove no request observes a mixed generation. Do not independently re-read pieces of two versions and call that consistency. A per-request source-of-truth refresh may be appropriate for a small, measured system, but it is not a universal substitute for an atomic snapshot or proof of performance safety.
-
-### Incident: a config switch that only took effect after a restart
-
-**What happened**: switching the LLM API provider appeared to work (the provider table and the members' `base_url` were updated), yet the running discussion kept hitting the *old* provider's rate limits and reporting failures. Testing the same provider manually worked every time (12/12 requests succeeded), so the failures were misdiagnosed as "upstream account pool rotation" and then "quota exhausted" — two wrong conclusions delivered as fact.
-
-**Root cause**: each iteration of the discussion loop loads its member list **once** at the top (a snapshot); the per-request path used that snapshot on the first attempt and only re-read the database on a retry:
-
-```java
-GmMember cur = retryCount == 0 ? mem : db.getGmMember(mem.id);   // mem = stale snapshot
-```
-
-So every role in the remainder of that round kept calling the **old** provider. Only stopping the discussion (or restarting the app) forced a re-read — which is exactly the workaround the user had discovered by hand before reporting it.
-
-**Correct procedure for this incident's live-update contract**: publish a new complete configuration snapshot before the next request, and have every request consume one consistent snapshot (rather than mixing a cached member with newly read provider/key fields). In the original small system, re-reading the source of truth before every request was one possible implementation, with measured database cost and a fallback only if the row was genuinely gone; it is not a universal mandate for every application. Member-level settings edited mid-run (participation state, model, key) must switch under the same activation and rollback contract.
 
 **Derived rule**: **"works after a restart" is a diagnosis, not a workaround.** When a user reports that pattern, go straight to question 2–3 above (stale in-memory copy) rather than to the network/upstream layer.
 
@@ -183,9 +169,6 @@ So every role in the remainder of that round kept calling the **old** provider. 
 3. A session-scoped tag (acquired once for a long-lived session, released from several closing paths) must be named and justified in a comment — otherwise it is a leak wearing a name.
 4. Confirm each release sits in an unconditional cleanup block.
 
-**Guard**: a source-scanning structure test over the whole file family that asserts (a) per-tag balance for every non-session tag, and (b) no release names a tag that is never acquired. This guard pays for itself immediately — see the incident.
-
-### Incident: seven mismatched tags, one wake lock held forever
-A background-work ledger was a `Set<String>` driving a wake lock. The audit found six paths that acquired under their own tag (`order`, `repeat`, `takeover`, `vision`, `clarify`, `export`) but released under the session tag, plus one turn that acquired a tag and **never released it at all**. Because the set could never become empty, the wake lock was never released after any of those paths — a battery defect that unit tests, lint, and human review had all missed. Fix: extract the ledger into a tiny class (`begin` returns "was empty", `end` returns "is now empty"), make every path release its own tag, add the structure test. Note the guard found **six** of the seven; manual inspection of the obvious spots had found four.
+**Guard**: a source-scanning structure test over the whole file family that asserts (a) per-tag balance for every non-session tag, and (b) no release names a tag that is never acquired. This guard is cheap and catches leaks that review misses.
 
 **When extracting the ledger**, keep it deliberately dumb: no callbacks inside, no logging in the set operations, one lock scope. Its testable contract is exactly the two booleans — `begin` says "you now hold it", `end` says "you may release it".

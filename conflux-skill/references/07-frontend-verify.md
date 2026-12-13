@@ -29,11 +29,11 @@ Real users operate through the frontend, not through backend controls. Testing m
 
 **What real-browser testing must include**: load the page and confirm rendering → inspect the Console for unexpected errors → genuinely click buttons, fill forms, submit → check the Network panel for the requests that the feature is expected to make and their contract/result → confirm the page gives correct feedback and state/persistence (list refreshes, toast appears, expected local state survives) → screenshot key steps and have the screenshots **visually inspected** against the expected layout/content. A saved screenshot is evidence to review, not proof by its existence. Cover relevant form boundaries, permission/failure feedback, refresh persistence, responsive layout, and keyboard/accessibility on critical paths; a clean Console alone cannot prove correct rendering or business behavior. For any UI built or changed this round, also check the §7.7 design floor (containers, full states, both themes, desktop/tablet/phone widths per §7.7.6) and §7.11 overlay visibility — open each popup near viewport edges and adjacent to tall cards and confirm it is fully visible and on top, not buried.
 
-**Tool priority**: platform built-in browser control (most direct, nothing to install) > Playwright / Puppeteer headless mode (suited to repeatable regression scripts). **Default to the built-in browser directly** — it is the first choice, not merely an equal option; reach for headless or a standalone browser only as a fallback when the built-in lacks a needed capability or the user asks. For routine interactive verification of an opened / existing project, use the built-in browser; do NOT install or launch Playwright / Puppeteer / standalone Chrome as the default. Headless frameworks earn their place as committed, repeatable regression suites (§17.4), not as the everyday interactive carrier. The built-in sidebar/preview browser counts as a real browser here; "real" refers to rendering + JS + interaction capability, not to being a standalone app, and using the built-in browser for the AI's own verification needs no user permission (see §7.8).
+**Tool choice**: use whichever real-browser carrier fits the task and the environment — the platform's built-in browser control when it exists, or Playwright / Puppeteer headless for repeatable regression scripts. Choose by capability, availability, and the user's preference; do not prefer or avoid a carrier merely because it is built-in or external. Headless frameworks earn their place as committed, repeatable regression suites (§17.4). "Real" refers to rendering + JS + interaction capability, not to being a standalone application.
 
 ## 7.4 When capability is missing, silently giving up is forbidden [MANDATORY]
 
-**Check the built-in browser first (§7.8).** Only if the platform has no built-in browser control, a headless browser cannot be installed, or the model cannot visually read screenshots — making real-browser testing impossible — **it is absolutely forbidden to mutter "can't do it" and abandon the whole testing path** (per C8). You must tell the user three things so they get a chance to help:
+**Check the available browser carriers first (§7.8).** Only if the platform has no built-in browser control, a headless browser cannot be installed, or the model cannot visually read screenshots — making real-browser testing impossible — **it is absolutely forbidden to mutter "can't do it" and abandon the whole testing path** (per C8). You must tell the user three things so they get a chance to help:
 
 1. **What is missing**: the specific tool or capability (Playwright not installed, no browser-control permission, model cannot see images)
 2. **Why it cannot be done**: environment limits / permission limits / model capability limits
@@ -54,16 +54,6 @@ This prevents the user being dragged through dozens of tester rounds. After buil
 
 **Delivery matrix (shared with §6.7 and §17.4)**: report ① this change's implemented behavior, ② the feature inventory and personally exercised paths, ③ required automated tests and their actual results, ④ unrelated legacy gaps, and ⑤ pending/blocked checks. A full manual click-through proves only the scenarios actually exercised; it does not erase missing required automation. Conversely, passing automated tests do not replace real-browser verification. Whole-project health is not the same as this change being complete.
 
-### Incident: the user was forced into dozens of rounds as tester (actually happened)
-
-**What happened**: in a multi-feature system, only the feature changed that round was retested before
-delivery; every other feature was left for the user to discover and report, over dozens of rounds.
-
-**Why it happened**: the self-test was scoped to "what I touched" instead of "what the user can reach".
-
-**Correct procedure**: before delivery, list the feature inventory and click through each one for real
-(see §7.5). Delivery is only "done" when all of them pass — not when the changed one passes.
-
 ## 7.6 End-to-end wiring verification (anti-"fake feature") [MANDATORY]
 
 It has repeatedly happened in practice that frontend buttons or panels were display-only, never actually wired to the backend — "like a PowerPoint" is the usual way this gets described. For every frontend button, form, and panel, first state its **declared effect**: backend mutation/query, local calculation, navigation, download, external integration, or pure UI state. Verify the complete chain appropriate to that effect; do not require an API call from a control that is intentionally local.
@@ -75,17 +65,6 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 
 **Pay special attention to polling and async features**: for async tasks like image or video generation, confirm the frontend is genuinely polling the status and genuinely updates the UI when polling reports completion.
 
-### Incident: the frontend was just a "PowerPoint," never wired to the backend (actually happened)
-
-**What happened**: delivered frontend buttons and panels were purely visual; clicking fired no API
-requests; the recurring description is "like a PowerPoint."
-
-**Root cause**: only backend API tests were run (curl passed) before declaring the frontend usable;
-no real-browser click verification was done.
-
-**Correct procedure**: §7.3 + §7.6 — the full chain must be verified in a real browser; HTTP scripts
-never count as frontend verification.
-
 ## 7.7 UI design standards — ship a designed interface, not a crude one [HIGH PRIORITY]
 
 > **Rationale**: prevents shipping bare-text layouts, occluded popups, unstyled controls, and crude "it works" prototypes with zero design craft. Any user-facing frontend must meet a clear design floor and exercise deliberate aesthetic judgment.
@@ -96,9 +75,9 @@ never count as frontend verification.
 
 **Design floor [MANDATORY]**: any user-facing frontend the AI builds or substantially changes must meet the baseline in §§7.7.1–7.7.7 before delivery. A working-but-crude UI — naked text dumps, unstyled controls, occluded overlays (§7.11), missing loading/empty/error states — is **not "done"**. Scale richness to the product tier (§17.0): a one-off internal script may stay plain, but anything with users gets the floor. This is **product quality, not AI commentary** — §7.10 still forbids tutorial/explanation/implementation text in the interface; designing well means better product surfaces, not more narrating text.
 
-**The AI owns the aesthetic [HIGH PRIORITY]**: the checklist below is a floor, not a ceiling and not a substitute for taste. The AI is expected to **have and exercise its own aesthetic judgment** — coherence, rhythm, restraint, hierarchy, proportion — and to iterate visually in the built-in browser (§7.8) until the interface actually *looks* right, not merely functions. Reference good designs per §17.9 (quality products, established design systems, well-crafted open-source UI) and persist reusable design learnings to the project doc (§17.9 step 5). Do not decorate for decoration's sake; balance richness against §17.3 (no speculative complexity). Disclose notable design decisions in the C21 self-decided list.
+**The AI owns the aesthetic [HIGH PRIORITY]**: the checklist below is a floor, not a ceiling and not a substitute for taste. The AI is expected to **have and exercise its own aesthetic judgment** — coherence, rhythm, restraint, hierarchy, proportion — and to iterate visually in a real browser (§7.3/§7.8) until the interface actually *looks* right, not merely functions. Reference good designs per §17.9 (quality products, established design systems, well-crafted open-source UI) and persist reusable design learnings to the project doc (§17.9 step 5). Do not decorate for decoration's sake; balance richness against §17.3 (no speculative complexity). Disclose notable design decisions in the C19 self-decided list.
 
-**Implement the baseline as design tokens** (CSS variables / a theme object / a single style source), not scattered magic values — colors, spacing, radii, shadows, type sizes, z-index (§7.11) all come from one place (C19 / §17.10), so themes and adjustments are config changes, not code edits.
+**Implement the baseline as design tokens** (CSS variables / a theme object / a single style source), not scattered magic values — colors, spacing, radii, shadows, type sizes, z-index (§7.11) all come from one place (C17 / §17.10), so themes and adjustments are config changes, not code edits.
 
 ### 7.7.1 Visual foundation (the interface's visual base)
 
@@ -127,7 +106,7 @@ never count as frontend verification.
 
 ### 7.7.4 Multi-sensory feedback (haptics + sound)
 
-- **Consider sound feedback for interactive products**: lightweight click / tap sounds, success / error cues, confirmation sounds for important actions. Decide per product context and disclose (§17.9 / C21) — a quiet utility may legitimately skip sound, but the decision is **deliberate, not an oversight**.
+- **Consider sound feedback for interactive products**: lightweight click / tap sounds, success / error cues, confirmation sounds for important actions. Decide per product context and disclose (§17.9 / C19) — a quiet utility may legitimately skip sound, but the decision is **deliberate, not an oversight**.
 - **Global toggle + persisted preference [MANDATORY when sound exists]**: a user-accessible master switch, respect system mute, **never autoplay sound on load, never force sound on the user**; conservative default volume.
 - **Haptics on mobile where supported**: tap / long-press vibration, intensity scaled to operation importance; respect system haptic settings.
 - Sound / haptic assets are lightweight, non-annoying, and consistent with the product's character.
@@ -154,7 +133,7 @@ never count as frontend verification.
 - **Theme**: light / dark auto + manual switching, high-contrast mode.
 - **Cross-browser consistency**: normalize rendering and font differences.
 - **Zoom / font-scale**: layout survives system font enlargement and browser zoom without clipping or overlap.
-- **Verify across device widths** in the built-in browser (§7.8) using device emulation / responsive mode — desktop, tablet, phone — and inspect a screenshot at each; overlays (§7.11) must also fit and stay fully visible on the smallest supported screen.
+- **Verify across device widths** in a real browser (§7.3) using device emulation / responsive mode — desktop, tablet, phone — and inspect a screenshot at each; overlays (§7.11) must also fit and stay fully visible on the smallest supported screen.
 
 ### 7.7.7 Detail polish (humane visual details)
 
@@ -164,22 +143,20 @@ never count as frontend verification.
 - Cursor semantics: pointer / text / grab / not-allowed per region.
 - Rendering: image blur-up placeholders, anti-aliasing, animation frame-drop fallback.
 
-## 7.8 Choose the browser carrier neutrally — built-in and standalone are equally real [HIGH PRIORITY]
+## 7.8 Choose the browser carrier by capability [HIGH PRIORITY]
 
-> **Rationale**: modern agent IDEs ship a Chromium-based built-in browser in the sidebar with full DOM rendering, JS execution, interaction, and screenshot support. Treating it as a second-class preview panel or gating it behind explicit permission needlessly forces external Chrome launches.
+> **Rationale**: modern agent IDEs may ship a Chromium-based built-in browser with full DOM rendering, JS execution, interaction, and screenshot support; other environments may only offer Playwright, Puppeteer, or a standalone browser. The carrier should follow capability and availability, not a built-in-versus-external label.
 
-**The criterion is capability, not built-in vs standalone.** A real browser (§7.3) is anything that truly renders the DOM, executes page JS, and supports real clicks/typing/automation. The agent's built-in sidebar/preview browser (Chromium-based, with automation and screenshots) satisfies this exactly as a standalone Chrome/Edge does. Neither is inherently more "real": do not prefer an external browser merely because it is external, and do not avoid the built-in one merely because it is built-in.
+**The criterion is capability, not built-in vs. standalone.** A real browser (§7.3) is anything that truly renders the DOM, executes page JS, and supports real clicks/typing/automation. The agent's built-in sidebar/preview browser and a standalone Chrome/Edge are equally real. Do not prefer an external browser merely because it is external, and do not avoid the built-in one merely because it is built-in.
 
-**For the AI's own verification (the default)**: use the platform's built-in browser control / automation first — it is already present, needs nothing installed, and renders for real (§7.3 tool priority). Using it to test is the AI's own verification carrier, **not** a user-facing window, so it does NOT require the user to ask for it. Fall back to headless Playwright/Puppeteer or a standalone browser only when the built-in lacks a needed capability (§7.4) or the user explicitly wants an external one.
-
-**Opening or using the built-in browser is the AI's own situational decision — no explicit user authorization required.** The AI decides whether to open the built-in sidebar browser/panel — to run its own verification, or to show the user the result — based on whether it helps the task, not on waiting for permission. The built-in browser is the **direct default priority — use it first**; reach for a standalone desktop browser (via system command, e.g., `start http://localhost:5000` / PowerShell `Start-Process`) or headless only as a fallback when the built-in lacks a needed capability (§7.4) or the user prefers/asks for external. When the user does name a carrier ("open it in a browser" → standalone; "view it here / preview panel" → built-in), honor that wording as a preference, not as a gate. Keep the §7.9 / §10.5 tidiness discipline: do not leave leftover windows, tunnels, or background infrastructure behind.
+**Choose per environment and task**: use a built-in browser control when the platform provides one and it covers the needed verification; use headless or a standalone browser when the platform lacks a usable built-in control, when a repeatable scripted suite needs it, or when the user asks for that carrier. Either way, the AI may use its chosen carrier for its own verification without asking the user for permission. When the user names a carrier ("open it in a browser" → standalone; "view it here / preview panel" → built-in), honor that wording as a preference. Keep the §7.9 / §10.4 tidiness discipline: do not leave leftover windows, tunnels, or background infrastructure behind.
 
 ## 7.9 Pick the cheapest verification carrier [HIGH PRIORITY]
 
 Weigh the total cost of the whole loop — setup + test + cleanup + leftover risk — when deciding who verifies:
 
 - **User verifies (one line)**: the result is visible at a glance or after one click (refresh → look), unambiguous to judge, and self-verification would require disproportionate setup (port forwards / tunnels / installs). Tell the user exactly: what to do + what to look for. Do NOT stand up tunnels or background infrastructure for a check the user can do in two seconds — leftover state is a real cost (the user has to remember to close it).
-- **AI verifies (full self-test)**: the result is invisible to the eye, needs data-level or multi-step judgement, or the user cannot tell right from wrong by looking. Do the full real-browser verification here **using the built-in browser first (§7.8)** — this applies to testing an opened / existing project just as much as a newly built one. Install or launch third-party tooling (Playwright / Puppeteer / standalone Chrome) only if the built-in browser is genuinely unavailable or lacks the needed capability (per 7.4), never as the default.
+- **AI verifies (full self-test)**: the result is invisible to the eye, needs data-level or multi-step judgement, or the user cannot tell right from wrong by looking. Do the full real-browser verification here **using a real browser available in this environment (§7.3)** — this applies to testing an opened / existing project just as much as a newly built one. Install or launch third-party tooling (Playwright / Puppeteer / standalone Chrome) only when no available carrier covers the needed verification (per 7.4), never as a reflexive default.
 
 The criterion is total time and simplicity for the WHOLE loop, not "who is responsible in principle". (Merged from a sibling fork where this refinement originated.)
 
@@ -223,6 +200,6 @@ The criterion is total time and simplicity for the WHOLE loop, not "who is respo
 - Use a positioning engine with collision detection (e.g. Floating UI / Popper `flip` + `shift` + `size` middleware, or equivalent) rather than fixed absolute coordinates.
 - Reposition on scroll / resize / content change; constrain max size to the viewport; never let a panel render half-off-screen or underneath an opaque sibling.
 
-**Verify in the built-in browser (§7.8)**: open each overlay near viewport edges and adjacent to tall cards, and confirm it is fully visible and on top — screenshots inspected, not assumed. Test both themes (§7.7.6).
+**Verify in a real browser (§7.3)**: open each overlay near viewport edges and adjacent to tall cards, and confirm it is fully visible and on top — screenshots inspected, not assumed. Test both themes (§7.7.6).
 
 **Forbidden**: shipping an overlay that ordinary content can occlude; hardcoding popup coordinates without collision handling; letting a parent's `overflow:hidden` clip a dropdown; z-index arms races with magic numbers.

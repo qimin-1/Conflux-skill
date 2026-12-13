@@ -4,12 +4,12 @@
 
 **Not triggered by**: one-off throwaway scripts (Script tier in §17.0); pure Q&A; server-only operational commands (chapter 9).
 
-**Division of labor with the other chapters**: chapter 17 governs **single-codebase structural maintainability** (layering, modules, DRY, quality gates, reproducibility); chapter 10 §10.3 governs **desensitization so private data never leaks when publishing**; chapter 13 §13.8 governs **parallel subagent execution**. This chapter governs **whether multiple people (or parallel branches) can understand, run, extend, and merge into the project concurrently without rewriting it from scratch** (core rule **C23**).
+**Division of labor with the other chapters**: chapter 17 governs **single-codebase structural maintainability** (layering, modules, DRY, quality gates, reproducibility); chapter 10 §10.3 governs **desensitization so private data never leaks when publishing**; chapter 13 §13.8 governs **parallel subagent execution**. This chapter governs **whether multiple people (or parallel branches) can understand, run, extend, and merge into the project concurrently without rewriting it from scratch** (core rule **C21**).
 
 **Why this chapter exists — the "Solo AI Lock-In" trap**: AI-assisted development naturally optimizes for serial speed between *one author and one AI session*. Even when every feature works, solo-built AI projects routinely fail collaboration for five structural reasons:
 1. **Central edit hotspots** — every new feature edits the same giant router, central switch/enum, monolithic state store, or catch-all config/schema file, causing guaranteed merge conflicts on parallel PRs;
 2. **Author-machine & secret lock-in** — running or testing silently assumes the original author's OS, shell, local file paths, unseeded local state, or private API keys/accounts;
-3. **Oral-tradition context monopoly** — architectural intent, invariants, and extension rules live only inside the author's private AI chat logs (`<ChatLogs>`) or git-ignored `CHANGELOG_DEV.md`, leaving external contributors blind;
+3. **Oral-tradition context monopoly** — architectural intent, invariants, and extension rules live only inside the author's private AI chat logs or git-ignored `CHANGELOG_DEV.md`, leaving external contributors blind;
 4. **Implicit contracts & cross-OS diff noise** — undocumented module assumptions cause silent cross-module breakage, while missing `.gitattributes` / `.editorconfig` / locked formatters turn the first Windows-vs-macOS/Linux PR into a thousand-line CRLF/whitespace diff;
 5. **Missing contributor workflow & fork-unsafe CI** — no `CONTRIBUTING.md`, no documented extension seam, and CI workflows that crash on external fork PRs because they require maintainer secrets.
 
@@ -56,13 +56,13 @@ A project is not collaborative if only the original author's machine and private
 Solo AI projects fail handoffs when 100% of design rationale stays locked inside the author's private AI conversations or git-ignored local logs.
 
 1. **Separate private operational logs from shared contributor knowledge**:
-   - **Private & never distributed** (§10.3): `DEPLOY_STATUS.md` (live servers/IPs), `CHANGELOG_DEV.md` (granular turn-by-turn dev diary & local environment notes), `.task-context.md` (§10.6), `<ChatLogs>`, and personal `user-framework` files.
+   - **Private & never distributed** (§10.3): `DEPLOY_STATUS.md` (live servers/IPs), `CHANGELOG_DEV.md` (granular turn-by-turn dev diary & local environment notes), `.task-context.md` (§10.5), private chat logs, and personal `user-framework` files.
    - **Shared & committed in-repo** (sanitized per §10.3): `README.md` (§17.5.3), `ARCHITECTURE.md` (template: `templates/ARCHITECTURE.template.md`), `CONTRIBUTING.md` (template: `templates/CONTRIBUTING.template.md`), `docs/design-references.md` (§17.9), and concise Architecture Decision Records (`docs/adr/`) when non-obvious trade-offs are made.
    - **Rule**: whenever a change introduces or alters a module boundary, extension convention, data invariant, or architectural trade-off that another developer would need to know before editing code, record the sanitized rule in `ARCHITECTURE.md` / `docs/` — **never leave collaborator-essential knowledge exclusively inside git-ignored `CHANGELOG_DEV.md`**.
 2. **What `ARCHITECTURE.md` must answer in ≤2 pages**:
    - **System map**: top-level components/modules and how data/control flows through them;
    - **Dependency rules**: what may import what (§17.1–§17.2) and what is forbidden;
-   - **Core invariants**: assumptions that must hold across changes (idempotency rules, concurrency/locking model, UTC/encoding/money contracts per §6.6.6, state-refresh contracts per C19);
+   - **Core invariants**: assumptions that must hold across changes (idempotency rules, concurrency/locking model, UTC/encoding/money contracts per §6.6.6, state-refresh contracts per C17);
    - **Extension points**: exact steps and files involved in adding the most common unit of work (e.g., a new command, endpoint, provider adapter, UI view, or rule).
 
 ## 18.4 Explicit boundary contracts & cross-OS diff hygiene [MANDATORY · Tool tier and above]

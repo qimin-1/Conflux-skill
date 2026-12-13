@@ -4,7 +4,7 @@
 
 **Does not trigger**: the user reports one specific issue (e.g., "the button doesn't respond") → just diagnose from the frontend per chapter 7.
 
-**Adjacent scope**: questions about the project's *structure* or *collaborative readiness* rather than its *behavior* — "is the code well organized", "why is every change so painful", "can others co-develop this on GitHub" — are the §17.6 engineering gap audit + `18-collaboration-readiness.md` audit, not this chapter alone. When a comprehensive check runs on a Tool-tier-or-above project (§17.0), append the §17.6 engineering gap table (including a Collaboration Readiness C23 / ch.18 row) as a sixth section after Dimension 5 — a project that behaves correctly today but has no tests, no reproducible build, or solo-only edit hotspots is still unhealthy. If the system integrates LLMs, embeddings, RAG, or tool-calling agents, also evaluate `19-ai-app-engineering.md` safeguards inside Dimensions 2, 4, and 5.
+**Adjacent scope**: questions about the project's *structure* or *collaborative readiness* rather than its *behavior* — "is the code well organized", "why is every change so painful", "can others co-develop this on GitHub" — are the §17.6 engineering gap audit + `18-collaboration-readiness.md` audit, not this chapter alone. When a comprehensive check runs on a Tool-tier-or-above project (§17.0), append the §17.6 engineering gap table (including a Collaboration Readiness C21 / ch.18 row) as a sixth section after Dimension 5 — a project that behaves correctly today but has no tests, no reproducible build, or solo-only edit hotspots is still unhealthy. If the system integrates LLMs, embeddings, RAG, or tool-calling agents, also evaluate `19-ai-app-engineering.md` safeguards inside Dimensions 2, 4, and 5.
 
 **All five dimensions must be checked item by item — replying after checking only one is not acceptable.**
 
@@ -58,7 +58,7 @@ Keywords: boundary conditions, null handling, branch coverage, loop exit, race c
 - **Do branches cover all cases** (evaluate the business input domain, exhaustive types, and default behavior; not every `if` requires an `else`, and a switch's required cases depend on the language and contract)?
 - **Are loop exit conditions correct** (possible infinite loops; exit conditions failing at boundaries)?
 - **Race conditions** (data corruption when async operations run concurrently; timers properly cleared; superseded frontend/async requests cancelled or ignored via `AbortController` / generation IDs per §6.6.5)?
-- **Data consistency** (inconsistency when multiple places modify the same data; frontend display in sync with backend truth; stale in-memory config snapshots checked per C19)?
+- **Data consistency** (inconsistency when multiple places modify the same data; frontend display in sync with backend truth; stale in-memory config snapshots checked per C17)?
 - **Logic loopholes & cross-platform precision** (can business logic be bypassed — e.g., accessing login-required pages while logged out; monetary precision issues — integer minor units or `Decimal` rather than floating point; UTC storage + explicit timezone conversion per §6.6.6; explicit UTF-8 file/stream encoding on Windows/Linux)?
 
 ## 8.5 Dimension 5: Security
@@ -70,7 +70,7 @@ Keywords: SQL injection, XSS, privilege bypass, sensitive-data exposure, hard-co
 - **Privilege-check bypass** (login-required APIs verifying the token; admin operations verifying the role; backend APIs behind frontend-hidden buttons also enforcing checks — **frontend hiding alone is never enough**)?
 - **Sensitive-data exposure** (keys/passwords/tokens hard-coded; prefer a controlled **secret manager** or runtime injection and check that the decryption key is not exposed beside the ciphertext; encrypted config alone is not automatically safer. Do error messages leak internals such as stack traces)?
 - **Input validation completeness** (length limits, type checks, format checks on all user input; duplicate-submission / idempotency protection)?
-- **Dependency & supply-chain security** (§11.6 / §17.5.1 — dependency lockfile present, `npm audit` / `pip-audit` / `osv-scanner` or ecosystem equivalent checked for known high/critical vulnerabilities)?
+- **Dependency & supply-chain security** (§11.5 / §17.5.1 — dependency lockfile present, `npm audit` / `pip-audit` / `osv-scanner` or ecosystem equivalent checked for known high/critical vulnerabilities)?
 - **AI / LLM boundary safety** (if applicable, per chapter 19 — indirect prompt-injection trust boundaries, structured output schema validation, cost/loop circuit breakers)?
 
 ## 8.6 Output Format

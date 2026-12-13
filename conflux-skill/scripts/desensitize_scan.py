@@ -44,7 +44,6 @@ FORBIDDEN_SUFFIXES: Tuple[str, ...] = (
     ".local.json",
     ".private.md",
     ".private.json",
-    "_对话记录.txt",
 )
 
 SECRET_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [

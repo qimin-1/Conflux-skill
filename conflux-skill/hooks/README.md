@@ -12,10 +12,11 @@
 | Script | Lifecycle Stage | Enforces |
 |---|---|---|
 | `scripts/guard_dangerous_cmd.py` | `PreToolUse` (Shell / Bash) | C9, §9.3, §9.15, §10.3.5, §17.5.4 — intercepts blind `rm -rf`, `pkill`, `ufw enable` / `sshd_config` lockout risks, `git push --force`, remote `git push`, and destructive `DROP/TRUNCATE` DDL |
-| `scripts/check_output_gates.py` | `Stop` (Before Final Reply) | C16 numbered prediction table + reply hint line; optional `--dev-turn` (C21 self-decided list) and `--tool-or-product` (§17.7 engineering-state block); guards `stop_hook_active` against infinite loops |
+| `scripts/check_output_gates.py` | `Stop` (Before Final Reply) | C14 numbered prediction table + reply hint line; optional `--dev-turn` (C19 self-decided list) and `--tool-or-product` (§17.7 engineering-state block); guards `stop_hook_active` against infinite loops |
 | `scripts/desensitize_scan.py` | Git `pre-commit` / `pre-push` or CLI | §10.3 — scans working tree, full Git history, commit metadata, and binary strings for credentials, personal user paths, public IPs, internal logs (`DEPLOY_STATUS.md`, `CHANGELOG_DEV.md`), and populated `user-framework.md` |
 | `scripts/vault_sync.py` | On Rule Edit / Session Load | §14.4 — bidirectional SHA-256 comparison & sync with `<SkillVault>` using a strict rule-only allowlist |
 | `scripts/validate_skill.py` | CI / Rule Maintenance | §14.1 / §18.5 — verifies zero broken `§X.Y` cross-references, file links, 5-column framework template schema, Python syntax, and §10.3 cleanliness |
+| `scripts/check_artifact_location.py` | `PreToolUse` (Write / Edit) + end-of-task CLI | C22 / §10.6 — blocks file writes straight into the Desktop root, home root, Downloads, temp, or a drive root (and, when `ARTIFACT_HOME` is set, anything outside the task's home); `--sweep --since-minutes N` lists recent stray items in those folders. `ARTIFACT_ALLOW` whitelists explicit user paths / mandated locations |
 
 ## 1. Wiring into Claude Code
 

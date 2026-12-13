@@ -2,7 +2,7 @@
 
 **Triggers**: building, modifying, reviewing, or auditing any software feature or system that integrates LLMs, multimodal models, embeddings, RAG (retrieval-augmented generation), tool-calling agents, MCP servers/clients, prompt pipelines, or generative APIs.
 
-**Not triggered by**: using an AI coding assistant to edit ordinary non-AI software (governed by C1–C23 + chapters 5–18). This chapter governs **AI capabilities inside the user's own product/codebase**.
+**Not triggered by**: using an AI coding assistant to edit ordinary non-AI software (governed by C1–C21 + chapters 5–18). This chapter governs **AI capabilities inside the user's own product/codebase**.
 
 **Why this chapter exists**: AI-integrated applications introduce non-deterministic outputs, untrusted natural-language control planes, unbounded token/cost loops, and silent model-drift regressions that traditional web/backend security and testing rules (chapters 6, 8, 17) do not cover on their own. All rules below are **provider-, model-, and framework-neutral**.
 
@@ -19,7 +19,7 @@ Natural language is executable influence inside an LLM context. Treating externa
 
 1. **Never trust raw model text as structured data**: whenever downstream code expects JSON, tool arguments, classifications, or code/SQL fragments, validate the output against an explicit strict schema (Pydantic, Zod, JSON Schema, typed tool definitions) before acting on it.
 2. **Bounded parse/validation recovery**: handle malformed, truncated (`finish_reason == length`), refused, or empty model responses explicitly — either via a bounded repair retry (≤1–2 attempts) or clean error propagation (§6.6.3); never `eval()` raw LLM output or crash on unexpected prose wrappers.
-3. **Externalize volatile AI configuration** (C19 / §17.10): model identifiers, provider base URLs, API versions, temperature/reasoning parameters, token limits, and versioned prompt templates belong in configuration / dedicated prompt modules read from a single source of truth — **never hardcoded model-name strings scattered across business files** (models deprecate frequently; switching providers/models must follow C19's atomic snapshot + §9.13's per-model verification).
+3. **Externalize volatile AI configuration** (C17 / §17.10): model identifiers, provider base URLs, API versions, temperature/reasoning parameters, token limits, and versioned prompt templates belong in configuration / dedicated prompt modules read from a single source of truth — **never hardcoded model-name strings scattered across business files** (models deprecate frequently; switching providers/models must follow C17's atomic snapshot + §9.13's per-model verification).
 4. **Mockable provider port** (§17.1 / §18.2): isolate vendor SDKs behind a thin domain-owned LLM/embedding port so unit tests and collaborators (§18.2 secret-free bootstrap) can run deterministically against a fake/recorded fixture adapter without live API keys or token spend.
 
 ## 19.3 Cost, token, rate, and loop circuit breakers [MANDATORY]
@@ -34,7 +34,7 @@ An unbounded LLM or agent loop can exhaust quotas or rack up huge bills in minut
 
 1. **Layer 1 — Deterministic unit & contract tests (every run, zero API cost)**: test prompt assembly, context truncation/chunking, schema parsing, tool routing, policy/permission gates, budget breakers, and fallback paths using deterministic fixtures/fakes (§17.4.1 / §18.5 fork-safe CI).
 2. **Layer 2 — Reproducible behavioral evals (on prompt, retrieval, or model changes)**: for Tool/Product AI features, maintain a small golden dataset of representative + adversarial inputs with explicit pass assertions (exact schema/field checks, retrieval hit checks, deterministic graders) runnable via one documented command before swapping models or rewriting core prompts.
-3. **Redacted trace observability** (§5.8 / §10.4): log model version, latency, token usage, finish reason, and tool-call outcomes per trace ID so failures are diagnosable — while redacting API keys, auth headers, and sensitive personal/customer payloads per §10.4.
+3. **Redacted trace observability** (§5.8 / §10.3): log model version, latency, token usage, finish reason, and tool-call outcomes per trace ID so failures are diagnosable — while redacting API keys, auth headers, and sensitive personal/customer payloads per §10.3.
 
 ## 19.5 Context-window, RAG, and streaming hygiene [HIGH PRIORITY]
 

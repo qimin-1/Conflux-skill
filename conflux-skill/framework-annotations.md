@@ -1,6 +1,6 @@
 # Framework Annotations — EMPTY TEMPLATE
 
-> The ONLY writable layer of the C16 v3 prediction system (protocol: `references/16-prediction.md` §16.3). The framework body `user-framework.md` is frozen; observed evidence that corrects or extends it is annotated here.
+> The ONLY writable layer of the C14 v3 prediction system (protocol: `references/16-prediction.md` §16.3). The framework body `user-framework.md` is frozen; observed evidence that corrects or extends it is annotated here.
 >
 > **Rules**:
 > ① Trigger = observed deviation / stale fact / materially useful new evidence / missing node — evidence required (user quote or behavior + date), never speculation;

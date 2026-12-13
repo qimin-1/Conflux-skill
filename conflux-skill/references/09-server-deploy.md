@@ -2,7 +2,7 @@
 
 **Triggers**: the user asks to deploy software/systems on a server, or to perform any server operation.
 
-**Companion material**: the database migration checklist is Appendix D at the end of this file; server-scenario historical incidents are Appendix E at the end of this file (incidents whose lesson applies to any scenario have been moved to their home chapters — see the scope note at the top of Appendix E).
+**Companion material**: the database migration checklist is Appendix D at the end of this file.
 
 ## 9.1 Investigate before acting, and bundle query commands [MANDATORY]
 
@@ -103,7 +103,7 @@ Downloading directly from foreign sources is slow in China; prefer mirrors both 
 Once a project is deployed and has a domain, proactively propose hardening advice and candidate commands. **Every item: perform non-destructive read-only checks first, then report findings and recommendations; skip items already configured; obtain the applicable authorization before any write.** Proposing a command is not permission to execute it. Read-only checks may be proactive; firewall/SSH/password/key/service changes follow their own explicit-confirmation rules.
 
 - **SSL certificate (HTTPS)**: proactively suggest when a domain exists; recommend Let's Encrypt + Certbot (free, auto-renewing). Check before installing: `certbot certificates`, `which certbot`; skip if already present
-- **Firewall** (UFW/iptables): **firewall operations are user-initiated** — only act on an explicit user instruction, never proactively. When instructed, **first query the current state** (`ufw status`) rather than assuming any preset state (snapshots like "currently disabled" go stale — always check fresh). Allow only necessary ports. Before enabling, confirm the SSH port is already allowed — run `ufw status` to see which port SSH actually uses on this server, and allow it **before** `ufw enable`. Never hardcode "allow 22" — different servers use different SSH ports; check fresh each time. See Appendix E and §9.15 for the full hardening procedure
+- **Firewall** (UFW/iptables): **firewall operations are user-initiated** — only act on an explicit user instruction, never proactively. When instructed, **first query the current state** (`ufw status`) rather than assuming any preset state (snapshots like "currently disabled" go stale — always check fresh). Allow only necessary ports. Before enabling, confirm the SSH port is already allowed — run `ufw status` to see which port SSH actually uses on this server, and allow it **before** `ufw enable`. Never hardcode "allow 22" — different servers use different SSH ports; check fresh each time. See §9.15 for the full hardening procedure
   - Firewall and SSH config changes are high-risk: run them alone, state the risk first, keep a rollback path
 - **SSH security**: check whether password login is allowed and whether direct root login is disabled; recommend key-based login. Check: `grep PermitRootLogin /etc/ssh/sshd_config`
 - **Fail2ban** (anti-brute-force tool): check installed and running: `systemctl status fail2ban`
@@ -126,7 +126,7 @@ The local dev environment differs from the server (database, OS, Python version)
   4. After any server-side edit, **immediately mirror the same change in the local files** to keep both sides identical — otherwise the next local upload will wipe out the server-side fix
 - **Database migration checklist** → Appendix D of this file (SQLite→MySQL etc.; check item by item, never from memory)
 - **When switching API providers or relay gateways, change EVERYTHING** (a historically frequent trap): changing only the provider ID and base_url (API address) is not enough — the model names of ALL auxiliary models, the auth method, and the streaming flag must be updated in sync. History shows repeated cases where only base_url was changed while auxiliary model names and the stream parameter were missed, causing 400/404 on some models. After switching, **test every model individually**
-- **Check for conflicts before reinstalling/restoring services**: before reinstalling or restoring any service, check `/etc/systemd/system/` and similar locations for old same-name or conflicting service units and surplus instances. Multiple instances starting together fight over ports and database locks — see Appendix E
+- **Check for conflicts before reinstalling/restoring services**: before reinstalling or restoring any service, check `/etc/systemd/system/` and similar locations for old same-name or conflicting service units and surplus instances. Multiple instances starting together fight over ports and database locks
 
 ## 9.14 Deployment state must be archived
 
@@ -136,7 +136,7 @@ After every server-side change, maintain the deployment-status document → see 
 
 **Scope**: firewall rules (UFW/iptables), IP banning (Fail2ban, denyhosts, manual `hosts.deny`), rate limiting, SSH hardening (disable password login, disable root login, change SSH port), disabling unused services, and any other "lock-down" measure that restricts access.
 
-These operations are the ones most likely to **lock you out of your own server** — the very session you are using to apply the hardening gets severed the moment the rule takes effect. History proves it (Appendix E Incidents 1 & 2). The rule below is the standard procedure; it is **not** optional, and applies even for a "quick" change.
+These operations are the ones most likely to **lock you out of your own server** — the very session you are using to apply the hardening gets severed the moment the rule takes effect. The rule below is the standard procedure; it is **not** optional, and applies even for a "quick" change.
 
 ### 9.15.1 Explain trade-offs to the user BEFORE asking for confirmation [MANDATORY]
 
@@ -248,7 +248,7 @@ When a project switches from one database to another, **check item by item again
 2. **Transaction behavior**: are autocommit defaults identical? A mismatch means data silently never lands
 3. **Case sensitivity**: distinguish table names from column names. MySQL table-name behavior depends on the OS and `lower_case_table_names`; column names are generally not made case-sensitive merely by running on Linux. SQLite identifier behavior also has its own rules. Verify both actual configurations and normalize identifier usage deliberately instead of relying on a platform stereotype.
 4. **Data-type mapping**: actual storage types for booleans, timestamps, and JSON fields on both sides
-5. **Concurrency and locking**: SQLite uses file locks with very weak write concurrency; MySQL uses row locks. Concurrency problems formerly masked by SQLite's single-writer nature change behavior after switching (and the reverse direction is even more dangerous — see the multi-instance lock-contention incident in Appendix E)
+5. **Concurrency and locking**: SQLite uses file locks with very weak write concurrency; MySQL uses row locks. Concurrency problems formerly masked by SQLite's single-writer nature change behavior after switching
 6. **Post-migration real testing is mandatory**: "it starts" is not "it's done" — actually test write paths, read paths, and business paths one by one (see chapter 6, §6.7)
 
 ### Live schema evolution (same-database upgrades) [MANDATORY]
@@ -265,55 +265,3 @@ Routine schema changes inside one database break production more often than engi
 - **MySQL → PostgreSQL**: placeholders `%s`→`$1` (driver-dependent), choose an explicit sequence strategy or a target-version-supported **identity column** instead of assuming MySQL's `SERIAL` alias is the universal PostgreSQL target, backticks→double quotes, `LIMIT x,y`→`LIMIT y OFFSET x`
 - **OS switch (Windows→Linux)**: path separators, filename case sensitivity, line endings, file permissions, process management
 - **Python / Node version switch**: dependency compatibility, syntax feature availability, standard-library behavior differences
-
----
-
-## Appendix E: Historical Incident Log (server-scenario incidents)
-
-These all actually happened — they are not hypothetical risks. Re-read before any similar operation.
-
-**Scope note**: this appendix now holds only incidents that are **specific to the server scenario**.
-Incidents whose lesson applies to any scenario were moved to their home chapters so that a
-non-server task still sees them:
-
-| Incident class | Home chapter |
-|---|---|
-| Switching a configuration value only half-way (missed consumers) | `06-code-self-test.md` §6.9 |
-| Plaintext credentials left in chat logs | `10-project-archives.md` §10.4 |
-| Frontend delivered display-only ("like a PowerPoint", never wired to the backend) | `07-frontend-verify.md` §7.5–7.6 |
-
-### Incident 1: Enabling the firewall locked us out
-
-**What happened**: UFW was enabled without allowing the SSH port first. The instant the firewall took effect it severed the active SSH connection, and the server became permanently unreachable.
-
-**Root cause**: UFW's default policy rejects all inbound connections. It applies to existing connections the moment it is enabled — including the very SSH session in use.
-
-**Correct procedure**:
-```bash
-ss -tlnp | grep sshd             # check the ACTUAL SSH port on this server first (never assume 22)
-ufw allow <actual-ssh-port>/tcp  # allow the verified SSH port — MUST precede enable
-ufw status                       # confirm the rule is in place
-ufw enable                       # only then enable
-```
-
-**Derived rule**: firewall and SSH config changes are high-risk — run them alone, state the risk first, and keep a rollback path (console VNC access, a temporary cloud security-group allowance, an `at` scheduled job that auto-disables the firewall as a safety net).
-
-### Incident 2: Fail2ban banned our own IP
-
-**What happened**: after installing Fail2ban (anti-brute-force tool), misconfiguration classified our own IP as an attacker and banned it, locking us out of the server.
-
-**Correct procedure**: whitelist your own IP first (`ignoreip` in `jail.local`), confirm, then enable.
-
-### Incident 3: Multiple instances fighting over the SQLite lock froze the database
-
-**What happened**: while reinstalling/restoring a service, old same-name/conflicting service units already existed under `/etc/systemd/system/`. After restoration, multiple gateway instances started simultaneously, all contending for the same SQLite database file lock — the database deadlocked and historical memory data was lost.
-
-**Root cause**: SQLite uses file locks with very weak write concurrency; concurrent multi-process writes inevitably interlock. Leftover systemd units invisibly doubled the instance count.
-
-**Correct procedure**: check for conflicts before reinstalling or restoring —
-```bash
-ls /etc/systemd/system/ | grep <service-name>
-systemctl list-units --all | grep <service-name>
-ps aux | grep <process-name>
-```
-Start only after confirming no duplicate or surplus instances. If leftovers are found, `systemctl disable` first and delete the old unit files.

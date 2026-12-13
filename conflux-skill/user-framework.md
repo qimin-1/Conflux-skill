@@ -1,6 +1,6 @@
 # User Framework — v1 TEMPLATE (empty skeleton — fill in for YOUR user)
 
-> **What this file is**: the durable prediction asset for core rule C16 — a FROZEN, evidence-backed model of the user, distilled from recorded prediction data (the v2 ledger era, or your own from now on). It serves exactly ONE purpose: **predicting the user's next move**. Descriptive (what the user is like / what they will likely do), never prescriptive (what the AI must do) — AI behavior rules live solely in the skill's core rules + `references/`.
+> **What this file is**: the durable prediction asset for core rule C14 — a FROZEN, evidence-backed model of the user, distilled from recorded prediction data (your own recorded observations). It serves exactly ONE purpose: **predicting the user's next move**. Descriptive (what the user is like / what they will likely do), never prescriptive (what the AI must do) — AI behavior rules live solely in the skill's core rules + `references/`.
 >
 > **Freeze discipline**: once frozen, this body is edited ONLY during an owner-ordered re-distillation (§16.5). Drift is corrected between re-distillations solely through `framework-annotations.md` (cap 3 active annotations per node; only deviation/stale increments the drifting/contested counter; supportive new-evidence and missing-node events are counted separately; ≥3 deviation/stale = ⚠ contested → cite at low confidence only).
 >

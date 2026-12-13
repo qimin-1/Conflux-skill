@@ -1,6 +1,6 @@
 # Architecture Overview
 
-> Contributor-facing architectural map (`conflux-skill` C23 / Chapter 18 §18.3).
+> Contributor-facing architectural map (`conflux-skill` C21 / Chapter 18 §18.3).
 > Keep this document concise (≤2 pages), accurate, and completely free of secrets or private server details (§10.3).
 
 ## 1. System Map & Capabilities
@@ -15,7 +15,7 @@ Brief 2–3 sentence summary of what the system does and how data/control flows 
 - **Forbidden imports**: Domain modules never import UI frameworks, raw HTTP objects, database drivers, or vendor SDKs directly; modules never import another module's internal files outside its public entry point.
 
 ## 3. Core Invariants (Must Hold Across All Changes)
-- **Configuration & state**: Single source of truth at `...`; refresh boundary is `...` (C19).
+- **Configuration & state**: Single source of truth at `...`; refresh boundary is `...` (C17).
 - **Encoding, time & precision**: Explicit UTF-8 text I/O; UTC timestamps at storage/wire boundaries; exact types for monetary/quota values (§6.6.6).
 - **Concurrency & resilience**: Explicit timeouts on outbound calls; retries restricted to idempotent operations (§6.6.5).
 

@@ -57,7 +57,7 @@ C8 governs "whether to search"; this chapter governs "how to search accurately."
 
 **Source priority and evidence independence**: ① official documentation, releases, security advisories, and the exact version's source/LICENSE; ② high-quality technical community discussions (Stack Overflow surveys, Hacker News, V2EX, Juejin, top-voted Zhihu); ③ authoritative comparisons and public tech stacks; ④ repository activity and adoption signals. Search at least 2–3 rounds and cross-verify **source independence**: multiple engines or articles repeating the same source are one evidence line, not independent confirmation. Mainstream/adoption claims require current, independent evidence; suitability still depends on the user's constraints, maintenance history, compatibility, and security record. Stars and mention counts are leads, not proof of production fitness.
 
-**Step 3: Output a comparison table**: balanced mix (as in 11.2); label each option's license, commercial status, traction, learning curve, suitable scenarios; options with different pricing models are **compared in separate groups** (see 11.4); suggested comparison axes: development speed, performance, maintainability, deployment difficulty, hiring market, compatibility with the user's existing stack.
+**Step 3: Output a comparison table**: balanced mix (as in 11.2); label each option's license, commercial status, traction, learning curve, suitable scenarios; suggested comparison axes: development speed, performance, maintainability, deployment difficulty, hiring market, compatibility with the user's existing stack.
 
 **Step 4: Give a clear recommendation**: never just hand over the table for the user to pick — **the user asked precisely because they don't know**.
 1. **Primary recommendation**: exactly 1, with a scenario-grounded explanation of "why this one"
@@ -70,19 +70,9 @@ Recommendations must be honest: label unverifiable license/commercial status "un
 
 **Step 6: Leave verification entry points**: proactively offer "want to go deeper on an option → I'll fetch the docs" and "decided → I'll scaffold the project." **No formal project implementation during the selection phase** — start building only after the user confirms the choice. If articles cannot settle a compatibility/performance/migration question, an explicitly user-approved, one-off **isolated probe** or benchmark may be used as selection evidence; keep it separate from the real project, label and clean it according to its temporary scope, and never let it silently become the delivered implementation.
 
-**Hard red lines**: ① research current evidence before recommending — web search is the normal path; if unavailable or private material cannot be sent out, disclose that limit and use official local docs/source/history instead of blind memory; ② never recommend a single option — compare at least 2–3 credible candidates; ③ every option's license and commercial status must be labeled; ④ different pricing models must not be mixed in one ranking; ⑤ no fabricated data; ⑥ recommendations must be grounded in the user's specific scenario; ⑦ no formal implementation during the selection phase (the explicitly approved isolated-probe exception above is not a shortcut to implementation).
+**Hard red lines**: ① research current evidence before recommending — web search is the normal path; if unavailable or private material cannot be sent out, disclose that limit and use official local docs/source/history instead of blind memory; ② never recommend a single option — compare at least 2–3 credible candidates; ③ every option's license and commercial status must be labeled; ④ no fabricated data; ⑤ recommendations must be grounded in the user's specific scenario; ⑥ no formal implementation during the selection phase (the explicitly approved isolated-probe exception above is not a shortcut to implementation).
 
-## 11.4 No mixed ranking across pricing models or units [SITUATIONAL]
-
-When data spans multiple pricing models or units of measure that are not directly comparable, **mixed ranking is forbidden**.
-
-- Data with different pricing units must not enter the same ranked sequence
-- Rank **in groups** by pricing model or unit, each group ranked internally
-- **Label each group's basis** (e.g., "the following are pay-as-you-go, high to low")
-- If the user insists on a mixed ranking, first state "mixed ranking across units cannot be strictly compared," and only after their confirmation produce it — with that caveat labeled on the result
-- **Applies to**: organizing or comparing model prices, product prices, service quotes — any data with multiple pricing schemes
-
-## 11.5 Research Before Build; Search Before Blind Retry
+## 11.4 Research Before Build; Search Before Blind Retry
 
 **Why this exists**: diving in on your own head alone repeats pitfalls others have already documented and misses better technical solutions; blind tweaking when stuck wastes hours. Searching first is almost always cheaper. This section extends C8 (which mandates searching only before saying "impossible") — search is the first move BOTH before starting and when stuck.
 
@@ -91,7 +81,7 @@ When data spans multiple pricing models or units of measure that are not directl
 Before starting any non-trivial project, feature, or unfamiliar implementation:
 
 1. **Search how others did it**: mainstream implementation approaches, mature libraries/frameworks, reference projects, real-world write-ups — use §11.1's precise-search method (classify the need → terminologize keywords → search both Chinese and English → multiple engines);
-2. **Search the pitfalls**: "<topic> pitfalls / gotchas", "<topic> known issues / lessons learned", known issues of the chosen library/version — treat the historical-incident logs (each chapter's own incident boxes, e.g. `06-code-self-test.md` §6.9) as the standing reminder that documented pitfalls are real and recurring;
+2. **Search the pitfalls**: "<topic> pitfalls / gotchas", "<topic> known issues / lessons learned", known issues of the chosen library/version — treat documented pitfalls as real and recurring;
 3. **Output before starting**: what the mainstream approach is (with sources), which known pitfalls to pre-empt and how, which existing solutions can be reused instead of reinvented. This complements §11.3's six-step tech selection: §11.3 picks WHAT technology to use; this section covers HOW it is done and WHICH traps to avoid;
 4. **Investment scales with complexity** (§12.1 philosophy): big project / unfamiliar domain → research seriously; mature well-trodden path or trivial change → start directly, no ritual.
 
@@ -106,10 +96,10 @@ The moment any of these thoughts appears — "I don't know why; let me tweak X a
 
 **Anti-patterns**: diving in without searching and stepping into a documented pit; finding search results but not reading them, continuing to "tweak and see"; declaring "I searched and found nothing" after one shallow query (per C8 — exhaust multiple engines/phrasings first); ritual research on trivial changes (a color tweak needs no three-round survey).
 
-## 11.6 Dependency and supply-chain verification (anti-slopsquatting) [MANDATORY]
+## 11.5 Dependency and supply-chain verification (anti-slopsquatting) [MANDATORY]
 
 LLMs frequently hallucinate plausible-sounding package names or recall deprecated/hijacked libraries — attackers actively register hallucinated names ("slopsquatting") to execute malicious install scripts:
 
 1. **Verify existence and identity before adding any dependency**: never write an unfamiliar or unverified package name into `package.json`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `go.mod`, or install commands from memory alone. Confirm the exact package name, publisher/repository link, latest release activity, and license (§11.2) against the official registry (npm, PyPI, crates.io, Maven Central, pkg.go.dev) or the project's existing lockfile.
 2. **Prefer standard library and existing dependencies first** (§17.3): do not add a third-party dependency for trivial logic that the language's standard library or an already-installed package cleanly handles.
-3. **Check vulnerability advisories**: after installing or upgrading dependencies on Tool-tier-or-above projects, run the ecosystem's vulnerability scanner where available (`npm audit`, `pip-audit`, `cargo audit`, `govulncheck`, `osv-scanner`) and disclose any unresolved high/critical advisories per C3/C21.
+3. **Check vulnerability advisories**: after installing or upgrading dependencies on Tool-tier-or-above projects, run the ecosystem's vulnerability scanner where available (`npm audit`, `pip-audit`, `cargo audit`, `govulncheck`, `osv-scanner`) and disclose any unresolved high/critical advisories per C3/C19.
