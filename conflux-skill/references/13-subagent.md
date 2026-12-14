@@ -19,6 +19,7 @@ Every time a subagent is summoned, its prompt **must explicitly include**:
 - "After finishing the task, do not delete any file in the project directory"
 - "Do not touch project files on exit"
 - "Every file you generate is a project artifact and a protected file"
+- Inherit the parent task folder (C22). Supply the exact deliverables and scratch subdirectories, any per-file exceptions, the allowed write set (empty for read-only), and prohibited actions. Return the actual file paths including partial outputs. The main agent verifies placement and owns final cleanup.
 
 **These instructions may never be omitted.**
 
@@ -64,13 +65,13 @@ The main AI owns the user-facing result and the final judgment; subagents are a 
 
 ## 13.7 AI-vs-User Division of Labor: Hand Simple Operations to the User [SITUATIONAL]
 
-**Principle: whoever is faster does it.** Before the agent performs any operation, first ask: could the user finish this faster?
+**Principle**: keep routine actions with the agent where possible. Delegate only within the user’s instructions and host rules. A user-only decision, physical action or the narrow §7.9 exception may need a handoff.
 
-**Delegate to the user (tell them how, let them do it)** — whenever ANY of these holds:
+**Delegate to the user only when genuinely needed** — examples:
 
 - **Simple GUI/physical interaction**: click a toggle, open a settings panel, confirm a dialog, pick a file, plug/unplug a device, scan a QR code, read a physical screen or LED, drag something into place — two clicks and two seconds for the user, but a screenshot → decide → click → re-screenshot loop for the agent, ten times slower and error-prone;
 - **Needs permissions or senses the agent lacks**: physical-device handling (the phone is in the user's hand), biometrics, 2FA codes, eyes-on-site judgment;
-- **A one-off trivial step inside a larger task the agent is driving** — delegating saves minutes; the user finishes it instantly.
+- **A one-off user-side step** when the agent has no appropriate authorized way to perform it. Give a clear observable result and keep the check pending until confirmed.
 
 **Do NOT delegate — the agent does these itself**:
 

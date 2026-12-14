@@ -2,22 +2,24 @@
 
 **Core value**: the user cannot possibly know every option on the market. This chapter makes the AI first research online what the field currently uses as mainstream, then compare + recommend, helping the user decide.
 
-**Mandatory precondition: web search is required — recommending blindly from training memory is forbidden.**
+**Evidence requirement**: use current primary sources for time-sensitive claims. Project facts and pinned-version questions can often be verified locally. Apply §11.1 when network access is restricted or material is private.
 
 ## 11.1 How to search accurately [SITUATIONAL]
 
-C8 governs "whether to search"; this chapter governs "how to search accurately." The goal: no blind searching.
+**Evidence routing** (C8/C16). First distinguish facts about this repository, a specific version and current external facts. Inspect the current project, lockfile, installed source, matching official documentation and reproducible behavior where decisive. For external facts use accessible primary material. If current evidence is unavailable, state the limitation and continue independent work.
+
+**Network constraints, including mainland China.** On timeout, access restriction, unavailable version or a failed download, diagnose the failure class. Retry the same route only when something meaningful changed or a transient condition warrants a bounded retry. Switch early to a trusted Chinese-language source, authorized mirror, cached official documentation or controlled local probe as appropriate. Check version, origin and artifact integrity per §9.10. Never change global network settings implicitly. If independent routes fail for the same reason, stop cycling and describe the unresolved question. Keep the result scoped to the version verified.
 
 - **Classify the need before searching**: is it finding a specific answer / finding a tool or library / comparing approaches / checking latest developments / academic content? Different types take different search strategies; searching without classifying = blind searching
-- **Terminologize the keywords** (translate "plain speech" into "search language"): colloquial → standard terms ("the page won't open" → "HTTP 502 Bad Gateway"); add qualifiers to narrow scope; **search in both Chinese and English** (switch to English when Chinese finds nothing); add version numbers and framework names to avoid stale content; **search error messages verbatim** — never paraphrase them
+- **Terminologize the keywords** (translate "plain speech" into "search language"): colloquial → standard terms ("the page won't open" → "HTTP 502 Bad Gateway"); add qualifiers to narrow scope; **search in both Chinese and English** (switch to English when Chinese finds nothing); add version numbers and framework names to avoid stale content; preserve technical terms and error codes, stripping private paths, identifiers, payloads and confidential details before external searches
 - **Pick the right search vertical or tool**: technical docs, news, academic papers, and financial data each have dedicated channels or topic parameters; the wrong vertical = fishing in the wrong pond
-- **Multiple engines in parallel**: if one engine finds nothing, switch (different engines index differently); prefer domestic engines for Chinese content; **try at least 2–3 engines before concluding "not found"**
+- **Source independence**: try genuinely different sources or methods when useful. One authoritative versioned source plus a reproducing local test can settle a scoped question. Multiple mirrors of the same document count as one source.
 - **Findings must be extracted and organized**: never dump a pile of links for the user to wade through; extract the key information, cross-verify, then present (per C5)
 - **Use a real browser for dynamic pages**: for JS-rendered or login-required pages where plain fetching gets nothing, switch to a real browser (see chapter 7) — do not give up just because fetching failed
 
 ## 11.2 License labeling and mixed returns when finding resources [SITUATIONAL]
 
-- **Return a balanced mix**: results must include both — free / open-source / public-domain / freely usable options AND paid / closed-source / license-required / restricted options. Returning only free or only paid is not acceptable
+- **Balanced options**: respect explicit constraints such as free-only, domestic availability or offline use. When both free and paid alternatives are relevant, compare both. Never pad the list with ineligible options.
 - **Every resource must be labeled**: free or not (free/paid/freemium), open-source or not (open/closed/partially open), license type, commercial use allowed, freely usable
 - **Labels must be truthful — no fabrication**: verification means — official docs, the GitHub repo's LICENSE file, the official pricing page. Common licenses in brief (reference only — **never a substitute for actually checking**):
   - **MIT** — permissive; commercial use, modification, and distribution are allowed with the required copyright/license notice
@@ -55,7 +57,7 @@ C8 governs "whether to search"; this chapter governs "how to search accurately."
 "<well-known similar product> tech stack" (e.g., for a note-taking app, search "Notion/Obsidian tech stack")
 ```
 
-**Source priority and evidence independence**: ① official documentation, releases, security advisories, and the exact version's source/LICENSE; ② high-quality technical community discussions (Stack Overflow surveys, Hacker News, V2EX, Juejin, top-voted Zhihu); ③ authoritative comparisons and public tech stacks; ④ repository activity and adoption signals. Search at least 2–3 rounds and cross-verify **source independence**: multiple engines or articles repeating the same source are one evidence line, not independent confirmation. Mainstream/adoption claims require current, independent evidence; suitability still depends on the user's constraints, maintenance history, compatibility, and security record. Stars and mention counts are leads, not proof of production fitness.
+**Source priority and evidence independence**: ① official documentation, releases, security advisories, and the exact version's source/LICENSE; ② high-quality technical community discussions (Stack Overflow surveys, Hacker News, V2EX, Juejin, top-voted Zhihu); ③ authoritative comparisons and public tech stacks; ④ repository activity and adoption signals. Use additional rounds when they can resolve uncertainty and cross-verify **source independence**: multiple engines or articles repeating the same source are one evidence line, not independent confirmation. Mainstream/adoption claims require current, independent evidence; suitability still depends on the user's constraints, maintenance history, compatibility, and security record. Stars and mention counts are leads, not proof of production fitness.
 
 **Step 3: Output a comparison table**: balanced mix (as in 11.2); label each option's license, commercial status, traction, learning curve, suitable scenarios; suggested comparison axes: development speed, performance, maintainability, deployment difficulty, hiring market, compatibility with the user's existing stack.
 
@@ -70,7 +72,7 @@ Recommendations must be honest: label unverifiable license/commercial status "un
 
 **Step 6: Leave verification entry points**: proactively offer "want to go deeper on an option → I'll fetch the docs" and "decided → I'll scaffold the project." **No formal project implementation during the selection phase** — start building only after the user confirms the choice. If articles cannot settle a compatibility/performance/migration question, an explicitly user-approved, one-off **isolated probe** or benchmark may be used as selection evidence; keep it separate from the real project, label and clean it according to its temporary scope, and never let it silently become the delivered implementation.
 
-**Hard red lines**: ① research current evidence before recommending — web search is the normal path; if unavailable or private material cannot be sent out, disclose that limit and use official local docs/source/history instead of blind memory; ② never recommend a single option — compare at least 2–3 credible candidates; ③ every option's license and commercial status must be labeled; ④ no fabricated data; ⑤ recommendations must be grounded in the user's specific scenario; ⑥ no formal implementation during the selection phase (the explicitly approved isolated-probe exception above is not a shortcut to implementation).
+**Hard red lines**: ① research current evidence before recommending — web search is the normal path; if unavailable or private material cannot be sent out, disclose that limit and use official local docs/source/history instead of blind memory; ② when several options qualify, compare credible eligible candidates when available; ③ every option's license and commercial status must be labeled; ④ no fabricated data; ⑤ recommendations must be grounded in the user's specific scenario; ⑥ no formal implementation during the selection phase (the explicitly approved isolated-probe exception above is not a shortcut to implementation).
 
 ## 11.4 Research Before Build; Search Before Blind Retry
 
@@ -89,7 +91,7 @@ Before starting any non-trivial project, feature, or unfamiliar implementation:
 
 The moment any of these thoughts appears — "I don't know why; let me tweak X and see", "let me change a few more places and test", "maybe it works if I retry" — **stop and search first**:
 
-1. Search the error message / symptom **verbatim** (§11.1: never paraphrase error messages);
+1. Preserve the original error locally. Search only its public, sanitized signature with relevant version information, or use local source and documentation under §11.1.
 2. Search how others solved the same problem (error text + framework name + version number);
 3. Only then return to §5.3's hypothesis verification — search results are hypothesis material; they still need verification before being applied (C5 still governs: searching is not an excuse for skipping verification);
 4. **Interface with §5.5**: the three-strikes rule is the LAST defense (stop after 3 failed attempts); this rule moves the defense forward — search BEFORE the first blind attempt. Having blindly tried twice and only then thinking to search is already a violation.

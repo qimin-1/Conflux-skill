@@ -27,7 +27,7 @@ Real users operate through the frontend, not through backend controls. Testing m
 
 **HTTP scripts count only toward backend API testing** (see chapter 6), never toward frontend verification.
 
-**What real-browser testing must include**: load the page and confirm rendering → inspect the Console for unexpected errors → genuinely click buttons, fill forms, submit → check the Network panel for the requests that the feature is expected to make and their contract/result → confirm the page gives correct feedback and state/persistence (list refreshes, toast appears, expected local state survives) → screenshot key steps and have the screenshots **visually inspected** against the expected layout/content. A saved screenshot is evidence to review, not proof by its existence. Cover relevant form boundaries, permission/failure feedback, refresh persistence, responsive layout, and keyboard/accessibility on critical paths; a clean Console alone cannot prove correct rendering or business behavior. For any UI built or changed this round, also check the §7.7 design floor (containers, full states, both themes, desktop/tablet/phone widths per §7.7.6) and §7.11 overlay visibility — open each popup near viewport edges and adjacent to tall cards and confirm it is fully visible and on top, not buried.
+**What real-browser testing must include**: load the page and confirm rendering → inspect the Console for unexpected errors → genuinely click buttons, fill forms, submit → check the Network panel for the requests that the feature is expected to make and their contract/result → confirm the page gives correct feedback and state/persistence (list refreshes, toast appears, expected local state survives) → screenshot key steps and have the screenshots **visually inspected** against the expected layout/content. A saved screenshot is evidence to review, not proof by its existence. Cover relevant form boundaries, permission/failure feedback, refresh persistence, responsive layout, and keyboard/accessibility on critical paths; a clean Console alone cannot prove correct rendering or business behavior. For any UI built or changed this round, also check the §7.7 design floor (containers, full states, supported themes, relevant desktop/tablet/phone widths per §7.7.6) and §7.11 overlay visibility — open each popup near viewport edges and adjacent to tall cards and confirm it is fully visible and on top, not buried.
 
 **Tool choice**: use whichever real-browser carrier fits the task and the environment — the platform's built-in browser control when it exists, or Playwright / Puppeteer headless for repeatable regression scripts. Choose by capability, availability, and the user's preference; do not prefer or avoid a carrier merely because it is built-in or external. Headless frameworks earn their place as committed, repeatable regression suites (§17.4). "Real" refers to rendering + JS + interaction capability, not to being a standalone application.
 
@@ -39,18 +39,18 @@ Real users operate through the frontend, not through backend controls. Testing m
 2. **Why it cannot be done**: environment limits / permission limits / model capability limits
 3. **How the user can help**: run one install command (e.g., `npm install -D playwright`), enable a proxy, switch to a vision-capable model, manually grant a permission
 
-Once the user resolves it, continue real-browser testing. Only if the user cannot resolve it for now do you downgrade to "frontend not actually tested; verification marked as awaiting user test" (per C3's three-level verification results). **Never claim untested things were tested.**
+Resume the missing check when a carrier becomes available. Mark missing capability as `blocked`, an allowed pending handoff as `not_run`. Continue unaffected checks. Never claim untested things were tested.
 
-## 7.5 Multi-feature systems require full-feature self-testing before delivery [MANDATORY]
+## 7.5 Match browser coverage to delivery scope [MANDATORY]
 
-This prevents the user being dragged through dozens of tester rounds. After building or modifying a system with multiple feature points, you must personally click through **every feature** in a real browser before delivery — not just the one changed this time:
+For a new system, full acceptance or a broad high-risk change, exercise the full authorized feature inventory. For a focused change in an existing product, verify the changed behavior, dependent paths and critical smoke tests (§17.0). Expand coverage when evidence shows shared risk. No permission to mutate unrelated records or perform real purchases is implied.
 
-1. First list the feature inventory
-2. Verify each by real operation; fix problems on the spot (root-cause per chapter 5), then re-test that feature + regression-test affected ones
-3. Loop until the whole inventory passes, then deliver
-4. On delivery, attach the inventory's verification results, each marked passed / awaiting user test (per C3), and use the **delivery matrix** below so manual coverage, automated coverage, current-change completion, and whole-project health are not collapsed into one claim.
+1. List the in-scope features, critical states and dependencies. Identify any out-of-scope baseline failures.
+2. Verify each by real operation. Fix failures introduced by the change within scope, re-test and run affected regressions. Record unrelated legacy defects separately.
+3. Resolve relevant failures or mark blockers with observed evidence. Claim only the verified scope.
+4. Use §1.3 statuses and the delivery matrix below. Keep manual coverage, automated coverage, change completion and project health distinct.
 
-**Delivering with part fixed and letting the user discover the rest = a violation.**
+**A release claim requires the corresponding release checks.** A local fix need not silently become project-wide remediation.
 
 **Delivery matrix (shared with §6.7 and §17.4)**: report ① this change's implemented behavior, ② the feature inventory and personally exercised paths, ③ required automated tests and their actual results, ④ unrelated legacy gaps, and ⑤ pending/blocked checks. A full manual click-through proves only the scenarios actually exercised; it does not erase missing required automation. Conversely, passing automated tests do not replace real-browser verification. Whole-project health is not the same as this change being complete.
 
@@ -73,7 +73,7 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 
 **UX principles [SITUATIONAL]**: think from the user's perspective and keep the interface intuitive; care about interaction feel and create smooth, natural flows; **design around how humans use things, not around the underlying machine logic**.
 
-**Design floor [MANDATORY]**: any user-facing frontend the AI builds or substantially changes must meet the baseline in §§7.7.1–7.7.7 before delivery. A working-but-crude UI — naked text dumps, unstyled controls, occluded overlays (§7.11), missing loading/empty/error states — is **not "done"**. Scale richness to the product tier (§17.0): a one-off internal script may stay plain, but anything with users gets the floor. This is **product quality, not AI commentary** — §7.10 still forbids tutorial/explanation/implementation text in the interface; designing well means better product surfaces, not more narrating text.
+**Design floor [MANDATORY]**: any user-facing frontend the AI builds or substantially changes must meet the applicable baseline in §§7.7.1–7.7.7 before delivery. A working-but-crude UI — naked text dumps, unstyled controls, occluded overlays (§7.11), missing loading/empty/error states — is **not "done"**. Scale richness to the product tier (§17.0): a one-off internal script may stay plain, but anything with users gets the floor. This is **product quality, not AI commentary** — §7.10 still forbids tutorial/explanation/implementation text in the interface; designing well means better product surfaces, not more narrating text.
 
 **The AI owns the aesthetic [HIGH PRIORITY]**: the checklist below is a floor, not a ceiling and not a substitute for taste. The AI is expected to **have and exercise its own aesthetic judgment** — coherence, rhythm, restraint, hierarchy, proportion — and to iterate visually in a real browser (§7.3/§7.8) until the interface actually *looks* right, not merely functions. Reference good designs per §17.9 (quality products, established design systems, well-crafted open-source UI) and persist reusable design learnings to the project doc (§17.9 step 5). Do not decorate for decoration's sake; balance richness against §17.3 (no speculative complexity). Disclose notable design decisions in the C19 self-decided list.
 
@@ -81,7 +81,7 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 
 ### 7.7.1 Visual foundation (the interface's visual base)
 
-- **Color system**: primary / secondary / neutral scales; semantic status colors (success / warning / error / info); **light + dark theme token pairs**; color-blind-friendly distinction — never rely on hue alone, pair color with icon / shape / label.
+- **Color system**: primary / secondary / neutral scales; semantic status colors (success / warning / error / info); **light + dark theme token pairs for products supporting both**; color-blind-friendly distinction — never rely on hue alone, pair color with icon / shape / label.
 - **Type system**: heading / body / caption size scale, weight rules, line-height and letter-spacing, CJK + Latin font pairing.
 - **Icons & graphics**: one consistent style (line *or* filled, not mixed ad hoc), size-grid alignment, brand graphic rules.
 - **Visual texture**: shadow elevation scale, gradient rules, glass / frosted effects where they fit, border and corner-radius tokens.
@@ -92,7 +92,7 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 - **Hierarchy**: size / color / weight signal content priority; core information is visually prominent.
 - **Whitespace**: consistent padding / margin rhythm; breathing room between modules.
 - **Proportion & balance**: deliberate visual proportions — consistent aspect ratios, aligned grid, balanced visual weight; the layout looks composed, not arbitrarily stretched (per-device proportion in §7.7.6).
-- **Containers [MANDATORY]**: content lives in **cards / panels / sections** with background, border / radius, and elevation — **no naked text dumps placed directly on the page**. Group related content; separate unrelated content. Dialogs, drawers, and panels share the same container style language.
+- **Grouping [MANDATORY]**: group related content and clearly separate unrelated content. Choose the medium deliberately: typography and whitespace for reading, aligned rows for dense data, sections or panels for tools, and cards where independent objects benefit from them. Match the existing design language. Verify the grouping visually at relevant widths.
 - **Dividers**: consistent weight and opacity.
 
 ### 7.7.3 Motion & micro-interactions (dynamic visual expression)
@@ -155,10 +155,10 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 
 Weigh the total cost of the whole loop — setup + test + cleanup + leftover risk — when deciding who verifies:
 
-- **User verifies (one line)**: the result is visible at a glance or after one click (refresh → look), unambiguous to judge, and self-verification would require disproportionate setup (port forwards / tunnels / installs). Tell the user exactly: what to do + what to look for. Do NOT stand up tunnels or background infrastructure for a check the user can do in two seconds — leftover state is a real cost (the user has to remember to close it).
+- **User verifies (one line)**: only for a clear user preference or a genuinely unavailable or disproportionate setup and a result visible in one simple step. Use an available browser yourself first. State the exact action and expected result, keep it pending, and avoid unnecessary infrastructure.
 - **AI verifies (full self-test)**: the result is invisible to the eye, needs data-level or multi-step judgement, or the user cannot tell right from wrong by looking. Do the full real-browser verification here **using a real browser available in this environment (§7.3)** — this applies to testing an opened / existing project just as much as a newly built one. Install or launch third-party tooling (Playwright / Puppeteer / standalone Chrome) only when no available carrier covers the needed verification (per 7.4), never as a reflexive default.
 
-The criterion is total time and simplicity for the WHOLE loop, not "who is responsible in principle". (Merged from a sibling fork where this refinement originated.)
+Keep routine self-verification with the agent. A handoff does not certify success.
 
 ## 7.10 UI content discipline — the interface shows the product, not the AI's commentary [MANDATORY]
 
@@ -173,7 +173,7 @@ The criterion is total time and simplicity for the WHOLE loop, not "who is respo
 - Explanatory banners, sections, cards, or tooltips whose purpose is to narrate the implementation rather than help operate the product
 - Development commentary of any kind baked into the interface: changelog notes, "demo explanation" panels, technical footnotes, "implemented by AI" remarks
 
-**Where explanations belong**: the reply to the user (C4's explanatory notes), README/docs, the chat archive — never silently baked into the interface. The user reads the explanation in the conversation; the interface stays clean.
+**Where explanations belong**: the reply to the user (C4's explanatory notes), README/docs or authorized project notes — never silently baked into the interface. The user reads the explanation in the conversation; the interface stays clean.
 
 **Boundary — what remains legitimate product copy**: functional labels, buttons, form-field hints, error messages, empty-state guidance, and onboarding that the user requested or the product spec requires. The test: **does this text help the user accomplish their task with the product, or does it narrate the AI's work?** The first is product content; the second is commentary and gets removed. When genuinely unsure, keep it minimal or ask — do not default to adding.
 

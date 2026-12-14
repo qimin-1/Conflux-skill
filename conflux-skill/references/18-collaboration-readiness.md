@@ -101,7 +101,7 @@ When the user says "I want to open-source this / invite others to co-develop, bu
 3. **Break the top 1–3 merge-conflict hotspots**: inspect commit history (`git log --name-only` frequency or structural inspection) to spot central monolith files touched by every feature; put characterization tests around them (§17.6 step 3), then extract additive registration/capability seams (§18.1) one hotspot at a time.
 4. **Extract tribal knowledge into shared docs**: distill module boundaries, invariants, and extension recipes out of code inspection and private `CHANGELOG_DEV.md` into clean, sanitized `ARCHITECTURE.md` + `CONTRIBUTING.md` (§18.3).
 5. **Wire fork-safe CI** (§18.5) so incoming PRs self-verify automatically without maintainer intervention.
-6. **Run the Clean-Copy Stranger Dry Run** (§17.5.1 + §18.2): export tracked files to an empty temp directory, follow `CONTRIBUTING.md` verbatim with no private `.env` secrets, confirm setup + check command pass, and clean up the temp copy.
+6. **Run the Clean-Copy Stranger Dry Run** (§17.5.1 + §18.2): export tracked files to an empty, isolated subdirectory of the project scratch folder (C22), follow `CONTRIBUTING.md` verbatim with no private `.env` secrets, confirm setup + check command pass, and clean up the temp copy.
 
 ## 18.7 Forbidden list (quick reference)
 

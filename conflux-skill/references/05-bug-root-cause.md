@@ -8,8 +8,8 @@ Based on causal reasoning (analyzing "what causes what") and the scientific debu
 
 ## 5.1 Iron law: no fixing before the root cause is established [MANDATORY]
 
-- **Until the root-cause investigation is complete, proposing ANY fix is forbidden.** Symptom-level patching (piling code wherever the error appears) = failure; it only masks the problem and breeds new bugs
-- The more urgent it is, the more "obviously simple" it looks, and the more times it has already been "fixed" without success — the more strictly this process must be followed. Measured reality: systematic diagnosis fixes it in 15–30 minutes; guess-and-poke averages 2–3 hours AND introduces new bugs
+- **Until the root-cause investigation is complete, do not present a proposed change as a confirmed root fix.** Symptom-level patching (piling code wherever the error appears) = failure; it only masks the problem and breeds new bugs
+- Increase rigor when a fault looks deceptively simple or previous attempts failed. When service continuity is at risk, distinguish an authorized reversible mitigation from a verified root fix (C19).
 
 ## 5.2 Build a red-green feedback loop first [MANDATORY]
 
@@ -18,7 +18,7 @@ Reasoning about a fix normally begins once the symptom reproduces reliably. When
 - Find a **minimal verification command or operation** that reproduces the symptom: it fails while the bug exists (red) and passes once fixed (green). Preferred means, in priority order: failing test case > API request script (curl etc.) > command-line reproduction > browser automation script > log/traffic replay
 - **Read the entire error message** — not just the first line. Read the stack trace (the call-hierarchy list printed on error) from the bottom up; the root cause is usually near the bottom
 - **Acceptance bar**: you can state in one sentence, without using the word "error," what the program was trying to do and what actually happened. If you cannot, you have not understood it yet — **entering the hypothesis stage is forbidden**
-- **Cannot reproduce → gather more evidence first; guessing is forbidden.** For intermittent bugs, first raise the reproduction rate (run it 100 times, add load, pin the random seed or clock); 50% reproduction is debuggable, 1% essentially is not
+- **Cannot reproduce → gather evidence.** For intermittent bugs use bounded, isolated repetitions with controlled inputs and time, or compare traces when replay is unsafe. Report sample size and uncertainty. Never add load to a live service merely to raise the reproduction rate.
 - **Minimize the reproduction** (Delta Debugging mindset): trim inputs/config/steps one item at a time, re-running after each cut, until any further cut makes the error disappear. What remains is the core of the problem — and a ready-made regression test
 - **Always check what changed recently**: git commits, new dependencies, config changes. The bug is most likely causally linked to a recent change
 
@@ -53,7 +53,7 @@ Symptom: the page list is empty
 - **Three classic excuses, all forbidden**:
   1. Suppressing the error with try/catch (exception swallowing) and calling it a fix — that hides the bug, it does not fix it
   2. Suspecting the framework or a dependency first — it is almost never the framework's fault; no blaming without evidence
-  3. "It works in environment X" is not an excuse — **the environment difference IS the root cause**; the difference must be identified (see chapter 9)
+  3. "It works in environment X" is a clue. Compare environment, timing and input, then verify which difference affects the actual behavior.
 - **Say "I don't know" when you don't know**: when reasoning stalls, honestly state "I haven't figured out X yet," then search or ask the user. Never bluff a conclusion (per C5, C8)
 
 ## 5.6 Post-fix recurrence prevention [HIGH PRIORITY]

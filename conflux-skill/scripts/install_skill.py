@@ -15,9 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import pathlib
-import shutil
 import sys
 from typing import Dict
 
@@ -34,63 +32,42 @@ TARGET_MAP: Dict[str, pathlib.Path] = {
     "agents": pathlib.Path.home() / ".agents" / "skills" / "Conflux-skill",
 }
 
-PROTECTED_IF_POPULATED = {"user-framework.md", "framework-annotations.md"}
+sys.dont_write_bytecode = True
 
+from distribution import TEMPLATES, apply_change, blank_template, plan, sha256_file
 
-def sha256(path: pathlib.Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+PROTECTED_IF_POPULATED = set(TEMPLATES)
+sha256 = sha256_file
 
 
 def is_populated(path: pathlib.Path) -> bool:
-    if not path.is_file():
-        return False
-    text = path.read_text(encoding="utf-8", errors="replace")
-    if path.name == "user-framework.md":
-        for line in text.splitlines():
-            s = line.strip()
-            if s.startswith("|") and any(s[1:].lstrip().startswith(k) for k in ("S1", "V1", "P1", "W1", "T1", "G1")):
-                cells = [c.strip() for c in s.strip("|").split("|")]
-                if len(cells) >= 2 and cells[1] not in ("TBD", "WHEN … → THEN …", ""):
-                    return True
-    elif path.name == "framework-annotations.md":
-        return "Annotations total (current-generation cumulative): 0" not in text
-    return False
+    return path.name in TEMPLATES and path.is_file() and not blank_template(path.name, path.read_bytes())
 
 
 def install_to(dest: pathlib.Path, dry_run: bool = False) -> int:
-    copied = 0
-    preserved = 0
-    for src_file in sorted(SKILL_SRC.rglob("*")):
-        if not src_file.is_file() or "__pycache__" in src_file.parts or src_file.suffix == ".pyc":
-            continue
-        if src_file.name.endswith((".local.md", ".local.json", ".private.md")):
-            continue
-        rel = src_file.relative_to(SKILL_SRC)
-        dst_file = dest / rel
-
-        if dst_file.exists() and (
-            dst_file.name.endswith((".local.md", ".local.json"))
-            or (dst_file.name in PROTECTED_IF_POPULATED and is_populated(dst_file))
-        ):
-            print(f"  [PRESERVE private data] {rel}")
-            preserved += 1
-            continue
-
-        if dry_run:
-            print(f"  [DRY-RUN copy] {rel} -> {dst_file}")
-            copied += 1
-            continue
-
-        dst_file.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src_file, dst_file)
-        if sha256(src_file) != sha256(dst_file):
-            print(f"Error: SHA-256 verification failed for {dst_file}", file=sys.stderr)
-            return 1
-        copied += 1
-
-    mode = "Would copy" if dry_run else "Installed/updated"
-    print(f"\n{mode} {copied} file(s) into {dest} (preserved {preserved} existing personal file(s)).")
-    return 0
+    try:
+        dest = dest.expanduser().resolve()
+        changes = plan(SKILL_SRC, dest, install=True)
+        copies = [c for c in changes if c.action in ("add", "update")]
+        preserved = [c for c in changes if c.action == "preserve"]
+        for c in preserved:
+            print(f"  [PRESERVE] {c.rel} ({c.source.state} / {c.target.state})")
+        problems = [c for c in changes if c.action in ("blocked", "incomplete")]
+        if problems:
+            for c in problems:
+                print(f"  [{c.action}] {c.rel}", file=sys.stderr)
+            return 2
+        for c in copies:
+            if dry_run:
+                print(f"  [DRY-RUN {c.action}] {c.rel} -> {dest / c.rel}")
+            else:
+                apply_change(SKILL_SRC, dest, c)
+        print(f"{'Would copy' if dry_run else 'Copied'} {len(copies)} files to {dest}. "
+              f"Preserved {len(preserved)}. No unlisted files copied.")
+        return 0
+    except (OSError, ValueError) as err:
+        print(f"Install stopped: {err}", file=sys.stderr)
+        return 1
 
 
 def main() -> int:

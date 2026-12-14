@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"<SKILL_DIR>/scripts/guard_dangerous_cmd.py\""
+            "command": "python -B -X utf8 \"<SKILL_DIR>/scripts/guard_dangerous_cmd.py\""
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"<SKILL_DIR>/scripts/check_artifact_location.py\""
+            "command": "python -B -X utf8 \"<SKILL_DIR>/scripts/check_artifact_location.py\" --strict"
           }
         ]
       }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"<SKILL_DIR>/scripts/check_output_gates.py\""
+            "command": "python -B -X utf8 \"<SKILL_DIR>/scripts/check_output_gates.py\""
           }
         ]
       }

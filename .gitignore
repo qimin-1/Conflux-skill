@@ -239,3 +239,8 @@ Thumbs.db
 .idea/
 .vscode/
 
+
+# Task-scoped artifacts
+.scratch/
+*.task.local.json
+*.observations.local.json

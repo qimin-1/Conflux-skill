@@ -1,77 +1,72 @@
-#!/usr/bin/env python3
-"""Deterministic Stop / Pre-Output Gate Validator (Section 6 Hard Hook).
-
-Checks the AI's final reply text for mandatory structural blocks:
-  - C14 numbered prediction table + number-reply hint line (always required)
-  - C19 self-decided list (when --dev-turn or code modifications detected)
-  - §17.7 Engineering state line (when --tool-or-product is set)
-
-Supports two invocation modes:
-  1. Platform Stop Hook JSON via stdin (Claude Code / Cursor compatible):
-     Reads JSON payload; guards `stop_hook_active` to avoid infinite loops;
-     blocks via exit code 2 + stderr message when a required gate is missing.
-  2. Standalone CLI:
-     python scripts/check_output_gates.py --file reply.md [--dev-turn] [--tool-or-product]
-"""
+"""Conflux Stop adapter. Formatting and observed task outcomes are independent."""
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import sys
 from typing import List
 
-PREDICTION_HEADER_RE = re.compile(
-    r"\|\s*(?:事项|Item|#)\s*\|\s*(?:置信度|Confidence)\s*\|\s*(?:内容|Action|Next\s*Step)\s*\|",
-    re.IGNORECASE,
-)
-PREDICTION_ROW_RE = re.compile(r"^\|\s*[1-5]\s*\|", re.MULTILINE)
-NO_PREDICTION_PLACEHOLDER_RE = re.compile(
-    r"no predictions pending|暂无待预测|无合理后续",
-    re.IGNORECASE,
-)
-REPLY_HINT_RE = re.compile(
-    r"(?:直接回复|回复上面的数字|回复对应数字|数字编号|reply with the (?:item )?number|type the number)",
-    re.IGNORECASE,
-)
-SELF_DECIDED_RE = re.compile(
-    r"(?:自决清单|self-decided|no self-decided decisions|本次无自决)",
-    re.IGNORECASE,
-)
-ENGINEERING_STATE_RE = re.compile(
-    r"(?:Engineering state\s*\[|工程状态\s*\[)",
-    re.IGNORECASE,
-)
+sys.dont_write_bytecode = True
+
+from task_state import MODES, check_task, evaluate, read_text
+
+HEADER = re.compile(r"\|\s*(事项|Item|#)\s*\|\s*(置信度|Confidence)\s*\|\s*(内容|Action|Next Step)\s*\|", re.I)
+HINT = re.compile(r"(?:直接回复|回复上面的数字|回复对应数字|数字编号|reply with the (?:item )?number|type the number)", re.I)
+EMPTY = re.compile(r"no predictions pending|暂无待预测|无合理后续", re.I)
+DECISIONS = re.compile(r"自决清单|self-decided|本次无自决", re.I)
+ENGINEERING = re.compile(r"(?:Engineering state|工程状态)\s*\[", re.I)
 
 
-def evaluate_reply(text: str, dev_turn: bool = False, tool_or_product: bool = False) -> List[str]:
-    missing: List[str] = []
+def prediction_errors(text):
+    lines = [s.strip() for s in text.splitlines() if s.strip()]
+    headers = [i for i, line in enumerate(lines) if HEADER.fullmatch(line)]
+    if not headers or not HINT.search(lines[-1]) or lines[-1].startswith("|"):
+        return ["C14 needs a final table and reply hint"]
+    i = headers[-1]
+    tail = lines[i+1:-1]
+    if not tail or not re.fullmatch(r"\|(?:\s*:?-{3,}:?\s*\|){3}", tail[0]):
+        return ["C14 invalid table separator"]
+    rows = tail[1:]
+    if not 1 <= len(rows) <= 5:
+        return ["C14 expected 2-5 rows or one placeholder"]
+    for n, row in enumerate(rows, 1):
+        cells = [s.strip() for s in re.split(r"(?<!\\)\|", row)]
+        if len(cells) != 5 or cells[0] or cells[-1] or cells[1] != str(n) or not all(cells[2:4]):
+            return ["C14 expected sequential, unique three-column rows"]
+        if bool(EMPTY.search(cells[3])) != (len(rows) == 1):
+            return ["C14 one row is reserved for the placeholder"]
+    return []
+
+
+def invalid_constant(value):
+    raise ValueError(value)
+
+
+def evaluate_reply(text: str, dev_turn: bool = False, tool_or_product: bool = False,
+                   mode: str = "public") -> List[str]:
     if not text.strip():
         return ["Empty reply text"]
-
-    has_pred_table = bool(PREDICTION_HEADER_RE.search(text) and PREDICTION_ROW_RE.search(text))
-    has_placeholder = bool(NO_PREDICTION_PLACEHOLDER_RE.search(text))
-    if not (has_pred_table or has_placeholder):
-        missing.append(
-            "C14 numbered prediction table missing (expected 3-column table `| 事项/Item | 置信度/Confidence | 内容/Action |` with rows numbered 1..5)"
-        )
-    if has_pred_table and not REPLY_HINT_RE.search(text):
-        missing.append(
-            "C14 standing number-reply hint line missing at the end of the prediction table"
-        )
-
-    if dev_turn and not SELF_DECIDED_RE.search(text):
-        missing.append(
-            "C19 Self-decided list missing on development turn (include the list or 'no self-decided decisions this time')"
-        )
-
-    if tool_or_product and not ENGINEERING_STATE_RE.search(text):
-        missing.append(
-            "§17.7 Engineering state block missing on Tool/Product development turn (`Engineering state [Tool|Product tier]: ...`)"
-        )
-
-    return missing
+    if mode not in MODES:
+        return ["Unknown output mode"]
+    if mode == "json":
+        try:
+            json.loads(text, parse_constant=invalid_constant)
+        except ValueError:
+            return ["Expected raw JSON"]
+        return []
+    if mode == "patch":
+        return [] if text.startswith(("diff --git ", "--- ", "*** Begin Patch")) else ["Expected raw patch"]
+    if mode == "exact":
+        return []  # Host owns the exact schema or literal comparison.
+    errors = prediction_errors(text) if mode == "full" else []
+    if (dev_turn or tool_or_product) and not DECISIONS.search(text):
+        errors.append("C19 Self-decided list missing")
+    if tool_or_product and not ENGINEERING.search(text):
+        errors.append("§17.7 Engineering state missing")
+    return errors
 
 
 def extract_text_from_hook_payload(payload: dict) -> str:
@@ -87,9 +82,13 @@ def extract_text_from_hook_payload(payload: dict) -> str:
                 entry = json.loads(raw)
             except json.JSONDecodeError:
                 continue
-            role = entry.get("role") or entry.get("message", {}).get("role")
+            if not isinstance(entry, dict):
+                continue
+            nested = entry.get("message")
+            nested = nested if isinstance(nested, dict) else {}
+            role = entry.get("role") or nested.get("role")
             if role == "assistant":
-                content = entry.get("content") or entry.get("message", {}).get("content")
+                content = entry.get("content") or nested.get("content")
                 if isinstance(content, str):
                     return content
                 if isinstance(content, list):
@@ -105,44 +104,64 @@ def extract_text_from_hook_payload(payload: dict) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate Pre-Output gates on assistant reply.")
-    parser.add_argument("--file", help="Path to file containing assistant reply text")
-    parser.add_argument("--text", help="Inline assistant reply text")
-    parser.add_argument("--dev-turn", action="store_true", help="Require C19 self-decided list")
-    parser.add_argument("--tool-or-product", action="store_true", help="Require §17.7 Engineering state block")
+    parser = argparse.ArgumentParser(description=__doc__)
+    src = parser.add_mutually_exclusive_group()
+    src.add_argument("--file")
+    src.add_argument("--text")
+    parser.add_argument("--mode", choices=MODES)
+    parser.add_argument("--task", default=os.getenv("CONFLUX_TASK"))
+    parser.add_argument("--observations", default=os.getenv("CONFLUX_OBSERVATIONS"))
+    parser.add_argument("--require-pass", action="store_true")
+    parser.add_argument("--dev-turn", action="store_true")
+    parser.add_argument("--tool-or-product", action="store_true")
+    parser.add_argument("--json", action="store_true", help="Machine-readable check result")
     args = parser.parse_args()
-
-    if args.file:
-        reply_text = pathlib.Path(args.file).read_text(encoding="utf-8")
-    elif args.text is not None:
-        reply_text = args.text
-    elif not sys.stdin.isatty():
-        raw_stdin = sys.stdin.read()
-        if not raw_stdin.strip():
-            return 0
-        try:
-            payload = json.loads(raw_stdin)
-        except json.JSONDecodeError:
-            reply_text = raw_stdin
+    try:
+        if args.file:
+            text = read_text(args.file)
+        elif args.text is not None:
+            text = args.text
         else:
-            if isinstance(payload, dict) and payload.get("stop_hook_active"):
-                # Prevent infinite re-prompt loops if already triggered once
-                return 0
-            reply_text = extract_text_from_hook_payload(payload) if isinstance(payload, dict) else ""
-            if not reply_text:
-                return 0
-    else:
-        parser.print_help()
-        return 1
-
-    missing = evaluate_reply(reply_text, dev_turn=args.dev_turn, tool_or_product=args.tool_or_product)
-    if missing:
-        msg = "Pre-Output Gate Check FAILED — remedy before finishing:\n" + "\n".join(f"  - {m}" for m in missing)
-        print(msg, file=sys.stderr)
+            if sys.stdin.isatty():
+                parser.print_help()
+                return 1
+            raw = sys.stdin.read()
+            try:
+                payload = json.loads(raw)
+            except ValueError:
+                text = raw
+            else:
+                if isinstance(payload, dict) and payload.get("stop_hook_active"):
+                    print("Stop re-entry: skipped", file=sys.stderr)
+                    return 0
+                text = extract_text_from_hook_payload(payload) if isinstance(payload, dict) else ""
+            if not text:
+                print("No reply available: not evaluated", file=sys.stderr)
+                return 2 if args.require_pass else 0
+        task = check_task(json.loads(read_text(args.task))) if args.task else None
+        mode = args.mode or os.getenv("CONFLUX_MODE") or (task["mode"] if task else "public")
+        dev = args.dev_turn or bool(task and task["changed"])
+        tool = args.tool_or_product or bool(task and task["changed"] and task["tier"] in ("tool", "product"))
+        errors = evaluate_reply(text, dev, tool, mode)
+        if args.observations and not task:
+            raise ValueError("Observations require a task")
+        checks = evaluate(task, json.loads(read_text(args.observations)) if args.observations else []) if task else {
+            "evidence": "not_configured", "results": {}}
+        if any(v in ("stale", "unverified", "mismatch") for v in checks["results"].values()):
+            errors.append("Recorded outcome lacks current matching evidence")
+        if args.require_pass and checks["evidence"] != "matched":
+            errors.append("Current passing evidence required")
+        result = {"mode": mode, "errors": errors, **checks}
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False))
+        elif errors:
+            print("\n".join(errors), file=sys.stderr)
+        else:
+            print(f"Reply format accepted ({mode}). Evidence: {checks['evidence']}.")
+        return 2 if errors else 0
+    except (OSError, ValueError, AttributeError) as exc:
+        print(f"Cannot evaluate: {exc}", file=sys.stderr)
         return 2
-
-    print("Pre-Output Gate Check PASSED.")
-    return 0
 
 
 if __name__ == "__main__":

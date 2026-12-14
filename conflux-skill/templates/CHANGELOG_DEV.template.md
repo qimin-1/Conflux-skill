@@ -21,7 +21,7 @@ Why this change was made (user request / bug root-cause fix / refactor / failed-
 
 ### Verification results
 - Verified working (`passed — automated test` / `passed — real-browser by AI` / `passed — user-confirmed`):
-- Pending verification (`awaiting user test` + reason):
+- Pending verification (`not_run` or `blocked` + reason):
 - Known issues or unrelated legacy gaps:
 
 ### Key technical points

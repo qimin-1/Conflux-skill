@@ -25,8 +25,8 @@ Maintain on every change to the project. **Core purpose**: when a new change bre
 - **Reading the log before changing is [MANDATORY]**: on receiving any new change task, step one is reading `CHANGELOG_DEV.md`. **Pay special attention to "affected but unverified" and "known issues."** If the new change might affect a previously recorded "working feature," proactively warn the user of the risk
 - **Safety checks for iterative changes**: ① read the log to learn current feature state; ② check whether the files touched by the new change are depended on by earlier features; ③ if existing features might break, warn the user explicitly; ④ after the change, verify the new feature AND remind the user to verify previously working features; ⑤ update the log immediately when done
 - **Nothing skipped, nothing omitted**: record even one-line changes; **record failed changes too** — the failure reason and attempted approaches. Failure records prevent the next conversation from retrying already-failed approaches
-- **Recording language**: write entries in English wherever possible (token efficiency — same policy as the user framework). Keep the original Chinese where the scene is inherently Chinese (verbatim user quotes, China-specific services/terms) or where English cannot carry the meaning/nuance; short glosses where helpful. Existing Chinese entries are NOT rewritten — the policy applies to new entries only
-- **Update via subagent — recommended default**: do not burn main-thread time on changelog upkeep. After a change, dispatch the update to a subagent — asynchronous, non-blocking for intermediate progress (the main AI may report the core result first); parallel dispatch is fine only with conflict-safe writes. Token cost is never a reason to skip delegation — quality is never traded for token savings. The subagent lacks the conversation context, so the dispatch prompt must carry everything: what changed and why, files touched, state before/after, verification results, key technical points, the exact target file path, the entry format (Appendix B), the language policy, and the redaction rules (§10.3). Quality standards are NOT lowered — full Appendix-B-compliant entries, never a careless one-liner. Only non-substantive wording may vary in the handoff: **facts, timestamps, paths**, verification results, risks, unresolved items, and evidence locations must not be lost; missing context must be returned as "insufficient information", not guessed. If the subagent is unavailable or fails → the main AI writes the entry itself; never skip. Dispatch granularity is judged per scenario — the update itself is never optional. Before the Final completion reply or any later work that depends on the entry, join the write task and read back the entry; dispatched is not done.
+- **Recording language**: follow the existing project language or the user’s preference. Preserve exact terminology. Never rewrite earlier entries for language consistency.
+- **Update ownership**: the main agent owns the record. When delegation is permitted and useful under §13.9, it can assign the update to a subagent — asynchronous, non-blocking for intermediate progress (the main AI may report the core result first); parallel dispatch is fine only with conflict-safe writes. Token cost is never a reason to skip delegation — quality is never traded for token savings. The subagent lacks the conversation context, so the dispatch prompt must carry everything: what changed and why, files touched, state before/after, verification results, key technical points, the exact target file path, the entry format (Appendix B), the language policy, and the redaction rules (§10.3). Quality standards are NOT lowered — full Appendix-B-compliant entries, never a careless one-liner. Only non-substantive wording may vary in the handoff: **facts, timestamps, paths**, verification results, risks, unresolved items, and evidence locations must not be lost; missing context must be returned as "insufficient information", not guessed. If the subagent is unavailable or fails → the main AI writes the entry itself; never skip. Dispatch granularity is judged per scenario — the update itself is never optional. Before the Final completion reply or any later work that depends on the entry, join the write task and read back the entry; dispatched is not done.
 
 ## 10.3 Distribution exclusion and public-exposure desensitization [MANDATORY · security requirement]
 
@@ -91,13 +91,13 @@ Before ANY externally visible publication action (push to a public/shared remote
 
 ## 10.4 Confirm placement-path stability before writing artifacts [SITUATIONAL]
 
-When the user asks to put generated output "in the working directory" or "in some directory," **first confirm whether that directory persists long-term**, to avoid artifacts vanishing with a temporary session directory.
+When the user asks to put generated output "in the working directory" or "in some directory," check the resolved directory for persistence and honor a specific destination, to avoid artifacts vanishing with a temporary session directory.
 
 | Target directory nature | Handling |
 |---|---|
 | **Stable**: the resolved C22 home (project directory, the user's explicit path, or the one task folder under a stable workspace root) | Place directly. The Desktop, home root, and Downloads are long-lived but are NOT default homes — use them only when the user explicitly names them (§10.6) |
-| **Suspected temporary**: timestamped session dirs, temp dirs, the AI tool's own scratch workspace | First warn "this directory may be temporary and could be cleaned when the session ends," and ask whether to switch to a stable location |
-| **Uncertain** | Ask the user: "Which exact path would you like this in?" |
+| **Suspected temporary**: timestamped session dirs, temp dirs, the AI tool's own scratch workspace | Honor an explicit path and mention any material retention limit. Otherwise choose a stable project or task folder per §10.6 |
+| **Uncertain** | If the owner and target remain unclear, ask once before writing |
 
 After placing, tell the user the full path so they can confirm the location is right. Temporary intermediate files (e.g., debug output) do not need this confirmation.
 
@@ -105,8 +105,8 @@ After placing, tell the user the full path so they can confirm the location is r
 
 For complex multi-turn, multi-session, or context-compaction-prone tasks (High tier in `12-deep-thinking.md` §12.6), transient in-context memory degrades across `/compact` summaries or session restarts. Maintain a lightweight `.task-context.md` in the local project root (git-ignored alongside `CHANGELOG_DEV.md`, never distributed; template: `templates/task-context.template.md`):
 
-- **Contents**: ① goal & user-confirmed constraints; ② completed milestones & verified facts; ③ ruled-out approaches / dead ends (with evidence so later turns never retry them); ④ current active step & pending blockers.
-- **Lifecycle**: update at major milestone boundaries; read at session resume or after context compaction; delete or archive locally once the multi-session task concludes. Durable change history still goes into `CHANGELOG_DEV.md` (§10.2), and durable collaborator-facing architecture goes into `ARCHITECTURE.md` / `docs/` (§18.3).
+- **Contents**: goal IDs, confirmed scope, current constraints, superseded or revoked actions, acceptance boundary, file/build identity, observations per §1.3, ruled-out hypotheses and evidence, pending checks and next action. Reuse the existing snapshot. Read-only or no-persistence scope → maintain working context only. Avoid storing private user profiles.
+- **Lifecycle**: update at milestones when permitted. On resume apply the latest instruction first. Recheck the tested file/build identity, reopen dependent checks when changed and retire canceled work. Archive locally or clean agent-owned scratch at completion within authority. Durable history belongs in `CHANGELOG_DEV.md` and sanitized architecture in shared documentation (§18.3).
 
 ## 10.6 Artifact containment — one home per task, no scattered files [MANDATORY]
 
@@ -116,13 +116,20 @@ Support section for core rule **C22**. The goal is neutral and universal: whatev
 
 | Situation | Home | Notes |
 |---|---|---|
-| User named a location for this output | Exactly that path | Overrides everything; still check stability per §10.4 |
+| User named a location for this output | Exactly that path | Use only for the named output(s). Keep all remaining files under the task folder. Apply §10.4 |
 | Work belongs to an existing or new project | The project root | Use the project's own conventions (`docs/`, `scripts/`, `tests/`, `assets/`, `reports/`, `dist/`); scratch in a git-ignored `.scratch/` (or the project's existing tmp folder) |
 | Work belongs to no project (one-off research, a conversion, a quick analysis) | ONE task folder under a stable workspace root the user already uses | Folder name = short task name (+ date if useful). Every file of the task goes here, including downloads and screenshots |
 | Software or platform requires a fixed location (install dir, config file, system path, the agent platform's artifact directory) | That mandated location | Only for the files that genuinely must live there; report the path |
 | Unclear which project the work belongs to | Ask once, in one line, proposing the most likely home | Do not write to a fallback location "for now" |
 
-A new project folder itself is created under the user's workspace root (or the explicit location), never as a loose folder on the Desktop by default.
+A new project folder itself is created under the established workspace root or an explicit location. A desktop-hosted project is valid. For a project already at `Desktop/Atlas/`, keep the report and package together in `Desktop/Atlas/release/` and any disposable verification files in `Desktop/Atlas/.scratch/check/`. Do not place files beside `Atlas/`.
+
+**Continuity.** Carry the resolved base, the existing deliverables folder, scratch location and specific exceptions in task context (§10.5). Recheck them before resuming or delegating. A later instruction such as “only put the PDF on my desktop” changes the PDF destination alone. “Put everything for this task in folder B” changes the task destination. Reconcile only files known to belong to this task, preserve earlier versions where needed, and avoid replacing unrelated files. A new unrelated task resolves its own base and starts without inherited exceptions.
+
+**Common cases**
+- With no project, use a single named workspace folder, e.g. `Quarterly review/`. Keep final files together and temporary conversions under its scratch subfolder. Reuse that folder for follow-ups.
+- A tool working in a different directory needs an explicit output path. Direct downloads, extracted files, screenshots, logs and test reports to the chosen locations before execution. Configure task-specific output and temporary directories per process where supported. Do not modify global preferences just to route one task.
+- An existing project may require specific files in its root. Keep those in their expected locations. Reuse an existing output directory instead of creating several alternatives for the same purpose.
 
 ### 10.6.2 What counts (everything)
 
@@ -130,7 +137,9 @@ Source code, docs, reports, plans, notes, screenshots, recordings, logs, test fi
 
 ### 10.6.3 Tool and command defaults
 
-Many tools write to a default folder unless told otherwise: browser downloads, screenshot/recording tools, test-runner reports, archivers, package caches, exporters, "save as" dialogs, `curl -O`/`wget` (current directory), and any command run from an unrelated working directory. Before running them, **set the output path or working directory explicitly to the home**. A file that appeared in a default folder anyway is moved into the home (it was created by the AI, so moving it needs no confirmation) and noted in the manifest.
+Many tools write to a default folder unless told otherwise: browser downloads, screenshot/recording tools, test-runner reports, archivers, package caches, exporters, "save as" dialogs, `curl -O`/`wget` (current directory), and any command run from an unrelated working directory. Before running them, **set the output path or working directory explicitly to the home**. Only relocate a file when its creation by this task is proven, the destination is clear and the operation is permitted. Record it in the manifest.
+
+**Optional preflight.** Pass the confirmed absolute project/task folder via `--home` or `ARTIFACT_HOME`, or restore `artifact_home` from an explicitly configured task file. Use `--strict` and repeat `--path` to check all known targets before a batch. A single out-of-scope path blocks the batch. Use `--allow-file` for a specific user-named file on that operation only. A command's current working directory resolves relative paths and never grants a new output scope. Unknown tool effects still need explicit routing and a check of actual results. See `hooks/README.md`.
 
 ### 10.6.4 Copies, versions, and backups
 
@@ -141,9 +150,9 @@ Many tools write to a default folder unless told otherwise: browser downloads, s
 ### 10.6.5 Scratch lifecycle and the end-of-task stray sweep
 
 1. Scratch lives inside the home (`.scratch/` or equivalent, git-ignored).
-2. At task end, delete scratch the AI itself created, or list each remaining item with the reason it stays.
-3. **Stray sweep**: before the final reply on a turn that wrote files, confirm nothing new appeared in the common dumping grounds (Desktop root, home root, Downloads, temp, the shell's starting directory). Deterministic helper: `python scripts/check_artifact_location.py --sweep --since-minutes <N>` lists recently created files there; `--path <file> --home <dir>` checks a single planned write.
-4. Report the **file manifest**: created / moved / deleted, with full paths.
+2. On success, interruption or failure, account for scratch created by this task. Remove only verified, disposable task-owned items when authorized. Keep recovery material and list anything retained with the reason.
+3. **Stray sweep**: use a task-scoped write log or before/after inventory. Where explicitly permitted, `python scripts/check_artifact_location.py --sweep --since-minutes <N>` lists recent candidates. Time alone never proves authorship. Avoid inspecting unrelated directories. Check a planned path with `--path <file> --home <dir>`. Mark unobserved writes or unconfigured checks as such.
+4. Report the **file manifest** under §1.2 with the working folder, created/moved/deleted paths, approved exceptions, scratch retained and unresolved writes. Do not declare a clean result from an incomplete inventory.
 
 ### 10.6.6 Existing clutter and boundaries
 
@@ -243,7 +252,7 @@ Why this change was made (user request / bug fix / UX improvement)
 
 ### Verification results
 - Verified working after the change: list each item with its C3/§6.7 verification method (`passed — automated test`, `passed — real-browser/manual by AI`, or `passed — user-confirmed`)
-- Pending verification (`awaiting user test` — state whether blocked by environment/permission or handed off per §7.9)
+- Pending verification (`blocked` or `not_run` — state whether blocked by environment/permission or handed off per §7.9)
 - Any known issues or failed checks (new problems or unrun legacy gaps)
 
 ### Key technical points

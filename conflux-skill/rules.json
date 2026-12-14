@@ -1,0 +1,125 @@
+{
+  "version": "2.0.0",
+  "window": 500000,
+  "rules": {
+    "answer": "C1",
+    "instruction": "C2",
+    "completion": "C3",
+    "clarity": "C4",
+    "verify": "C5",
+    "self_test": "C6",
+    "fix_report": "C7",
+    "feasibility": "C8",
+    "risky_action": "C9",
+    "options": "C10",
+    "audit": "C11",
+    "language": "C12",
+    "memory": "C13",
+    "prediction": "C14",
+    "delegation": "C15",
+    "research": "C16",
+    "activation": "C17",
+    "search_scope": "C18",
+    "fallback": "C19",
+    "engineering_standards": "C20",
+    "collaboration_readiness": "C21",
+    "artifact_location": "C22"
+  },
+  "previous": {
+    "C18": "research",
+    "C19": "activation",
+    "C20": "search_scope",
+    "C21": "fallback",
+    "C22": "engineering_standards",
+    "C23": "collaboration_readiness"
+  },
+  "base": [
+    "10",
+    "12",
+    "14",
+    "16"
+  ],
+  "batch": [
+    "05",
+    "06",
+    "17",
+    "18"
+  ],
+  "scenarios": {
+    "development": [
+      "06",
+      "17",
+      "18"
+    ],
+    "investigation": [
+      "05",
+      "08",
+      "17",
+      "18"
+    ],
+    "audit": [
+      "05",
+      "08",
+      "17",
+      "18"
+    ],
+    "bug": [
+      "05",
+      "06"
+    ],
+    "frontend": [
+      "06",
+      "07"
+    ],
+    "server": [
+      "09",
+      "10"
+    ],
+    "publish": [
+      "10",
+      "18"
+    ],
+    "selection": [
+      "11",
+      "12"
+    ],
+    "research": [
+      "11"
+    ],
+    "delegate": [
+      "13"
+    ],
+    "maintenance": [
+      "14"
+    ],
+    "memory": [
+      "15"
+    ],
+    "ai": [
+      "19"
+    ],
+    "config": [
+      "06"
+    ],
+    "artifact": [
+      "10"
+    ]
+  },
+  "chapters": {
+    "10": "references/10-project-archives.md",
+    "11": "references/11-research-tech-selection.md",
+    "12": "references/12-deep-thinking.md",
+    "13": "references/13-subagent.md",
+    "14": "references/14-rule-maintenance.md",
+    "15": "references/15-memory-banks.md",
+    "16": "references/16-prediction.md",
+    "17": "references/17-engineering-standards.md",
+    "18": "references/18-collaboration-readiness.md",
+    "19": "references/19-ai-app-engineering.md",
+    "05": "references/05-bug-root-cause.md",
+    "06": "references/06-code-self-test.md",
+    "07": "references/07-frontend-verify.md",
+    "08": "references/08-full-check.md",
+    "09": "references/09-server-deploy.md"
+  }
+}

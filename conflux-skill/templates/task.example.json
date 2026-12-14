@@ -1,0 +1,27 @@
+{
+  "task_id": "demo-config",
+  "revision": "sample-build-B",
+  "mode": "public",
+  "tier": "tool",
+  "changed": true,
+  "read_only": false,
+  "constraints": [
+    "Local fixture only"
+  ],
+  "revoked": [
+    "Publish"
+  ],
+  "ruled_out": [
+    "A label alone cannot confirm the new value"
+  ],
+  "goals": [
+    {
+      "id": "next-request",
+      "method": "automated",
+      "boundary": "next_request",
+      "expected": "process p1 consumes v8",
+      "status": "passed",
+      "evidence_ref": "run-2"
+    }
+  ]
+}

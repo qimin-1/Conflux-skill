@@ -8,7 +8,7 @@
 >
 > **Citation test** before adding a row: "does this predict the USER?" If it reads like an instruction to the AI, it does not belong here.
 >
-> **Privacy & Git-safe local workflow**: this file holds intimate personal data once filled — never distribute, never commit; shipping copies must carry this EMPTY template only. When working inside a Git-tracked clone of this skill, prefer copying this file to `user-framework.local.md` (git-ignored) and filling that file — the AI reads `user-framework.local.md` first when present and falls back to `user-framework.md`, making accidental public commits impossible.
+> **Privacy & Git-safe local workflow**: this file holds intimate personal data once filled — never distribute, never commit; shipping copies must carry this EMPTY template only. When working inside a Git-tracked clone of this skill, only when explicitly authorized, copy this file to `user-framework.local.md` (git-ignored) and filling that file — use a confirmed private copy only. Never write into a shipped template. Git ignore rules are an extra precaution.
 
 ## S. Identity & goal snapshot (fill in: who the user is; projects/goals as of the freeze date — fastest-staling section)
 

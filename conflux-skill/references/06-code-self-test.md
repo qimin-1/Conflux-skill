@@ -108,10 +108,10 @@ Three pervasive cross-platform defect classes must be prevented by construction 
 
 ## 6.7 Changes must be actually tested — syntax passing is not enough [MANDATORY]
 
-**Deliver only after ALL of these pass**:
+**Select the applicable checks before execution.** Protect the evidence for stateful behavior. If a new build needs startup, start it once in an authorized environment and establish a baseline before testing a subsequent live change. A cold restart must never stand in for the live check.
 
 1. **Syntax check**: compilation or interpretation passes (Python `py_compile`, Node `node --check`) — the bare minimum
-2. **Startup confirmation**: restart the service and confirm it starts cleanly without crashing
+2. **Startup confirmation where applicable**: confirm the relevant build starts in isolation. For live-update changes, run §6.9 first on a stable baseline and then separately check cold-start recovery if authorized. Never restart a live service simply to satisfy this checklist.
 3. **Actually test the critical paths** (most important): simulate real operations with API calls / curl / scripts
    - **Write path**: create/submit/save → assert the **expected status code** for the endpoint (which may be 200/201/204 or another documented success), validate the response contract, and **read back the persisted state** or other external side effect. Do not treat HTTP 200 alone as proof of a correct write.
    - **Read path**: query/list/fetch → confirm returned data format, values, count, filtering, and permissions are correct, not merely that a response arrived.
@@ -123,7 +123,7 @@ Three pervasive cross-platform defect classes must be prevented by construction 
 
 > **Nothing to run?** Apply §17.4's scope rule: for an existing Tool-tier-or-above project, add the smallest runnable automated test and only the gate setup needed for the changed behavior; the regression test for a bug fix (§5.6) belongs there. Report unrelated missing tooling separately, rather than expanding this change into repository-wide remediation.
 
-> **Report the method and result separately** (C3): an agent-performed browser/device/API check may be reported as "passed (manual verification)" with the tested steps and observed outcome; this is not "automated tests passed". Use "awaiting user test" for a required check that is still pending, with the reason: a capability/permission limit (C3), or an explicitly permitted handoff under C6 / §7.9. Do not use that status for a completed check or as permission to delegate routine self-testing outside those rules. A failed check is "failed". Missing required automated coverage remains an explicit gap and prevents declaring the whole task complete (§17.4.1), even when an individual manual check passed.
+> **Report method and result separately** per C3 and §1.3. A manual or browser check proves the tested path only. Use `blocked` for a missing capability, `not_run` for a pending handoff and `failed` for observed failure. Missing required automation is an explicit gap under §17.4.1. Record what actually ran, for which revision and with what observation.
 
 ## 6.8 Record and prevent after a mistake [HIGH PRIORITY]
 
@@ -142,7 +142,7 @@ This is its own class because the symptom is **"the feature looks fine"** — it
 
 1. **Where is the single source of truth for X?** (database / config file / server) — name it; from here on, only this counts.
 2. **List every read site** (grep the field name) and label each: is it reading the source of truth, or an in-memory copy (snapshot / cache / local variable / member field)?
-3. **For each in-memory copy: when does it refresh?** If the answer is "only at startup" or "only at the top of a long-running loop" while the user expects "immediately" → **this is the bug.**
+3. **When does each copy refresh?** If refresh is startup-only and the contract is live, check the version actually consumed by the next action. Verify alternative causes before selecting the fix.
 4. **For each write site: did it write the source of truth, or only the UI?**
 5. **Does one field carry two meanings?** (e.g. `active=false` meaning both "not yet this stage" and "user turned it off") → split into two fields; otherwise changing one meaning silently damages the other.
 
@@ -150,7 +150,7 @@ This is its own class because the symptom is **"the feature looks fine"** — it
 
 **Switch related settings atomically**: provider, model, endpoint, credential, and flags that form one behavior belong in a **versioned immutable configuration** snapshot consumed as a unit, with explicit cache refresh, rollback, and secret protection. Publish the complete snapshot through a single-record transaction, a versioned pointer with compare-and-swap (CAS), or an equivalent atomic source update; independently editing fields before changing the pointer can still expose a half-new/half-old snapshot. Every request pins one complete version, and rollback restores a complete version. Test interleaved A/B publication and consumption to prove no request observes a mixed generation. Do not independently re-read pieces of two versions and call that consistency. A per-request source-of-truth refresh may be appropriate for a small, measured system, but it is not a universal substitute for an atomic snapshot or proof of performance safety.
 
-**Derived rule**: **"works after a restart" is a diagnosis, not a workaround.** When a user reports that pattern, go straight to question 2–3 above (stale in-memory copy) rather than to the network/upstream layer.
+**Diagnostic priority**: restart recovery is a clue. Compare persisted version, process snapshot, active client and actual request. Check for failed writes, older clients and legitimate build-scoped values before attributing the symptom to memory. Retain the process identity during a live test.
 
 ## 6.10 Paired acquire/release ledgers — every tag must release itself [MANDATORY]
 

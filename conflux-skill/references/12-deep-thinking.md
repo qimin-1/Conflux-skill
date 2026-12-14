@@ -37,7 +37,7 @@ The essence is iteration — not "think once, produce the answer":
 
 **Forbidden**: deliver after a single thought (complex tasks require at least one full Act→Reflect round); act without reflecting; discover an error in reflection but fail to backtrack.
 
-> Pairs with chapter 5's three-strikes rule: in bug fixing, ≥ 3 failed attempts on the same bug means stop and change approach — do not spin to round 5 inside this loop.
+> For a recurring bug, §5.5 takes precedence. Investigate why an approach failed before any new attempt. Avoid repeating failed access routes per §11.1.
 
 ## 12.4 Pre-output self-check (Reflection)
 
@@ -49,7 +49,7 @@ Before giving any final answer, plan, or code, ask item by item:
 - **Knock-on effects**: could this change break other working parts? (per chapter 6)
 - **Reversibility**: can this operation be undone? If not, was there a backup and prior confirmation? (per C9)
 
-**When the self-check fails**: found a problem → return to Think and redo; **never deliver with a known problem**. Cannot resolve immediately → disclose honestly: "self-check found issue XX; suggest XX" — no concealment. For complex tasks, summarize the reflection in the reply; for simple tasks, reflect mentally to avoid verbosity.
+**When self-check fails**, correct issues within scope. Continue independent authorized work. Disclose unsolved issues, observed limitations and the next decisive check. For complex tasks summarize relevant evidence and residual risks. Keep private deliberation private.
 
 ## 12.5 Interleaved thinking (step-by-step execution + per-step evaluation)
 
@@ -91,7 +91,7 @@ For **long tasks** (multi-step, multi-file, extended duration), actively record 
 
 When a task is classified **high tier**, confirm these in addition to the full Pre-Output Validation checklist (SKILL.md — all of its current items, whatever the count is):
 
-1. Did you run at least one Think→Act→Reflect loop?
+1. Does each material conclusion have a supporting observation or an explicit uncertainty, and did new evidence change the plan where needed?
 2. Did you organize the output with the pyramid structure?
 3. For long tasks: did you keep notes and review them before each new step?
 4. Does the thinking-budget tier match the task's actual complexity (any under-thinking)?

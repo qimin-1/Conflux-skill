@@ -1,26 +1,29 @@
-name: Validate Skill Package
-
+name: Validate Conflux 2.0
 on:
   push:
     branches: [main, master]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Run structural, cross-reference, syntax & desensitization suite
-        run: python conflux-skill/scripts/validate_skill.py
+          python-version: ${{ matrix.python }}
+      - name: Offline validation and regression suite
+        run: python -B -X utf8 conflux-skill/scripts/validate_skill.py

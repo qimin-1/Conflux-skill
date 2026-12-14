@@ -90,7 +90,7 @@ Downloading directly from foreign sources is slow in China; prefer mirrors both 
 - **Common mirrors**: Tsinghua (mirrors.tuna.tsinghua.edu.cn), Alibaba (mirrors.aliyun.com), USTC (mirrors.ustc.edu.cn)
 - **Common cases**: pip with `-i https://pypi.tuna.tsinghua.edu.cn/simple`; npm with `--registry https://registry.npmmirror.com`; apt/yum switched to domestic mirrors; Docker with a domestic registry accelerator
 - **Disclose proactively**: state which mirror is used and why the official source is not. Use HTTPS and verify lockfile hashes, signatures/checksums, package version and platform artifact compatibility; a successful download alone is not proof of dependency integrity or reproducibility. State whether configuration is project-local or global; Docker daemon and other shared settings follow impact-isolation and confirmation rules.
-- **Rotate before giving up** (merged from an earlier prompt lineage): do not hardcode one mirror as mandatory — start with a well-known good one; if it is slow or fails, switch to the next; try up to 3–5 different mirrors before concluding the download cannot be done (C8 spirit)
+- **Rotate with a reason**: apply §11.1. On an inaccessible remote use the corresponding trusted mirror, cache, local source or another genuinely independent path. Stop repeating equivalent failures. Preserve project-local settings and integrity checks.
 
 ## 9.11 Clean up the server after deployment [SITUATIONAL]
 

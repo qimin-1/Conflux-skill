@@ -1,0 +1,13 @@
+[
+  {
+    "ref": "run-2",
+    "task_id": "demo-config",
+    "revision": "sample-build-B",
+    "goal": "next-request",
+    "boundary": "next_request",
+    "method": "automated",
+    "expected": "process p1 consumes v8",
+    "observed": "p1 used v7 before save and v8 on the next request",
+    "result": "passed"
+  }
+]
