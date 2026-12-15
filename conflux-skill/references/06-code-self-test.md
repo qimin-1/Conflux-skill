@@ -5,8 +5,8 @@
 **Division of labor with the core rules**: C6 states "verify your own changes"; this chapter specifies **what to verify and how**.
 
 **Entry timing — not just after a change**:
-- **Before the first edit**: read the existing development log (§10.2), run §6.1's impact assessment, and identify the applicable checks in §§6.2–6.5 and §6.9.
-- **During and after the change**: verify affected usage sites and callers, then perform §§6.6–6.7 and the applicable §6.9 closing test; chapter 7 supplies frontend verification when involved.
+- **Before the first edit**: read the existing development log (§10.2), run §6.1's impact assessment, and identify the applicable checks in §§6.2–6.5, §6.9, and §6.11 (when removing, retiring, or replacing any capability/control/endpoint/field).
+- **During and after the change**: verify affected usage sites, callers, and exclusively-owned removal chains (§6.11), then perform §§6.6–6.7 and the applicable §6.9 closing test; chapter 7 supplies frontend verification when involved.
 - **On every project change**: the development-log duty comes from chapter 10 §10.2 and the Pre-Output changelog check. Its reminder in §6.8 item 4 does not limit it to mistakes or bug fixes.
 
 ## 6.1 Before changing: deep thinking and chain-impact prediction [MANDATORY]
@@ -172,3 +172,44 @@ This is its own class because the symptom is **"the feature looks fine"** — it
 **Guard**: a source-scanning structure test over the whole file family that asserts (a) per-tag balance for every non-session tag, and (b) no release names a tag that is never acquired. This guard is cheap and catches leaks that review misses.
 
 **When extracting the ledger**, keep it deliberately dumb: no callbacks inside, no logging in the set operations, one lock scope. Its testable contract is exactly the two booleans — `begin` says "you now hold it", `end` says "you may release it".
+
+## 6.11 Removing or replacing a capability — bidirectional orphan pruning with shared-dependency protection [MANDATORY]
+
+Support section for core rule **C23**. Applies universally across any architecture (web frontend↔backend, mobile/desktop UI↔domain↔storage, CLI/SDK surface↔handler, event producer↔queue↔consumer, plugin/registry entry↔schema/config).
+
+**Why half-removals are defects**:
+- *Orphaned sink ("invisible backend garbage")*: deleting a UI button, CLI command, or caller while leaving its dedicated route, controller, service method, state slice, query, schema, stylesheet, config key, and feature-specific tests behind inflates attack surface, confuses future readers, and causes false maintenance hits.
+- *Orphaned source ("dead interactive control")*: deleting a backend endpoint, handler, or domain capability while leaving the frontend button, menu item, form, route, or CLI flag visible produces a broken interface that silently does nothing or errors whenever clicked (§7.6).
+
+### 6.11.1 Trace the dependency graph in BOTH directions
+
+Before deleting or replacing an item, map its connected chain end to end using C18's two-path structural search (never from memory):
+
+| Layer (neutral) | Upstream / Downstream artifacts to trace |
+|---|---|
+| **Interface / Presentation** | UI buttons, forms, dialogs, menus, routes/views, component props, CLI flags/subcommands, keyboard shortcuts, accessibility bindings |
+| **State & Client Wiring** | Store slices/actions/selectors, hooks, reactive watchers, API/RPC client methods, event emitters/listeners, polling timers |
+| **Transport & Contracts** | HTTP/RPC routes, controllers, middleware bindings, OpenAPI/Protobuf/Zod/Pydantic request-response schemas, permission/role constants |
+| **Domain & Infrastructure** | Use-case/service functions, background jobs/cron entries, queue consumers, repository queries, dedicated adapters, feature flags/config keys (`.env.example`) |
+| **Assets, Tests & Docs** | Dedicated CSS/tokens, icons/media, i18n translation keys, tests/fixtures testing *only* the removed feature, user/contributor docs referencing it |
+
+### 6.11.2 Prove zero collateral impact BEFORE deleting any linked piece [MANDATORY]
+
+**Iron law: never delete a linked artifact unless it is proven exclusively owned by the removed capability.** Run all five checks on every candidate before deleting:
+
+1. **Static reference count**: grep/symbol-search imports, direct calls, type references, and re-exports across the entire repository (`0` active callers outside the removed chain required).
+2. **Dynamic, string, and configuration bindings**: search string route paths, event/topic names, reflection/decorator registries, dependency-injection bindings, template bindings, and scheduled-job configs that static symbol search can miss.
+3. **Sibling feature & shared-utility check**: confirm no active UI screen, workflow, error handler, or admin tool shares the helper, validator, DTO, style class, endpoint, or query.
+4. **External public contract boundary (§18.4)**: in a published library, SDK, webhook, or multi-client API, confirm the symbol/endpoint is not an externally promised public contract (if external consumers rely on it, follow §18.4 deprecation or ask the user rather than silently breaking callers).
+5. **Persistence & historical migration safety**: **never delete already-applied historical database migration files** (doing so breaks migration history replay), and never drop a populated database column/table without C9 user confirmation and Appendix D's Expand-Migrate-Contract backup discipline.
+
+### 6.11.3 Decision rule: prune exclusive, detach shared
+
+- **Proven exclusive (`0` remaining consumers across checks 1–5)** → delete cleanly in the same change. Do not comment out dead code "just in case" (Git history preserves it).
+- **Shared or uncertain (`≥1` active consumer, external contract, or unverified dynamic caller)** → **DO NOT DELETE** the shared artifact. Remove *only* the retired capability's call site / registration / UI trigger, keep the shared code untouched, and note the retained shared dependency in the C3/C7 report (ask the user per C9 when deletion of a borderline asset is consequential).
+
+### 6.11.4 Post-pruning verification
+
+1. Build, typecheck, and lint (including unused-import / unused-variable / dead-route checks) pass cleanly.
+2. **Real-surface check**: if a backend/domain capability was removed, inspect the UI/CLI (§7.3) to confirm no dead button, broken link, or dangling menu entry remains; if a UI control was removed, confirm its exclusive endpoint/handler is gone and no longer exposed.
+3. **Sibling regression check**: run tests and exercise the closest neighboring features that shared adjacent modules/helpers to prove zero collateral damage.

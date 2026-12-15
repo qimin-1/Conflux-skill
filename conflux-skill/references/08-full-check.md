@@ -12,6 +12,17 @@
 
 **Minimum evidence for high-risk claims**: record the check's input, method, location, and observed output. For N+1/index issues use query traces or plans, not a glance at ORM code; for transaction rollback use an observed failing operation and state comparison; for races/resource leaks use a targeted concurrency/repetition observation or equivalent dynamic evidence; for authorization/XSS use the relevant role/input and actual enforcement/output context. Static dataflow inspection and runtime behavior are separate results: the presence of a lock, transaction, validator, or escape call is not proof that it works. For CORS, test the real origin and deployed configuration, not just an arbitrary local port.
 
+## 8.0 Large-project sharded inspection (`≥3` read-only subagents + doc-chapter alignment) [HIGH PRIORITY]
+
+On a large or multi-module project, a single agent sweeping the entire tree in one context suffers from attention dilution and premature-completion bias ("thinks everything is done when substantial gaps remain"). When the host platform provides subagents (`C24` / `13-subagent.md` §13.10):
+
+1. **Dispatch at least 3 fresh read-only subagents (`≥3`)**: never audit a large project with a single saturated context alone. Each subagent starts with clean focus on its assigned shard and evaluates all applicable checks in Dimensions 1–5 (plus §17.6 / ch.18 / ch.19 where relevant).
+2. **Shard by document chapter ↔ code region, or by module boundary**:
+   - **Documented project**: when requirements, specification, architecture, or feature docs exist, assign **one read-only subagent per document chapter/section paired with its corresponding code region** so every documented promise is verified line by line against actual code and runtime wiring.
+   - **Undocumented or code-first project**: partition the codebase **by capability/module boundary** (§17.2), plus one cross-cutting integration shard where needed, so zero files fall between shards.
+3. **Throttle to live concurrency capacity (`§13.10.2`)**: when sharding produces many units (e.g., 10–30+ chapters/modules), check platform subagent caps, model rate limits (`429` / RPM / TPM), and local machine load first. Run shards in **bounded rolling waves** (e.g., 3–5 concurrent read-only subagents per wave, stepping down on rate-limit or resource pressure) rather than bursting dozens simultaneously and failing.
+4. **Main-AI synthesis & single-writer remediation (`§§13.10.3–13.10.4`)**: once all inspection shards return, the **main AI** cross-checks findings against primary evidence (C5), deduplicates, resolves cross-module conflicts, and produces the unified §8.6 report. If the user also authorized fixing defects in the integrated codebase, dispatch **at most ONE (`1`) active coding/fixing subagent at a time** under main-AI supervision — and if that subagent fails 3 times on a fix, the main AI takes over and fixes it directly. (If subagents are unavailable on the platform, perform the same chapter-by-chapter / module-by-module sharded passes sequentially in structured milestones per §12.5 and disclose the single-agent carrier.)
+
 ## 8.1 Dimension 1: Frontend
 
 Keywords: UI rendering, event binding, state management, form validation, responsive layout, console errors, route navigation
@@ -49,6 +60,7 @@ Keywords: API path matching, HTTP method matching, parameter format matching, CO
 - **HTTP status-code handling** (does the frontend handle 200/400/401/403/404/500 distinctly, with user-friendly messages)?
 - **Data-format parsing** (can the frontend parse the backend's JSON structure; are field names consistent; do nested structures match)?
 - **Auth token propagation** (is the post-login token — the identity credential — stored according to the threat model rather than treating localStorage and Cookie as interchangeable? For cookies, verify **HttpOnly**, Secure, appropriate SameSite, expiry, and revocation where applicable; for browser-readable storage, assess XSS-driven credential theft. Is it attached to subsequent requests, validated by the backend, and handled on expiry without silently remaining authorized?)
+- **Zero half-removed orphans** (`C23` / `§6.11` — are there orphaned UI buttons/controls pointing to retired backend endpoints, or dead unreferenced backend endpoints/handlers/schemas left behind after UI removals)?
 
 ## 8.4 Dimension 4: Bugs and Logic Issues
 

@@ -65,6 +65,8 @@ It has repeatedly happened in practice that frontend buttons or panels were disp
 
 **Pay special attention to polling and async features**: for async tasks like image or video generation, confirm the frontend is genuinely polling the status and genuinely updates the UI when polling reports completion.
 
+**Symmetry on feature removal (C23 / §6.11)**: when a backend endpoint or capability is retired, remove or update every frontend button, menu item, form, and route that triggered it so no dead "click-does-nothing" control remains on screen; conversely, when a frontend control is removed, prune its exclusively-owned client wrapper, state slice, styles, and backend handler after proving zero shared consumers (§6.11.2).
+
 ## 7.7 UI design standards — ship a designed interface, not a crude one [HIGH PRIORITY]
 
 > **Rationale**: prevents shipping bare-text layouts, occluded popups, unstyled controls, and crude "it works" prototypes with zero design craft. Any user-facing frontend must meet a clear design floor and exercise deliberate aesthetic judgment.

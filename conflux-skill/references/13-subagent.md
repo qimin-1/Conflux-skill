@@ -51,7 +51,7 @@ After a subagent finishes, the main AI must inspect the project directory and co
 
 The main AI owns the user-facing result and the final judgment; subagents are a tool for reaching that result efficiently. The lists below are examples, not a closed set of tasks a subagent is allowed to do.
 
-**Often good to hand off**: record-keeping and document updates; read-only search, code location, and evidence gathering; independent research; and any well-scoped implementation or verification task that benefits from parallelism or context isolation. A subagent may write code, tests, or docs when the scope is clear and the main AI can review and verify the result.
+**Often good to hand off**: record-keeping and document updates; sharded read-only audits (`≥3` subagents on large projects per §13.10.1), search, code location, and evidence gathering; independent research; truly disjoint batch creation/conversion tasks (§13.10.4); and well-scoped implementation or bug-fixing tasks where **at most one supervised writer** operates on an integrated codebase at a time (§13.10.4).
 
 **Usually kept in the main thread**: answering the user; final architectural decisions; final code review and root-cause conclusions; work that depends on fast back-and-forth with the user. This is about ownership of the final result, not a ban on subagents supporting these areas.
 
@@ -91,7 +91,7 @@ Core principle: when multiple pieces of work have no dependencies and do not con
 1. **Spot parallel opportunities** — when a task arrives, first run through: which items have no dependencies between them? A's output is B's input → dependent, serial. A and B independent and non-interfering → parallel. Part of A's output can feed B early → pipelined parallelism (produce and consume simultaneously). Typical example (illustrative, not limiting): downloading a batch of files and copying them to a USB drive — files that finished downloading get copied while the rest keep downloading.
 2. **Use queue-waiting time** — while a slow operation runs (download, install, build, test run, user reply), proactively find other advanceable work in the current task instead of sitting idle.
 3. **Don't manufacture serial work** — "finish all of A before starting B" holds in exactly one case: B truly needs A's result. Otherwise it is wasted time.
-4. **Non-negotiable preconditions**: ① no quality loss — everything done in parallel still meets the normal standard; never cut quality for speed; ② no safety loss — flows involving dangerous operations or step-by-step confirmation (like the server "check → confirm → change" rhythm in chapter 9) stay serial where they must; safety outranks efficiency; ③ no conflicts — two operations grabbing the same resource, editing the same file, or interfering with each other must not run in parallel (structuring code with additive, capability-isolated module seams per `18-collaboration-readiness.md` §18.1 directly unlocks conflict-free parallel work).
+4. **Non-negotiable preconditions**: ① no quality loss — everything done in parallel still meets the normal standard; never cut quality for speed; ② no safety loss — flows involving dangerous operations or step-by-step confirmation (like the server "check → confirm → change" rhythm in chapter 9) stay serial where they must; safety outranks efficiency; ③ no conflicts — two operations grabbing the same resource, editing the same file, or modifying a **coupled codebase** (where §13.10.4 mandates at most `1` supervised writer at a time) must NEVER run in parallel; ④ within live concurrency capacity (§13.10.2) — scale worker count to what the platform, rate limits, and machine can sustain without errors.
 5. **Report the layout** — state what ran in parallel, what ran serially, and why, so the user knows where the time went.
 
 Forbidden: queuing parallelizable work one-by-one; sitting idle during long operations; artificially lining up independent tasks "to look organized".
@@ -104,3 +104,44 @@ Forbidden: queuing parallelizable work one-by-one; sitting idle during long oper
 - **Never force a subagent to satisfy a procedural habit** ("a review must always be dispatched") when doing it directly is faster or more reliable; equally, never refuse a genuinely useful dispatch out of laziness. A forced mismatched subagent is worse than none.
 - **The protections are not optional**: when a subagent IS used, §13.1–13.4 artifact protection and verification, §13.5's final-responsibility rule, and the final-reply join duty all apply in full. Discretion covers WHETHER and HOW MANY, never the safeguards.
 - A notable dispatch-or-skip choice belongs in the C19 self-decided list like any other real choice.
+
+## 13.10 Scale-aware orchestration: sharded `≥3` audits, concurrency throttling, single-writer supervision & 3-strikes takeover [HIGH PRIORITY]
+
+Support section for core rule **C24**. Large projects fail in two opposite ways with subagents: **under-using** read-only subagents during holistic review (one saturated agent misses half the defects), and **over-parallelizing** write subagents or exceeding platform concurrency limits (multiple writers wrecking coupled code, or burst dispatches crashing on rate limits). Separate **read-only inspection** from **state-mutating execution**, and govern both by live concurrency capacity.
+
+### 13.10.1 Large-project overall check: fan out `≥3` fresh read-only subagents
+
+When finishing a large/multi-module project or handling a user request for an overall/comprehensive check (`08-full-check.md` §8.0):
+
+- **Minimum fan-out (`≥3`)**: dispatch **at least 3** fresh read-only subagents so no single context window has to hold and judge the entire codebase at once.
+- **How to shard**:
+  1. **Doc-chapter ↔ code-region pairing (preferred whenever docs exist)**: if the project has requirements, design, architecture, or API docs, dispatch **one subagent per document chapter/section** paired with its matching code modules. Each subagent checks whether every requirement, edge case, and contract in its chapter is genuinely implemented and wired end to end (§7.6).
+  2. **Module / capability sharding (when no structured docs exist)**: split the codebase by module/capability boundaries (§17.2) so every subtree and cross-module boundary has an explicit owner.
+- Every inspection subagent is strictly **read-only** (allowed write set = empty per §13.2) and returns structured evidence (file + line + observed defect/gap + severity).
+
+### 13.10.2 Concurrency-capacity assessment & rolling-window throttling [MANDATORY for multi-subagent runs]
+
+Whether fanning out read-only auditors (e.g., 10–30+ doc chapters) or running disjoint parallel tasks (§13.10.4), **never blindly burst dozens of concurrent subagents without checking whether the environment can sustain them**:
+
+1. **Assess capacity before bursting**: account for the platform's concurrent-subagent ceiling, model API rate/quota limits (RPM, TPM, concurrent-stream caps, third-party `429` limits), and local CPU/memory/disk contention.
+2. **Windowed / batched execution when capacity is constrained or unknown**: default to a safe rolling concurrency window (e.g., **3–5 active subagents per wave**) when total shards are large or limits are tight; queue remaining shards as earlier ones complete. Scale wider only when the platform and quota demonstrably handle higher concurrency cleanly.
+3. **Immediate back-off on contention**: if any subagent hits `429 RESOURCE_EXHAUSTED`, timeout, or runtime throttling, immediately shrink concurrency (down to `1–2` or sequential execution) rather than retrying a wide burst into the same wall.
+
+### 13.10.3 Main-agent synthesis & decision gate [MANDATORY]
+
+Subagent inspection reports are raw inputs, never the final verdict (§13.5):
+
+1. Wait for all dispatched inspection shards to return.
+2. The **main AI** reviews, deduplicates, cross-checks conflicting claims against actual files/runtime (C5), filters out false positives caused by shard-local blind spots, and prioritizes real issues.
+3. The main AI decides the coherent architecture/fix plan *before* initiating any remediation writes.
+
+### 13.10.4 Write/execution topology: coupled single-writer supervision (with 3-strikes takeover) vs. disjoint parallelism [MANDATORY]
+
+Choose write concurrency strictly by **coupling**, never by a one-size-fits-all habit:
+
+| Work topology | Allowed active write subagents | Main-AI role & rules |
+|---|---|---|
+| **Coupled / integrated codebase** (developing features, refactoring, or fixing bugs inside one interconnected project where modules share types, state, build, routes, or tests) | **At most ONE (`1`) active write subagent at a time** | **Supervisor mode**: main AI assigns one focused slice at a time, reviews the diff and §13.3 file integrity, runs/verifies tests (C6), and ensures architectural coherence before the next slice. **Never let ≥2 subagents edit an integrated codebase concurrently** — parallel edits across coupled code cause conflicting assumptions and cascading breakage ("越改越乱"). |
+| **Truly disjoint, zero-coupling tasks** (creating many independent folders, generating standalone isolated files/assets, independent per-file format conversions, or completely separate workspaces with zero shared state or cross-references) | **Multiple parallel subagents allowed (`>1`), capped by §13.10.2 concurrency capacity** | **Coordinator mode**: verify zero shared paths/resources before dispatch (§13.8), enforce C22 home containment per worker (§13.2), throttle to safe batch size so high concurrency never errors, and join + verify all outputs before the final reply (§13.4). |
+
+- **Three-strikes main-AI takeover [MANDATORY]**: whenever a delegated coding/fixing subagent fails to fix a defect or meet the acceptance check across **3 attempts** (wrong fix, recurring regression, or non-convergence — aligned with `05-bug-root-cause.md` §5.5), **stop re-dispatching subagents for that task**. Capability or context limits have been reached: the **main AI immediately takes over and implements/fixes and verifies the solution itself**.

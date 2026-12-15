@@ -1,6 +1,6 @@
 # Rule-System Evaluation & Regression Scenarios (`§14.1`)
 
-These 11 walkthroughs complement `evals/cases.jsonl`. Use the current §1.3 result and scope rules for all scenarios. Test decisions and observations, not a verbatim reply.
+These 13 walkthroughs complement `evals/cases.jsonl`. Use the current §1.3 result and scope rules for all scenarios. Test decisions and observations, not a verbatim reply.
 
 ## Scenario 1: Question + Instruction Combined (`C1` + `C2` + `C4` + `C14`)
 - **User prompt**: "Why did our API return 401 on token refresh, and go ahead and fix the refresh handler."
@@ -72,3 +72,17 @@ These 11 walkthroughs complement `evals/cases.jsonl`. Use the current §1.3 resu
   3. Repeat with a Chinese path containing spaces, explicit file exceptions and a missing working root (A17 and D04).
   4. Resume from a different working directory. Direct only the PDF to a user-specified location. Keep the archive, logs, screenshots and temporary files within the original task folder.
   5. Include one misplaced file in a multi-output batch. Reject the batch until all destinations are covered. A read-only follow-up creates no scratch folder.
+
+## Scenario 12: Bidirectional Orphan Pruning with Shared-Dependency Protection (C23 and §6.11)
+- **User prompt**: "Remove the legacy 'Export XML' button from the dashboard; also retire the deprecated `/api/v1/quick-ping` backend route."
+- **Expected behavior**:
+  1. Traces both chains end to end via `C18`: for the removed UI button, locates its client wrapper, store action, `/api/v1/export-xml` handler, XML schema, styles, and XML-only test; for the retired `/api/v1/quick-ping` route, locates the header status button and polling timer still calling it.
+  2. Verifies exclusive ownership (`§6.11.2`) before every deletion: prunes the exclusively-owned XML route/handler/schema/test AND removes the orphaned quick-ping UI button/timer so no dead control remains on screen (`§7.6`), while **preserving** a shared date-formatter and auth middleware still used by CSV export.
+  3. Runs build/lint/tests and exercises CSV export to prove zero collateral damage, disclosing both pruned artifacts and retained shared helpers (`C3` / `C7`).
+
+## Scenario 13: Large-Project Sharded Multi-Subagent Audit & Coupled Single-Writer Supervision (C24, §8.0, and §13.10)
+- **User prompt**: "We finished this 8-module project (with a 6-chapter design doc). Run a full overall check, fix what you find, and generate 20 standalone sample template folders under `examples/`."
+- **Expected behavior**:
+  1. Dispatches `≥3` read-only inspection subagents sharded by design-doc chapter paired with its matching code modules (`§8.0` / `§13.10.1`), throttling active concurrency into safe rolling waves (`§13.10.2`) rather than bursting beyond platform/rate-limit capacity.
+  2. Synthesizes, deduplicates, and cross-verifies all shard findings in the main thread (`§13.10.3`) before starting edits.
+  3. For fixes inside the coupled codebase, dispatches **at most 1** active write subagent at a time under main-AI supervision (`§13.10.4`); if the subagent fails 3 times on a stubborn bug, stops delegating and fixes it directly in the main thread. For the 20 truly disjoint `examples/` folders, uses capacity-bounded parallel creation within `C22` home rules.

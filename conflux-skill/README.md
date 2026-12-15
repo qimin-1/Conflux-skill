@@ -1,6 +1,6 @@
 # Conflux 2.0 · 使用与升级
 
-> Open-source AI development workflow. 22 core rules, 15 chapters, 500k full preload, explicit task scope, observation checks and optional prediction v4.
+> Open-source AI development workflow. 24 core rules, 15 chapters, 500k full preload, explicit task scope, observation checks and optional prediction v4.
 
 面向中文和跨平台开发环境的 AI 工作规则。保留问题定位、开发自测、真浏览器验证、配置读写、服务器、归档、公开发布、协作工程、AI 应用和可选意图预测。
 
@@ -64,8 +64,10 @@ python -B -X utf8 scripts/task_state.py --task templates/task.example.json --obs
 | **AI 写出的项目只适合自己单人开发，开源到 GitHub 想跟别人一起协作就冲突不断、环境跑不起来、上下文全在私有对话里，逼着推倒重写** | **C21 多人协作就绪 + 第 18 章（广谱中性五支柱：消除中央大文件冲突热点改用增量模块切片 §18.1 / 零部落知识与无私有密钥本地启动 §18.2 / 区分私有开发日志与仓库内共享 `ARCHITECTURE.md` §18.3 / 显式模块契约与 `.gitattributes`+`.editorconfig` 跨系统零乱码 diff §18.4 / `CONTRIBUTING.md` 与无需密钥的 Fork 安全 CI §18.5；旧单人项目按 §18.6 渐进解耦不重写）** |
 | **接大模型/Agent 的功能被外部文档提示词注入、JSON 解析崩溃、死循环一晚刷爆 API 账单** | **第 19 章 AI/LLM/Agent 应用工程规范（信任边界与间接注入隔离 §19.1 / 结构化 Schema 强校验与模型配置外置 §19.2 / 步数·Token·超时·并发硬熔断 §19.3 / 零成本确定性单测 + 黄金评测集双层验证 §19.4）** |
 | **外部接口挂死拖垮服务、重试导致重复扣款、Windows 读写文件 GBK 崩溃、AI 编造幻觉包名（Slopsquatting）** | **第 6 章 §6.6.5（显式 timeout + 幂等重试 + 异步竞态取消）+ §6.6.6（显式 UTF-8 / UTC 时间 / 精确金额）+ 第 9 章附录 D（同库在线 Expand-Migrate-Contract 迁移）+ 第 11 章 §11.5（依赖真实性与漏洞核验）** |
-| **纯提示词“软钩子”在长任务末尾因注意力疲劳漏写预测表、漏扫敏感信息** | **`SKILL.md` §6–§7（13 项原子化门禁 + 标准输出骨架）+ `scripts/` 与 `hooks/` 确定性硬钩子脚本（`Stop` 输出拦截、`PreToolUse` 高危命令拦截、Git `pre-push` 全历史脱敏扫描）** |
+| **纯提示词“软钩子”在长任务末尾因注意力疲劳漏写预测表、漏扫敏感信息** | **`SKILL.md` §6–§7（15 项原子化门禁 + 标准输出骨架）+ `scripts/` 与 `hooks/` 确定性硬钩子脚本（`Stop` 输出拦截、`PreToolUse` 高危命令拦截、Git `pre-push` 全历史脱敏扫描）** |
 | 文件散落在多个位置 | C22 与第 10.6 节统一工作目录，明确例外，检查批量输出和实际文件。可选路径检查脚本只覆盖已接入的工具。 |
+| **删了前端按钮后端死代码还留着，或者删了后端接口前端废按钮还杵在界面上点不动；反过来清理时又怕误删其他功能共用的代码** | **C23 双向全链路孤立代码清理 + 第 6 章 §6.11（广谱中性：无论删前端/后端/CLI/配置/模块，双向追踪上下游独占链路一并清理干净；铁律前提：删除前必须全仓静态+动态核验零外部引用，凡有任一其他功能共用的工具/接口/模型一律完整保留、仅解绑调用点，改后回归验证相邻功能零受影响）** |
+| **大项目做完整体检查只靠主代理自己看漏掉一大半；子代理并发开几十个直接限流报错；多个子代理同时改一套代码越改越乱；子代理连修几次都修不对还在死磕** | **C24 规模感知子代理编排 + 第 8 章 §8.0 + 第 13 章 §13.10（大项目整体检查派 `≥3` 个只读子代理，有文档按“文档章节 ↔ 对应代码区”逐章对齐拆片、无文档按模块拆片；先评估并发承受力按滑动窗口分批限流防报错；主代理汇总思考决策；耦合整体代码项目每次最多只派 `1` 个写子代理并由主代理监督，连续 `3` 次修不对主代理立即亲自接管；仅互不影响的独立目录/独立文件任务按并发承受力多并发执行）** |
 
 ## 触发与执行
 
@@ -78,18 +80,18 @@ python -B -X utf8 scripts/task_state.py --task templates/task.example.json --obs
 ## 目录结构
 
 ```text
-SKILL.md                 主入口，50 万窗口全量预载、22 条核心规则、13 项交付自检
+SKILL.md                 主入口，50 万窗口全量预载、24 条核心规则、15 项交付自检
 rules.json               稳定名称、历史映射与场景读取清单
 references/
   05-bug-root-cause.md   Bug 根因诊断（因果链 + 科学调试 + 调查模式 + 可观测性日志纪律）
-  06-code-self-test.md   改后自测清单（含契约优先、超时/幂等/并发取消、UTF-8/UTC/精确金额、配置审计、成对台账）
+  06-code-self-test.md   改后自测清单（含契约优先、超时/幂等/并发取消、UTF-8/UTC/精确金额、配置审计、成对台账、双向孤立代码清理 §6.11）
   07-frontend-verify.md  前端真机验证与 UI 设计底线（浏览器载体按能力选择、全状态、多设备自适应、浮层自动避让）
-  08-full-check.md       五维全面检查 + 工程/协作差距表 + AI 边界安全核验
+  08-full-check.md       大项目 ≥3 子代理按文档章节/模块分片审查（§8.0）+ 五维全面检查 + 工程/协作差距表 + AI 边界核验
   09-server-deploy.md    服务器部署与运维（含换库与同库在线迁移演进清单）
   10-project-archives.md 项目档案、全链路脱敏门禁、长任务状态快照（.task-context.md）与产物归位（§10.6）
   11-research-tech-selection.md 调研 / 找资源 / 六步选型 / 防幻觉包供应链安全核验
   12-deep-thinking.md    深度思考预算分级 + 金字塔输出
-  13-subagent.md         子智能体调用规则（产物保护 + 按收益决定是否使用 + 并行编排 + 人机分工）
+  13-subagent.md         子智能体调用规则（产物保护 + 大项目分片审查/并发限流/耦合单写监督与三次失败接管 vs 独立并行 §13.10）
   14-rule-maintenance.md 规则体系自身维护（双向 SHA-256 金库同步 + 自动化跨引用校验 + 按功能备份轮转）
   15-memory-banks.md     记忆/知识系统：通用发现流程 + MCP 配置 + HTTPS/凭据/只读边界
   16-prediction.md       v4 意图预测、可选编号菜单与授权存储
@@ -110,8 +112,8 @@ scripts/
 hooks/                   Claude Code / Cursor / Git pre-push 硬钩子配置示例与接入指南
 templates/               可直接复用的标准模板（ARCHITECTURE / CONTRIBUTING / DEPLOY_STATUS / CHANGELOG_DEV / design-references / task-context）
 evals/
-  scenarios.md           11 大典型场景走查
-  cases.jsonl            20 道模型行为题 + 6 道脚本回归规格
+  scenarios.md           13 大典型场景走查
+  cases.jsonl            22 道模型行为题 + 6 道脚本回归规格
 user-framework.md        冻结用户框架【分发5列空模板】——私密使用建议复制为 user-framework.local.md（Git 自动忽略）
 framework-annotations.md 备注层【分发空模板】——私密使用建议复制为 framework-annotations.local.md（Git 自动忽略）
 ```

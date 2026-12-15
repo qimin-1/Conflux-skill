@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "window": 500000,
   "rules": {
     "answer": "C1",
@@ -23,7 +23,9 @@
     "fallback": "C19",
     "engineering_standards": "C20",
     "collaboration_readiness": "C21",
-    "artifact_location": "C22"
+    "artifact_location": "C22",
+    "linked_cleanup": "C23",
+    "subagent_orchestration": "C24"
   },
   "previous": {
     "C18": "research",
@@ -60,6 +62,7 @@
     "audit": [
       "05",
       "08",
+      "13",
       "17",
       "18"
     ],

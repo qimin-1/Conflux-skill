@@ -2,7 +2,7 @@
 
 **Triggers**: building, modifying, reviewing, or auditing any software feature or system that integrates LLMs, multimodal models, embeddings, RAG (retrieval-augmented generation), tool-calling agents, MCP servers/clients, prompt pipelines, or generative APIs.
 
-**Not triggered by**: using an AI coding assistant to edit ordinary non-AI software (governed by C1–C22 + chapters 5–18). This chapter governs **AI capabilities inside the user's own product/codebase**.
+**Not triggered by**: using an AI coding assistant to edit ordinary non-AI software (governed by C1–C24 + chapters 5–18). This chapter governs **AI capabilities inside the user's own product/codebase**.
 
 **Why this chapter exists**: AI-integrated applications introduce non-deterministic outputs, untrusted natural-language control planes, unbounded token/cost loops, and silent model-drift regressions that traditional web/backend security and testing rules (chapters 6, 8, 17) do not cover on their own. All rules below are **provider-, model-, and framework-neutral**.
 
