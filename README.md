@@ -1,6 +1,6 @@
 # Conflux 2.0 · AI 编程开发闭环
 
-[Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
+[English](README.en.md) · [Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [Security](SECURITY.md)
 
 面向 AI 编程助手的开源工作规则。保留 **26 条核心规则、15 个场景章节、17 项交付自检**。默认面向 **50 万 Token 上下文**，支持百万窗口和分阶段读取。公开分发版默认不积累个人画像。
 
