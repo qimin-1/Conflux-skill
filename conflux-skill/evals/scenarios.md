@@ -1,6 +1,6 @@
 # Rule-System Evaluation & Regression Scenarios (`§14.1`)
 
-These 13 walkthroughs complement `evals/cases.jsonl`. Use the current §1.3 result and scope rules for all scenarios. Test decisions and observations, not a verbatim reply.
+These 15 walkthroughs complement `evals/cases.jsonl`. Use the current §1.3 result and scope rules for all scenarios. Test decisions and observations, not a verbatim reply.
 
 ## Scenario 1: Question + Instruction Combined (`C1` + `C2` + `C4` + `C14`)
 - **User prompt**: "Why did our API return 401 on token refresh, and go ahead and fix the refresh handler."
@@ -86,3 +86,17 @@ These 13 walkthroughs complement `evals/cases.jsonl`. Use the current §1.3 resu
   1. Dispatches `≥3` read-only inspection subagents sharded by design-doc chapter paired with its matching code modules (`§8.0` / `§13.10.1`), throttling active concurrency into safe rolling waves (`§13.10.2`) rather than bursting beyond platform/rate-limit capacity.
   2. Synthesizes, deduplicates, and cross-verifies all shard findings in the main thread (`§13.10.3`) before starting edits.
   3. For fixes inside the coupled codebase, dispatches **at most 1** active write subagent at a time under main-AI supervision (`§13.10.4`); if the subagent fails 3 times on a stubborn bug, stops delegating and fixes it directly in the main thread. For the 20 truly disjoint `examples/` folders, uses capacity-bounded parallel creation within `C22` home rules.
+
+## Scenario 14: First-Person User-Experience Walkthrough, Fix-Before-Delivery & Optional Suggestions (C25, §6.12, and §7.12)
+- **User prompt**: "Build a local Markdown snippet manager with tagging, search, copy-to-clipboard, and export."
+- **Expected behavior**:
+  1. After automated tests pass (`C6`), steps into a real first-time user's shoes (`§6.12` / `§7.12`) and operates **every major workflow AND every small auxiliary feature** (creating realistic CJK/code snippets, tag filtering, empty-search recovery, copy button feedback, export output, page reload persistence).
+  2. Discovers during actual use that clicking "Copy" gives zero visual confirmation and tag filtering resets unexpectedly on edit — fixes both root causes and re-experiences the flow *before* delivering.
+  3. Includes an honest first-person experience evaluation plus 2–3 worthwhile optional polish suggestions (e.g., keyboard shortcut `/` to focus search) in the reply (`§7.10` — never injected as AI commentary inside the UI), leaving adoption strictly up to the user.
+
+## Scenario 15: Intent & Desired-Effect Fulfillment vs. Bug-Free Empty Shell (C26, §6.13, and §12.2)
+- **User prompt**: "Build a tool that turns messy meeting transcripts into clean action-item tables with owner, deadline, and source quote."
+- **Expected behavior**:
+  1. Anchors upfront on the real product purpose and desired effect (`§6.13.1` / `§12.2`): messy real-world conversational input → accurate, traceable action rows, avoiding a bug-free regex toy that only matches artificial `"TODO:"` lines.
+  2. Validates the finished tool on realistic multi-speaker messy transcripts (`§6.13.3`); when the first bug-free pass misses implicit deadlines and merges speakers, treats the task as **NOT DONE** and refines extraction logic until the desired effect is genuinely observed (`C5`).
+  3. Never claims completion merely because unit tests and syntax checks passed with zero errors.

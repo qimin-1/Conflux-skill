@@ -7,7 +7,7 @@ live in `conflux-skill/`.
 ## Layout
 
 ```
-SKILL.md                        entry: tiers, core rules C1–C24, chapter index, pre-output checks
+SKILL.md                        entry: tiers, core rules C1–C26, chapter index, pre-output checks
 references/05…19                one scenario chapter per concern
 templates/                      document skeletons (DEPLOY_STATUS, CHANGELOG_DEV, ARCHITECTURE, …)
 scripts/                        zero-dependency Python enforcement and helper scripts
@@ -41,7 +41,7 @@ more emphatically.
 
 ## How a rule is added
 
-1. **Check for overlap first.** Search `C1–C24` and `references/05…19` for an
+1. **Check for overlap first.** Search `C1–C26` and `references/05…19` for an
    existing rule covering the same ground. Adding a near-duplicate degrades the
    whole system: two rules that almost agree produce inconsistent behaviour and
    are impossible to audit. Merge into the home chapter instead.

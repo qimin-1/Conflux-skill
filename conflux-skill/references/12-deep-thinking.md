@@ -19,7 +19,7 @@
 
 On receiving a task, do not immediately write code or hand over a plan. First run through the following, **scaled to the task's tier** (Low: quick goal/risk check; Medium: one explicit review; High: complete analysis and iteration):
 
-- What is the task's **real goal** (look past the literal wording; infer intent, per C2)
+- What is the task's **real goal and desired effect** (look past literal keywords per C2 and C26 / `06-code-self-test.md` §6.13: what product/tool/system is actually being built, what real-world scenario must it serve, what observable effect defines genuine usefulness, and what would a "bug-free yet useless" delivery look like so we avoid it?)
 - What implementation paths exist, and what are each path's costs and risks
 - What is the most likely trap — and per §11.4(A), on non-trivial tasks search first how others did it and which pitfalls they hit
 - **How costly is a mistake, and is it reversible** (this item directly determines the thinking investment)
@@ -46,6 +46,7 @@ Before giving any final answer, plan, or code, ask item by item:
 - **Logic holes**: any broken links, leaps, or self-contradictions in the reasoning chain?
 - **Edge cases**: nulls, zeros, extreme values, concurrency, malformed input — all handled?
 - **Omission check**: was any of the user's asks missed? (cross-check the C2 point list)
+- **Experiential & desired-effect check (C25 / C26)**: did I personally operate every big and small capability from a real user's seat with realistic inputs (§6.12), fix friction on the spot, and confirm the result genuinely achieves the user's desired effect rather than merely running without bugs (§6.13)?
 - **Knock-on effects**: could this change break other working parts? (per chapter 6)
 - **Reversibility**: can this operation be undone? If not, was there a backup and prior confirmation? (per C9)
 

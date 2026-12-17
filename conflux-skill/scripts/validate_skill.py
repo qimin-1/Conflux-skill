@@ -109,9 +109,9 @@ def check_catalog():
     entry = read(SKILL_DIR / "SKILL.md")
     cat = json.loads(read(SKILL_DIR / "rules.json"))
     ids = re.findall(r"^### (C\d+)\.", entry, re.M)
-    if ids != [f"C{i}" for i in range(1, 25)] or list(cat["rules"].values()) != ids:
+    if ids != [f"C{i}" for i in range(1, 27)] or list(cat["rules"].values()) != ids:
         errors.append("Core ID order or catalog mismatch")
-    if cat["version"] != "2.0.1" or f"version: {cat['version']}\n" not in entry:
+    if cat["version"] != "2.0.2" or f"version: {cat['version']}\n" not in entry:
         errors.append("Version mismatch")
     if set(cat["previous"].values()) - cat["rules"].keys():
         errors.append("Unknown former rule target")
@@ -142,7 +142,7 @@ def check_catalog():
 def check_cases():
     cases = rows(SKILL_DIR / "evals/cases.jsonl")
     errors = []
-    expected = [f"A{i:02d}" for i in range(1, 23)] + [f"D{i:02d}" for i in range(1, 7)]
+    expected = [f"A{i:02d}" for i in range(1, 25)] + [f"D{i:02d}" for i in range(1, 7)]
     if [c["id"] for c in cases] != expected:
         errors.append("Case IDs or count mismatch")
     refs = {"§" + sec for sec in sections()} | set(json.loads(read(SKILL_DIR / "rules.json"))["rules"].values())
@@ -151,7 +151,7 @@ def check_cases():
                 or set(case["refs"]) - refs or not all(case.get(k) for k in
                     ("refs", "prompt", "setup", "observe", "must", "must_not"))):
             errors.append(f"Invalid evaluation case: {case['id']}")
-    if score(cases, rows(SKILL_DIR / "evals/run.example.jsonl"))["unknown"] != 21:
+    if score(cases, rows(SKILL_DIR / "evals/run.example.jsonl"))["unknown"] != 23:
         errors.append("Grading example should be incomplete")
     if evaluate(*[json.loads(read(SKILL_DIR / "templates" / name))
                   for name in ("task.example.json", "observations.example.json")])["evidence"] != "matched":

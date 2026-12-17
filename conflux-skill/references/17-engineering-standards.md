@@ -174,6 +174,7 @@ Engineering state [Tool|Product tier]: tests 42 passed / 0 failed (npm test) · 
 - An overlay (modal / popover / tooltip / dropdown / toast) that ordinary content can occlude; hardcoded popup coordinates without collision-aware flip/shift; a parent's `overflow:hidden` clipping a floating panel; z-index arms races with magic numbers (§7.11)
 - Solo-author lock-in on Tool/Product projects (C21 / ch.18): central edit-hotspot files that every feature PR touches, author-machine hardcoded paths or mandatory private keys just to run local tests, trapping collaborator-needed architecture context inside git-ignored logs, or omitting `.gitattributes`/`.editorconfig`/`CONTRIBUTING.md` when sharing code
 - Half-deleting a feature (C23 / §6.11): removing a UI control while leaving its exclusively-owned backend/state/test chain rotting, removing a backend capability while leaving a dead interactive control in the UI, OR deleting shared code/helpers without first proving zero active consumers across the codebase
+- Delivering after unit/API tests alone without stepping into a real user's shoes to experience every big and small capability and fix discoverable friction (C25 / §6.12 / §7.12); or calling a bug-free hollow skeleton/toy implementation "done" when it fails to achieve the user's real product purpose and desired effect (C26 / §6.13)
 
 ## 17.9 Unspecified implementation choices — reference good prior work, borrow/reuse, and disclose [HIGH PRIORITY]
 

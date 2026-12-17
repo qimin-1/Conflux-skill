@@ -2,7 +2,7 @@
 
 `conflux-skill` uses a **Dual-Layer Enforcement Model** (`SKILL.md` §6):
 
-1. **Soft checks** · Review the 15 applicable checks in the entry file. The host must load the skill first.
+1. **Soft checks** · Review the 17 applicable checks in the entry file. The host must load the skill first.
 2. **Optional scripts** · Configure supported platform events explicitly. Test with synthetic input on the installed host. Examples do not prove live registration or event compatibility.
 
 > **Important**: Replace `<SKILL_DIR>` in the JSON examples below with the confirmed absolute path to your installed `conflux-skill` directory (use forward slashes `/` in JSON even on Windows, e.g. `C:/Users/<username>/.claude/skills/Conflux-skill`).

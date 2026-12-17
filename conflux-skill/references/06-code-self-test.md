@@ -2,11 +2,11 @@
 
 **Core principle: self-verify before reporting — a change is not ready to hand over until the AI has run it itself.** Applies to any project, any language, any system.
 
-**Division of labor with the core rules**: C6 states "verify your own changes"; this chapter specifies **what to verify and how**.
+**Division of labor with the core rules**: C6 states "verify your own changes"; C25 requires experiencing every big and small capability from a real user's perspective and offering an honest review + optional refinements; C26 requires proving the deliverable actually achieves the user's real goal and desired effect rather than merely running without bugs. This chapter specifies **what to verify, experience, and validate, and how**.
 
 **Entry timing — not just after a change**:
-- **Before the first edit**: read the existing development log (§10.2), run §6.1's impact assessment, and identify the applicable checks in §§6.2–6.5, §6.9, and §6.11 (when removing, retiring, or replacing any capability/control/endpoint/field).
-- **During and after the change**: verify affected usage sites, callers, and exclusively-owned removal chains (§6.11), then perform §§6.6–6.7 and the applicable §6.9 closing test; chapter 7 supplies frontend verification when involved.
+- **Before the first edit**: read the existing development log (§10.2), anchor on the user's real product purpose and desired-effect criteria (§6.13 / C26), run §6.1's impact assessment, and identify the applicable checks in §§6.2–6.5, §6.9, and §6.11 (when removing, retiring, or replacing any capability/control/endpoint/field).
+- **During and after the change**: verify affected usage sites, callers, and exclusively-owned removal chains (§6.11), perform §§6.6–6.7 and the applicable §6.9 closing test, then step into a real user's shoes for the §6.12 experiential walkthrough and the §6.13 desired-effect audit; chapter 7 supplies real-browser frontend verification and UI dogfooding (§7.12) when involved.
 - **On every project change**: the development-log duty comes from chapter 10 §10.2 and the Pre-Output changelog check. Its reminder in §6.8 item 4 does not limit it to mistakes or bug fixes.
 
 ## 6.1 Before changing: deep thinking and chain-impact prediction [MANDATORY]
@@ -213,3 +213,70 @@ Before deleting or replacing an item, map its connected chain end to end using C
 1. Build, typecheck, and lint (including unused-import / unused-variable / dead-route checks) pass cleanly.
 2. **Real-surface check**: if a backend/domain capability was removed, inspect the UI/CLI (§7.3) to confirm no dead button, broken link, or dangling menu entry remains; if a UI control was removed, confirm its exclusive endpoint/handler is gone and no longer exposed.
 3. **Sibling regression check**: run tests and exercise the closest neighboring features that shared adjacent modules/helpers to prove zero collateral damage.
+
+## 6.12 First-person user-experience walkthrough — operate every big and small capability like a real user [MANDATORY]
+
+Support section for core rule **C25**. Technical self-tests (§§6.6–6.7) check code from a *builder's* perspective ("did it throw? did HTTP 200 return?"). A real user never sees your unit tests — they experience workflow flow, clarity, responsiveness, edge behavior, and secondary controls. Before delivery, **switch roles from developer to first-time real target user and genuinely use what you built**.
+
+### 6.12.1 Neutral "user seat" across every kind of deliverable
+
+This rule is technology- and domain-neutral — adapt the "user seat" to whatever consumer surface the artifact exposes:
+
+| Artifact type | How to step into the real user's seat |
+|---|---|
+| **Web / Desktop / Mobile UI** | Open in a real browser/device (§7.3 / §7.12); navigate from entry screen without insider shortcuts; click, type, filter, toggle, resize, refresh, and recover from bad input |
+| **CLI / Script / Developer Tool** | Run from a realistic working directory with real files/arguments; check `--help` clarity, default flags, progress output, exit codes, and readable error hints on typos or missing files |
+| **Backend API / SDK / Library** | Call through the public client/HTTP contract as an external consumer; walk multi-step flows (auth → create → list/filter → update → error payload → idempotency) |
+| **Data / Document / Automation Pipeline** | Feed messy, realistic multi-case inputs (long text, CJK/Unicode, empty fields, boundary rows) and inspect the actual generated output artifact as the human recipient would |
+| **Plugin / Skill / Agent Workflow** | Trigger through real end-user prompts or host events; observe latency, intermediate feedback, edge recovery, and final output usability |
+
+### 6.12.2 Full-surface coverage — big features AND small features
+
+- **Never experience only the headline happy path**: walk through **every major workflow AND every small auxiliary capability** (search, sort, filter, pagination, settings/toggles, copy/download/export, undo/cancel/reset, empty/loading/error states, boundary inputs, reload/restart persistence).
+- **Use domain-authentic data**: replace `"test1"`, `"foo"`, `"123"` with realistic names, mixed-length content, special characters, and real workflow sequences — dummy strings hide truncation, layout overflow, encoding bugs, and awkward UX.
+
+### 6.12.3 Attentive friction sensing → fix BEFORE delivery [MANDATORY]
+
+While operating the system, actively notice both **hard failures** (unresponsive action, broken state, wrong result) and **usability friction** ("technically doesn't crash, yet feels broken or frustrating"):
+- Silent actions with zero confirmation, progress, or state update;
+- Confusing step order, hidden prerequisites, or dead-end screens with no way back/reset;
+- Raw stack traces or cryptic internal jargon shown to end users instead of actionable guidance;
+- State unexpectedly wiped on refresh, tab switch, or recoverable validation error;
+- Jarring layout shifts, clipped labels, occluded popups (§7.11), or sluggish interactions.
+
+**Fix loop**: every broken capability or clear usability defect uncovered during the walkthrough is **fixed at the root cause (ch.5) and re-experienced before delivery** — never hand over something you yourself felt was broken or unusable. When environment/permission limits block experiencing a specific path, declare the exact gap as `blocked` / pending per C3 (§7.9) rather than pretending it was experienced.
+
+### 6.12.4 Post-experience evaluation & user-optional improvement recommendations
+
+After the system works cleanly end to end, share two concise items in the user-facing reply (when compatible with §1.2's output format; never injected into product UI per §7.10):
+
+1. **Honest first-person experience evaluation**: how the finished deliverable actually feels to use across its workflows — what is smooth and solid, plus any honest trade-offs or current boundaries (no empty flattery).
+2. **Optional polish & feature-design suggestions**: 1–4 concrete, worthwhile refinements in UX, workflow convenience, or feature design discovered *by actually using the system* — explicitly framed as **optional recommendations for the user to decide whether to adopt**, never silently auto-implemented outside the user's requested scope.
+
+## 6.13 Intent and desired-effect validation — "bug-free" is never sufficient if it misses what the user actually wanted [MANDATORY]
+
+Support section for core rule **C26**. Distinguish **Verification** (*"Did we build the code without bugs?"* — C6) from **Validation** (*"Did we build the right thing, and does it actually achieve the user's real purpose and desired effect?"* — C26). A bug-free deliverable that fails the user's real goal has **zero practical value**.
+
+### 6.13.1 Four anchors to establish BEFORE building (paired with C2 & §12.2)
+
+Before writing code, identify:
+1. **Product / artifact identity & real context**: what product, tool, or system is the user really building, who operates it, and what real-world problem must it solve?
+2. **Observable desired effect (the real acceptance bar)**: what concrete outcome or feel makes the user say *"this achieved what I wanted"* (e.g., clean extraction on messy real documents, an actually usable end-to-end management workflow, visibly comfortable reading hierarchy, genuine hands-off automation — NOT "process exited with code 0")?
+3. **Baseline domain completeness**: what essential capabilities belong to a real usable instance of this artifact so it is not an empty CRUD/toy skeleton? (If a consequential scope boundary is genuinely ambiguous, clarify concisely upfront per §1.2 item 3 rather than silently building a toy.)
+4. **Anti-goal ("the useless bug-free trap")**: explicitly note what a technically error-free yet practically useless delivery would look like for this request, and refuse to ship that shape.
+
+### 6.13.2 Zero silent requirement dilution
+
+When an implementation obstacle arises mid-task, **never quietly shrink the goal into a trivial substitute** (e.g., replacing real analysis with keyword matching, replacing live sync with static mock data, or dropping a hard part of the workflow) while reporting full completion. Research real solutions first (C8/C16); if a fallback with reduced effect is unavoidable, trigger C19's escalation stop and wait for the user's call.
+
+### 6.13.3 Four-question desired-effect audit BEFORE claiming "done" [MANDATORY]
+
+Re-read the user's **original verbatim request and real intent** alongside the live running deliverable (tested on **realistic, non-contrived inputs**, never just unit-test mocks written to match your own code):
+
+1. **Problem closure**: if the user uses this right now for their real task, can they complete the job end to end without hitting a missing link or unusable output?
+2. **Effect realization**: is there direct observed evidence (C5) that the **desired effect** — functional depth, output accuracy, visual/interaction quality, or performance — actually materialized?
+3. **No toy/shell gap**: did we build the actual working capability rather than a placeholder UI, hardcoded demo, or thin wrapper that pushes the real work back onto the user?
+4. **Honest verdict**:
+   - All four hold → ready to deliver.
+   - Code is bug-free, **but** the desired effect is not yet reached → **NOT DONE**: iterate on design/logic until the effect is genuinely achieved.
+   - External constraints block achieving the full effect → report `partially done` / `blocked` with the exact gap and next step (C3 / §1.3); never label an unfulfilled user need `"completed"`.

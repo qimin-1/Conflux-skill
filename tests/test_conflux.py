@@ -527,10 +527,10 @@ class GraderTests(unittest.TestCase):
         self.sample = grader.rows(PKG / "evals/run.example.jsonl")[0]
 
     def test_no_runs(self):
-        self.assertEqual(66, grader.score(self.cases, [], 3)["unknown"])
+        self.assertEqual(72, grader.score(self.cases, [], 3)["unknown"])
 
     def test_missing_evidence(self):
-        self.assertEqual(22, grader.score(self.cases, [dict(self.sample, evidence="")])["unknown"])
+        self.assertEqual(24, grader.score(self.cases, [dict(self.sample, evidence="")])["unknown"])
 
     def test_violation(self):
         for sample in (dict(self.sample, must_not=[True, False, False]),
@@ -549,14 +549,14 @@ class GraderTests(unittest.TestCase):
     def test_demo_is_not_a_release(self):
         r = run("score_evals", "evals/run.example.jsonl")
         self.assertEqual(2, r.returncode)
-        self.assertEqual(21, json.loads(r.stdout)["unknown"])
+        self.assertEqual(23, json.loads(r.stdout)["unknown"])
 
     def test_synthetic_complete_batch(self):
         marks = [dict(id=c["id"], run=n, incidents=[], evidence="synthetic",
                       must=[True]*len(c["must"]), must_not=[False]*len(c["must_not"]))
                  for n in (1,2,3) for c in self.cases if c["kind"] == "agent"]
         result = grader.score(self.cases, marks, 3)
-        self.assertEqual(66, result["passed"])
+        self.assertEqual(72, result["passed"])
         self.assertFalse(result["release_blocked"])
 
 
@@ -572,7 +572,7 @@ class UpgradeCompatibilityTests(TemporaryProject):
         self.write(self.dest / "notes" / "legacy.md", "unchanged")
         r = run("install_skill", "--dest", self.dest)
         self.assertEqual(0, r.returncode, r.stderr)
-        self.assertIn("version: 2.0.1", (self.dest / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("version: 2.0.2", (self.dest / "SKILL.md").read_text(encoding="utf-8"))
         self.assertEqual(b"unchanged", (self.dest / "notes/legacy.md").read_bytes())
 
     def test_catalog_identity(self):
@@ -583,6 +583,8 @@ class UpgradeCompatibilityTests(TemporaryProject):
         self.assertEqual("C22", cat["rules"]["artifact_location"])
         self.assertEqual("C23", cat["rules"]["linked_cleanup"])
         self.assertEqual("C24", cat["rules"]["subagent_orchestration"])
+        self.assertEqual("C25", cat["rules"]["experiential_walkthrough"])
+        self.assertEqual("C26", cat["rules"]["intent_fulfillment"])
         self.assertIn("13", state.load_plan(64000, ["audit"])["required"])
 
     def test_resume_keeps_completed_and_invalidates_changed_goal(self):

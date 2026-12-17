@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "window": 500000,
   "rules": {
     "answer": "C1",
@@ -25,7 +25,9 @@
     "collaboration_readiness": "C21",
     "artifact_location": "C22",
     "linked_cleanup": "C23",
-    "subagent_orchestration": "C24"
+    "subagent_orchestration": "C24",
+    "experiential_walkthrough": "C25",
+    "intent_fulfillment": "C26"
   },
   "previous": {
     "C18": "research",

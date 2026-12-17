@@ -26,7 +26,7 @@ This checks:
 When adding files, update the explicit list in `scripts/distribution.py`. A reviewed blank template change requires updating its normalized SHA-256. Update `rules.json` and the corresponding scenarios together.
 
 ## 3. Adding or Modifying Rules Without Merge Conflicts (`§14.1` / `§18.1`)
-1. **Deduplicate first (`§14.1`)**: check `C1–C24` and `references/ (chapters 05–19)` for overlap before drafting new rules; merge into the home chapter rather than duplicating.
+1. **Deduplicate first (`§14.1`)**: check `C1–C26` and `references/ (chapters 05–19)` for overlap before drafting new rules; merge into the home chapter rather than duplicating.
 2. **Keep rules neutral & broad (`§17.9` / `C21`)**: express underlying engineering invariants rather than locking rules to a single vertical framework or personal machine setup.
 3. **Where things live (`§14.3`)**:
    - Every-turn core behaviors -> `SKILL.md` (`C#`)

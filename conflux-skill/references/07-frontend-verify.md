@@ -205,3 +205,18 @@ Keep routine self-verification with the agent. A handoff does not certify succes
 **Verify in a real browser (§7.3)**: open each overlay near viewport edges and adjacent to tall cards, and confirm it is fully visible and on top — screenshots inspected, not assumed. Test both themes (§7.7.6).
 
 **Forbidden**: shipping an overlay that ordinary content can occlude; hardcoding popup coordinates without collision handling; letting a parent's `overflow:hidden` clip a dropdown; z-index arms races with magic numbers.
+
+## 7.12 Experiential UI dogfooding, desired-effect sign-off & optional UX suggestions (C25 + C26) [MANDATORY]
+
+Mechanical click-testing (§7.5: "button clicked, API returned 200, no console error") is necessary but still misses how an interface *actually feels* and whether it *achieves the product effect the user wanted*. Before delivering any built or modified UI:
+
+1. **Live inside the interface as a real first-time user (C25 / §6.12)**:
+   - Start from the real entry page with realistic user content (long titles, CJK + Latin text, empty-to-populated transitions, rapid interactions — not `"test"` / `"123"`).
+   - Experience **every major flow AND every small control** (secondary buttons, filters, search, modals/drawers, settings/theme/sound toggles, empty/error recovery, back/refresh persistence, desktop + narrow mobile viewports per §7.7.6).
+   - Pay attention to real human feel: visual clarity, feedback immediacy, step smoothness, intuitive labeling, and whether anything feels clunky, confusing, dead-ended, or half-finished.
+2. **Fix friction and broken details BEFORE delivery**:
+   - Any unusable control, awkward interaction loop, missing feedback state, layout blemish, or broken edge case noticed during dogfooding is fixed and re-experienced in the browser before replying — never left for the user to stumble into.
+3. **Validate product intent & desired visual/functional effect (C26 / §6.13)**:
+   - Compare the live interface against what product/experience the user actually asked for: a bug-free page that looks or behaves like a bare skeleton, misses the core user workflow, or fails the intended visual/interactive effect is **not done** — refine it until the target effect is genuinely achieved.
+4. **Report honest UX evaluation + user-optional suggestions (in the reply ONLY, never inside the UI)**:
+   - Include a concise, candid assessment of the actual usage experience plus worthwhile UX/feature-design polish ideas for the user to consider adopting. Keep all commentary and suggestions strictly in the conversation reply — §7.10 forbids placing AI notes or explanations inside the product interface itself.
